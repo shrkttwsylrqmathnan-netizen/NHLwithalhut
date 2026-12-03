@@ -3098,6 +3098,28 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
         .itm-chips { display: flex; gap: 6px; flex-wrap: wrap; }
         .itm-chip { height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-family: inherit; font-weight: 600; font-size: .84rem; color: var(--ink-2); }
         .itm-chip.on { background: var(--itg); border-color: var(--itg); color: #fff; }
+        
+        .itv-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .itv-top b { font-size: 1.02rem; }
+        .itv-top .itm-btn { width: auto; min-height: 38px; padding: 0 12px; }
+        .itv-vid { width: 100%; max-height: 52vh; border-radius: 14px; background: #0A4A3A; display: block; margin: 6px 0 8px; }
+        .itv-trim { display: grid; gap: 6px; margin-bottom: 8px; }
+        .itv-trim label { display: flex; align-items: center; gap: 8px; font-size: .84rem; font-weight: 600; }
+        .itv-trim label b { min-width: 52px; direction: ltr; text-align: left; }
+        .itv-trim input { flex: 1; accent-color: var(--itg); }
+        .itv-trim small { color: var(--muted); font-weight: 600; }
+        .itv-prev { display: block; width: 100%; max-width: 300px; margin: 6px auto 12px; border-radius: 14px; box-shadow: 0 1px 0 var(--line); background: #0E5E4A; }
+        .itv-chk { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; margin: 8px 0 4px; }
+        .itv-chk input { width: 18px; height: 18px; accent-color: var(--itg); }
+        .itv-prog { padding: 8px 0 4px; }
+        .itv-prog .bar { height: 10px; border-radius: 99px; background: #E2E8F0; overflow: hidden; }
+        .itv-prog .bar i { display: block; height: 100%; background: var(--itg); transition: width .3s; }
+        .itv-prog p { margin: 10px 0 0; font-weight: 700; }
+        .itv-cap { min-height: 180px; line-height: 1.7; white-space: pre-wrap; }
+        .itv-warn { background: #FFF7E6; border-radius: 10px; padding: 8px 10px; font-size: .8rem; font-weight: 600; color: #8A5A00; margin: 6px 0; }
+        .itv-list { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-top: 10px; }
+        .itv-list a { flex: none; width: 84px; text-align: center; font-size: .72rem; color: var(--ink-2); text-decoration: none; }
+        .itv-list img { width: 84px; height: 150px; object-fit: cover; border-radius: 10px; display: block; margin-bottom: 4px; background: #0E5E4A; }
         .itm-link { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 6px; padding-inline-start: 12px; background: #F8FAFC; }
         .itm-link code { flex: 1; min-width: 0; direction: ltr; text-align: left; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-family: inherit; }
         .itm-copy { height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: var(--itg); color: #fff; font-family: inherit; font-weight: 600; font-size: .8rem; white-space: nowrap; }
@@ -3340,6 +3362,7 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
     <input type="file" id="itmFile" accept="image/*" multiple hidden>
     <input type="file" id="itmPhotoFile" accept="image/*" hidden>
     <input type="file" id="itmDishFiles" accept="image/*" multiple hidden>
+    <input type="file" id="itvFile" accept="video/*" hidden>   
 </div>
 
 <div id="pasteModal">
@@ -4030,6 +4053,349 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
     </div>
 </div>
 
+<script>
+(function(G) {
+ "use strict";
+ const W = 1080, H = 1920, CARD = {
+  x: 50,
+  y: 250,
+  w: 980,
+  h: 1290,
+  r: 44
+ };
+ const GREEN = "#0E5E4A", CARD_BG = "#0A4A3A", GOLD = "#E5A100", INK = "#10231E", FONT = "'IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,sans-serif";
+ const DAYS = [ "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت" ];
+ const fmtN = n => Math.round(Number(n) || 0).toLocaleString("en-US");
+ function hourWord(h) {
+  return h < 4 ? "بالليل" : h < 12 ? "الصبح" : h < 15 ? "الظهر" : h < 18 ? "العصر" : h < 19 ? "المغرب" : "بالليل";
+ }
+ function hourTxt(s) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || ""));
+  if (!m) return "";
+  const h = Math.min(23, Number(m[1])), mi = Math.min(59, Number(m[2]));
+  return (h % 12 || 12) + (mi === 0 ? "" : mi === 30 ? " ونص" : mi === 15 ? " وربع" : ":" + String(mi).padStart(2, "0")) + " " + hourWord(h);
+ }
+ function whenTxt(w) {
+  w = w || {};
+  if (w.d === "today") return "اليوم فقط";
+  if (w.d === "daily") return "كلّ يوم";
+  if (w.d === "until" && /^\d{4}-\d{2}-\d{2}$/.test(w.until || "")) {
+   const d = new Date(w.until + "T12:00:00");
+   return "لحدّ " + DAYS[d.getDay()] + " " + d.getDate() + "/" + (d.getMonth() + 1);
+  }
+  return "";
+ }
+ function hoursTxt(w) {
+  w = w || {};
+  const a = hourTxt(w.h0), b = hourTxt(w.h1);
+  return a && b ? "من " + a + " لحدّ " + b : "";
+ }
+ function phoneTxt(p) {
+  let d = String(p || "").replace(/[٠-٩]/g, c => "٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/\D/g, "").replace(/^00964|^964/, "");
+  if (/^7\d{9}$/.test(d)) d = "0" + d;
+  return /^07\d{9}$/.test(d) ? d.slice(0, 4) + " " + d.slice(4, 7) + " " + d.slice(7) : "";
+ }
+ function caption(spec, link) {
+  spec = spec || {};
+  const st = spec.store || {}, n = String(spec.name || "").trim(), sn = String(st.n || "").trim();
+  const wt = whenTxt(spec.when), ht = hoursTxt(spec.when), ph = phoneTxt(spec.phone), line = String(spec.line || "").trim();
+  const tag = "#" + sn.replace(/[^؀-ۿA-Za-z0-9 ]/g, "").trim().replace(/\s+/g, "_");
+  const pr = fmtN(spec.price) + " د.ع", was = Number(spec.was) > Number(spec.price) ? " بدل " + fmtN(spec.was) + " د.ع" : "";
+  const L = [];
+  if (spec.kind === "offer") {
+   L.push("🔥 عرض " + (wt || "جديد") + " من " + sn, n, "💰 بـ " + pr + was);
+   if (line) L.push("✨ " + line);
+   if (ht) L.push("⏰ " + ht);
+  } else {
+   L.push("😋 " + n + " من " + sn);
+   if (line) L.push(line);
+   L.push("💰 السعر: " + pr);
+   if (wt || ht) L.push("⏰ متوفّرة " + [ wt, ht ].filter(Boolean).join(" "));
+  }
+  if (ph) L.push("📞 للحجز والطلب: " + ph.replace(/\s/g, ""));
+  if (link) L.push("🛵 " + (ph ? "أو ا" : "ا") + "طلب من اتحاد المتاجر — بنفس سعر المطعم وبلا عمولة:", link);
+  L.push("", "#كركوك " + (tag.length > 2 ? tag + " " : "") + "#اتحاد_المتاجر " + (spec.kind === "offer" ? "#عروض_كركوك" : "#مطاعم_كركوك"));
+  return L.join("\n");
+ }
+ function cv() {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const x = c.getContext("2d");
+  x.direction = "rtl";
+  x.textBaseline = "alphabetic";
+  return [ c, x ];
+ }
+ function rr(x, X, Y, w, h, r) {
+  x.beginPath();
+  x.moveTo(X + r, Y);
+  x.arcTo(X + w, Y, X + w, Y + h, r);
+  x.arcTo(X + w, Y + h, X, Y + h, r);
+  x.arcTo(X, Y + h, X, Y, r);
+  x.arcTo(X, Y, X + w, Y, r);
+  x.closePath();
+ }
+ function font(x, wt, px) {
+  x.font = wt + " " + px + "px " + FONT;
+ }
+ function fitText(x, s, wt, px, minPx, maxW) {
+  s = String(s || "");
+  for (let p = px; p >= minPx; p -= 2) {
+   font(x, wt, p);
+   if (x.measureText(s).width <= maxW) return {
+    s: s,
+    px: p
+   };
+  }
+  font(x, wt, minPx);
+  let t = s;
+  while (t.length > 1 && x.measureText(t + "…").width > maxW) t = t.slice(0, -1);
+  return {
+   s: t === s ? s : t + "…",
+   px: minPx
+  };
+ }
+ function textR(x, s, X, Y, wt, px, color, minPx, maxW) {
+  const f = fitText(x, s, wt, px, minPx || px, maxW || 980);
+  font(x, wt, f.px);
+  x.fillStyle = color;
+  x.textAlign = "right";
+  x.fillText(f.s, X, Y);
+  return f;
+ }
+ function textC(x, s, X, Y, wt, px, color, minPx, maxW) {
+  const f = fitText(x, s, wt, px, minPx || px, maxW || 980);
+  font(x, wt, f.px);
+  x.fillStyle = color;
+  x.textAlign = "center";
+  x.fillText(f.s, X, Y);
+  return f;
+ }
+ function pill(x, s, X, Y, h, wt, px, bg, color, align) {
+  font(x, wt, px);
+  const tw = x.measureText(s).width, w = tw + h * .9;
+  const L0 = align === "r" ? X - w : align === "c" ? X - w / 2 : X;
+  x.fillStyle = bg;
+  rr(x, L0, Y, w, h, h / 2);
+  x.fill();
+  x.fillStyle = color;
+  x.textAlign = "center";
+  x.fillText(s, L0 + w / 2, Y + h / 2 + px * .36);
+  return w;
+ }
+ function loadImg(src) {
+  return new Promise(ok => {
+   if (!src) return ok(null);
+   if (typeof src !== "string") return ok(src);
+   const i = new Image;
+   i.decoding = "async";
+   if (!/^(blob:|data:)/.test(src)) i.crossOrigin = "anonymous";
+   i.onload = () => ok(i);
+   i.onerror = () => ok(null);
+   i.src = src;
+  });
+ }
+ function drawCover(x, img, X, Y, w, h) {
+  const s = Math.max(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s;
+  x.drawImage(img, X + (w - iw) / 2, Y + (h - ih) / 2, iw, ih);
+ }
+ function drawContain(x, img, X, Y, w, h) {
+  const s = Math.min(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s;
+  x.drawImage(img, X + (w - iw) / 2, Y + (h - ih) / 2, iw, ih);
+ }
+ const toBlob = c => new Promise((ok, no) => {
+  try {
+   c.toBlob(b => b ? ok(b) : no(new Error("blob")), "image/png");
+  } catch (e) {
+   no(e);
+  }
+ });
+ async function fontsReady() {
+  if (!document.fonts || !document.fonts.load) return;
+  try {
+   await Promise.race([ Promise.all([ "500 40px", "600 40px", "700 40px" ].map(f => document.fonts.load(f + " 'IBM Plex Sans Arabic'", "اطلب"))), new Promise(r => setTimeout(r, 4e3)) ]);
+  } catch (_) {}
+ }
+ async function layers(spec, opt) {
+  spec = spec || {};
+  opt = opt || {};
+  await fontsReady();
+  const st = spec.store || {}, [logo, ittLogo] = await Promise.all([ loadImg(st.logo), loadImg(spec.ittLogo) ]);
+  const offer = spec.kind === "offer", wt = whenTxt(spec.when), ht = hoursTxt(spec.when);
+  const [cb, xb] = cv();
+  xb.fillStyle = GREEN;
+  xb.fillRect(0, 0, W, H);
+  xb.fillStyle = CARD_BG;
+  rr(xb, CARD.x, CARD.y, CARD.w, CARD.h, CARD.r);
+  xb.fill();
+  const [cf, x] = cv();
+  x.fillStyle = GREEN;
+  x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = "destination-out";
+  rr(x, CARD.x, CARD.y, CARD.w, CARD.h, CARD.r);
+  x.fill();
+  x.globalCompositeOperation = "source-over";
+  const LX = W - 50 - 66, LY = 125, LR = 66;
+  x.save();
+  x.beginPath();
+  x.arc(LX, LY, LR + 6, 0, Math.PI * 2);
+  x.fillStyle = "#fff";
+  x.fill();
+  x.beginPath();
+  x.arc(LX, LY, LR, 0, Math.PI * 2);
+  x.clip();
+  if (logo) {
+   x.fillStyle = "#fff";
+   x.fillRect(LX - LR, LY - LR, LR * 2, LR * 2);
+   drawCover(x, logo, LX - LR, LY - LR, LR * 2, LR * 2);
+  } else {
+   x.fillStyle = "#fff";
+   x.fillRect(LX - LR, LY - LR, LR * 2, LR * 2);
+   font(x, 700, 64);
+   x.fillStyle = GREEN;
+   x.textAlign = "center";
+   x.fillText([ ...String(st.n || "؟") ][0], LX, LY + 22);
+  }
+  x.restore();
+  textR(x, st.n || "", LX - LR - 28, 118, 700, 54, "#fff", 38, LX - LR - 28 - 50);
+  textR(x, "على اتحاد المتاجر", LX - LR - 28, 172, 500, 32, "rgba(255,255,255,.82)");
+  const chip = (offer ? "عرض" : "وجبة") + (wt ? " · " + wt : "");
+  x.save();
+  x.shadowColor = "rgba(0,0,0,.25)";
+  x.shadowBlur = 12;
+  pill(x, chip, CARD.x + 26, CARD.y + 26, 70, 700, 36, GOLD, INK, "l");
+  x.restore();
+  textR(x, spec.name || "", W - 50, 1630, 700, 64, "#fff", 44, 980);
+  const info = [ ht, String(spec.line || "").trim() ].filter(Boolean);
+  font(x, 500, 36);
+  if (info.length === 2 && x.measureText(info.join(" · ")).width > 980) {
+   textR(x, info[0], W - 50, 1698, 500, 36, "rgba(255,255,255,.9)", 30);
+   textR(x, info[1], W - 50, 1748, 500, 36, "rgba(255,255,255,.9)", 30);
+  } else if (info.length) textR(x, info.join(" · "), W - 50, 1704, 500, 36, "rgba(255,255,255,.9)", 28);
+  const pr = fmtN(spec.price) + " د.ع";
+  font(x, 700, 66);
+  x.fillStyle = "#fff";
+  x.textAlign = "right";
+  x.fillText(pr, W - 50, 1858);
+  const prW = x.measureText(pr).width;
+  if (offer && Number(spec.was) > Number(spec.price)) {
+   const ws = fmtN(spec.was);
+   font(x, 500, 40);
+   const ww = x.measureText(ws).width, wx = W - 50 - prW - 24;
+   x.fillStyle = "rgba(255,255,255,.7)";
+   x.textAlign = "right";
+   x.fillText(ws, wx, 1852);
+   x.strokeStyle = "rgba(255,255,255,.8)";
+   x.lineWidth = 3;
+   x.beginPath();
+   x.moveTo(wx - ww - 2, 1838);
+   x.lineTo(wx + 2, 1838);
+   x.stroke();
+  }
+  pill(x, "اطلب الآن", 50, 1786, 88, 700, 40, GOLD, INK, "l");
+  const [co, y] = cv();
+  y.fillStyle = GREEN;
+  y.fillRect(0, 0, W, H);
+  const ph = phoneTxt(spec.phone);
+  const Htot = 530 + (ph ? 190 + 64 + 40 : 0) + 360 + 62 + 62 + 80;
+  let Y0 = Math.max(60, Math.round((H - Htot) / 2));
+  y.fillStyle = "#fff";
+  rr(y, W / 2 - 95, Y0, 190, 190, 48);
+  y.fill();
+  if (ittLogo) drawContain(y, ittLogo, W / 2 - 72, Y0 + 23, 144, 144);
+  pill(y, "صفر عمولة — بسعر المطعم نفسه", W / 2, Y0 + 225, 76, 700, 36, GOLD, INK, "c");
+  textC(y, "اطلب " + (spec.name || ""), W / 2, Y0 + 400, 700, 70, "#fff", 44, 980);
+  textC(y, "من " + (st.n || ""), W / 2, Y0 + 470, 600, 46, "rgba(255,255,255,.9)", 34, 980);
+  let Y = Y0 + 530;
+  if (ph) {
+   y.fillStyle = "#fff";
+   rr(y, 90, Y, W - 180, 190, 36);
+   y.fill();
+   textC(y, "للحجز والطلب اتّصل", W / 2, Y + 62, 600, 36, INK);
+   y.direction = "ltr";
+   textC(y, ph, W / 2, Y + 152, 700, 78, GREEN, 56, W - 240);
+   y.direction = "rtl";
+   Y += 190 + 64;
+   textC(y, "أو", W / 2, Y, 600, 38, "rgba(255,255,255,.85)");
+   Y += 40;
+  }
+  y.fillStyle = "#fff";
+  rr(y, W / 2 - 180, Y, 360, 360, 30);
+  y.fill();
+  if (spec.qr && opt.qr) {
+   try {
+    opt.qr(y, spec.qr, W / 2 - 160, Y + 20, 320);
+   } catch (_) {}
+  }
+  Y += 360 + 62;
+  textC(y, "امسح الباركود واطلب من الاتحاد", W / 2, Y, 600, 40, "#fff", 30, 980);
+  Y += 62;
+  y.direction = "ltr";
+  textC(y, spec.link || "", W / 2, Y, 500, 36, "rgba(255,255,255,.88)", 26, 980);
+  y.direction = "rtl";
+  textC(y, (spec.dv ? "يوصلها كباتن " + spec.dv + " · " : "") + "والدفع نقداً عند الباب", W / 2, Math.min(H - 70, Y + 80), 500, 32, "rgba(255,255,255,.8)", 24, 980);
+  if (opt.noBlob) return {
+   canvases: {
+    bg: cb,
+    fg: cf,
+    outro: co
+   },
+   chip: chip,
+   info: info
+  };
+  const [bg, fg, outro] = await Promise.all([ toBlob(cb), toBlob(cf), toBlob(co) ]);
+  return {
+   bg: bg,
+   fg: fg,
+   outro: outro,
+   canvases: opt.keep ? {
+    bg: cb,
+    fg: cf,
+    outro: co
+   } : null,
+   chip: chip,
+   info: info
+  };
+ }
+ function preview(out, L, videoEl) {
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const x = c.getContext("2d");
+  x.drawImage(L.canvases.bg, 0, 0);
+  if (videoEl && videoEl.videoWidth) {
+   const vw = videoEl.videoWidth, vh = videoEl.videoHeight, cover = vw / vh <= .95;
+   x.save();
+   rr(x, CARD.x, CARD.y, CARD.w, CARD.h, CARD.r);
+   x.clip();
+   const s = cover ? Math.max(CARD.w / vw, CARD.h / vh) : Math.min(CARD.w / vw, CARD.h / vh);
+   x.drawImage(videoEl, CARD.x + (CARD.w - vw * s) / 2, CARD.y + (CARD.h - vh * s) / 2, vw * s, vh * s);
+   x.restore();
+  }
+  x.drawImage(L.canvases.fg, 0, 0);
+  if (out) {
+   out.width = W;
+   out.height = H;
+   out.getContext("2d").drawImage(c, 0, 0);
+  }
+  return c;
+ }
+ G.ittVidLayers = layers;
+ G.ittVidPreview = preview;
+ G.ittVidWhenTxt = whenTxt;
+ G.ittVidHoursTxt = hoursTxt;
+ G.ittVidHourTxt = hourTxt;
+ G.ittVidCaption = caption;
+ G.ittVidPhoneTxt = phoneTxt;
+ G.ITT_VID = {
+  W: W,
+  H: H,
+  CARD: CARD
+ };
+})(typeof window !== "undefined" ? window : globalThis);
+
+window.ITT_LOGO_DATA = "data:image/png;base64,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";
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
@@ -5393,6 +5759,8 @@ const ittLatin = s => String(s == null ? "" : s).replace(/[٠-٩]/g, d => "٠١�
 
 const ITT_HUB = "https://ittihadlink-941542380637.europe-west1.run.app";
 
+const ITT_VID_HUB = "https://ittihadvideolink-941542380637.europe-west1.run.app";
+
 const ittFail = (msg, code, st) => Object.assign(new Error(msg), {
  code: "functions/" + (st || "unavailable"),
  details: {
@@ -5415,7 +5783,7 @@ async function ittCall(name, data, ms) {
   }, wait);
   let r;
   try {
-   r = await fetch(ITT_HUB, {
+   r = await fetch(name === "ittihadVideo" ? ITT_VID_HUB : ITT_HUB, {
     method: "POST",
     headers: {
      "Content-Type": "application/json",
@@ -6290,11 +6658,20 @@ function itmRender() {
   itmIcons();
   return;
  }
+ if (ITM.tab === "share" && ITM.vid && ITM.vid.open) {
+  w.innerHTML = itmVidHtml();
+  itmIcons();
+  itmVidMount();
+  return;
+ }
  const st = ITM.data && ITM.data.store || {};
  const noLogo = !(st.logo || st.img) && ITM.tab !== "store" ? '<div class="itm-banner bad"><i data-lucide="badge-check"></i><span>متجرك بلا شعار — الزبون يعرفك منه.</span><button type="button" class="itm-copy" data-itm="storephoto" data-k2="logo">ضيف الشعار</button></div>' : "";
  w.innerHTML = noLogo + (ITM.tab === "store" ? itmStoreHtml() : ITM.tab === "share" ? itmShareHtml() : itmMenuHtml());
  itmIcons();
- if (ITM.tab === "share") itmQr();
+ if (ITM.tab === "share") {
+  itmQr();
+  if (st.slug && st.pub) itvLoadList();
+ }
 }
 
 const itmHead = (h, p) => '<div class="itm-stephead"><h2>' + h + "</h2>" + (p ? "<p>" + p + "</p>" : "") + "</div>";
@@ -6701,7 +7078,7 @@ function itmShareHtml() {
  const stats = d.stats || {}, srcs = Object.keys(ITT_SRC).map(k => [ k, Number(stats[k]) || 0 ]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
  const max = Math.max(1, ...srcs.map(x => x[1]));
  const det = (k, ic, t, body) => '<details class="itm-more" data-more="' + k + '"' + (ITM.more[k] ? " open" : "") + '><summary><i data-lucide="' + ic + '"></i>' + t + '</summary><div class="in">' + body + "</div></details>";
- return (ITM.fresh ? '<div class="itm-banner ok"><i data-lucide="check-circle-2"></i><span><b>مبروك، متجرك جاهز!</b> هسه دزّ رابطك لزباينك، وحطّ الباركود بباب المحلّ.</span></div>' : "") + '<div class="itm-card"><h4><i data-lucide="link"></i>رابط متجرك</h4><div class="itm-link"><code>' + ittEsc(u) + "</code></div>" + '<div class="itm-two" style="margin-top:10px"><button type="button" class="itm-btn" data-itm="share" data-u="' + ittEsc(u) + '"><i data-lucide="share-2"></i>دزّه</button><button type="button" class="itm-btn ghost" data-itm="copy" data-u="' + ittEsc(u) + '"><i data-lucide="copy"></i>انسخه</button></div>' + '<p class="itm-note" style="margin-top:8px">حطّه بالبايو وبكل إعلان. الزبون يفتحه ويطلب منك مباشرة، بسعرك وبلا عمولة.</p></div>' + '<div class="itm-card itm-qr"><h4 style="align-self:stretch"><i data-lucide="qr-code"></i>باركود لباب المحلّ والأكياس</h4><canvas id="itmQr" width="400" height="400" aria-label="باركود رابط المتجر"></canvas><button type="button" class="itm-btn ghost" data-itm="qrdl"><i data-lucide="download"></i>نزّله للطباعة</button></div>' + '<div class="itm-card"><h4><i data-lucide="utensils"></i>منيو الصالة</h4><p class="itm-note">بطاقة بيها باركود تحطها على كل طاولة. زبون المحلّ يمسحها ويشوف المنيو بالصور بتلفونه — للعرض بس، والطلب من النادل مثل العادة.</p><button type="button" class="itm-btn ghost" style="margin-top:10px" data-itm="tblcard"><i data-lucide="download"></i>نزّل بطاقة الطاولة</button></div>' + det("how", "help-circle", "شلون أنشر الرابط بالسوشيال؟", '<ul class="itm-plat">' + "<li><b>تيك توك:</b> الرابط بالفيديو أو الوصف أو التعليق ما ينضغط. حطّه بـ«الموقع الإلكتروني» بملفّك (فعّل «حساب أعمال» ببلاش من الإعدادات)، وگول بالفيديو «الرابط بالبايو».</li>" + "<li><b>إنستغرام:</b> بالستوري ضيف ملصق «رابط» وينضغط. وحطّه بالبايو. (وصف الريلز ما ينضغط.)</li>" + "<li><b>واتساب وفيسبوك وتلغرام:</b> الرابط ينضغط، ويطلع ببطاقة بيها صورة محلّك.</li>" + "<li><b>سناب:</b> لزّگ الرابط بالسناب من زرّ المشبك.</li></ul>" + '<span class="itm-lbl">بالفيديو گول:</span><div class="itm-say">«اطلبوا من ' + ittEsc(st.n || "") + " على اتحاد المتاجر — بنفس أسعار المحلّ، وبلا عمولة»</div>" + '<span class="itm-lbl">رابط لكل منصّة، حتى تعرف منين إجاك الطلب:</span><div class="itm-chips">' + [ "ig", "tt", "wa", "fb", "sn" ].map(k => '<button type="button" class="itm-chip" data-itm="copy" data-u="' + ittEsc(itmLink(k)) + '">' + ITT_SRC[k] + "</button>").join("") + "</div>") + det("one", "megaphone", "رابط لأكلة وحدة أو عرض", items.length ? '<label class="itm-lbl" for="itmOfI">الأكلة</label><select class="itm-in" id="itmOfI">' + items.map(it => '<option value="' + ittEsc(it.i) + '">' + ittEsc(it.n) + " — " + ittN(it.pr) + "</option>").join("") + "</select>" + '<div class="itm-two" style="margin-top:10px"><button type="button" class="itm-btn ghost" data-itm="itlink"><i data-lucide="link"></i>دزّ رابط الأكلة</button><button type="button" class="itm-btn ghost" data-itm="addoffer"><i data-lucide="shopping-bag"></i>رابط عرض</button></div>' + '<p class="itm-note" style="margin-top:8px">رابط الأكلة يفتحها عند الزبون. ورابط العرض يحطها بسلّته مباشرة — حطّه ويّا صورة الأكلة بالستوري.</p>' + (ok.length ? '<span class="itm-lbl">عروضك</span>' + ok.map(k => '<div class="itm-mi"><div class="t"><b>' + ittEsc(offers[k].t) + '</b><small style="direction:ltr;display:block;text-align:left">' + ittEsc(itmLink("ig", k)) + '</small></div><button type="button" class="itm-copy" data-itm="copy" data-u="' + ittEsc(itmLink("ig", k)) + '">انسخ</button><button type="button" class="itm-x" data-itm="deloffer" data-o="' + ittEsc(k) + '" aria-label="امسح العرض"><i data-lucide="trash-2"></i></button></div>').join("") : "") : '<p class="itm-note">انشر المنيو أوّل.</p>') + (srcs.length ? '<div class="itm-card"><h4><i data-lucide="bar-chart-3"></i>منين إجتك الطلبات هالشهر</h4>' + srcs.map(x => '<div class="itm-bar"><span>' + ITT_SRC[x[0]] + '</span><i style="width:' + Math.round(x[1] / max * 100) + '%"></i><span>' + ittN(x[1]) + "</span></div>").join("") + "</div>" : "");
+ return (ITM.fresh ? '<div class="itm-banner ok"><i data-lucide="check-circle-2"></i><span><b>مبروك، متجرك جاهز!</b> هسه دزّ رابطك لزباينك، وحطّ الباركود بباب المحلّ.</span></div>' : "") + '<div class="itm-card"><h4><i data-lucide="link"></i>رابط متجرك</h4><div class="itm-link"><code>' + ittEsc(u) + "</code></div>" + '<div class="itm-two" style="margin-top:10px"><button type="button" class="itm-btn" data-itm="share" data-u="' + ittEsc(u) + '"><i data-lucide="share-2"></i>دزّه</button><button type="button" class="itm-btn ghost" data-itm="copy" data-u="' + ittEsc(u) + '"><i data-lucide="copy"></i>انسخه</button></div>' + '<p class="itm-note" style="margin-top:8px">حطّه بالبايو وبكل إعلان. الزبون يفتحه ويطلب منك مباشرة، بسعرك وبلا عمولة.</p></div>' + '<div class="itm-card"><h4><i data-lucide="clapperboard"></i>فيديو إعلانك</h4><p class="itm-note">صوّر الأكلة أو العرض بتلفونك، ونرجّعه إلك جاهز للنشر: إطار الاتحاد، والسعر والوقت، ونهاية بيها رقمك وباركود يفتح الأكلة، ووصف جاهز تنسخه.</p>' + '<button type="button" class="itm-btn" style="margin-top:10px" data-itm="vidopen"><i data-lucide="video"></i>سوّي فيديو إعلان</button><div id="itvListBox">' + itvListHtml() + "</div></div>" + '<div class="itm-card itm-qr"><h4 style="align-self:stretch"><i data-lucide="qr-code"></i>باركود لباب المحلّ والأكياس</h4><canvas id="itmQr" width="400" height="400" aria-label="باركود رابط المتجر"></canvas><button type="button" class="itm-btn ghost" data-itm="qrdl"><i data-lucide="download"></i>نزّله للطباعة</button></div>' + '<div class="itm-card"><h4><i data-lucide="utensils"></i>منيو الصالة</h4><p class="itm-note">بطاقة بيها باركود تحطها على كل طاولة. زبون المحلّ يمسحها ويشوف المنيو بالصور بتلفونه — للعرض بس، والطلب من النادل مثل العادة.</p><button type="button" class="itm-btn ghost" style="margin-top:10px" data-itm="tblcard"><i data-lucide="download"></i>نزّل بطاقة الطاولة</button></div>' + det("how", "help-circle", "شلون أنشر الرابط بالسوشيال؟", '<ul class="itm-plat">' + "<li><b>تيك توك:</b> الرابط بالفيديو أو الوصف أو التعليق ما ينضغط. حطّه بـ«الموقع الإلكتروني» بملفّك (فعّل «حساب أعمال» ببلاش من الإعدادات)، وگول بالفيديو «الرابط بالبايو».</li>" + "<li><b>إنستغرام:</b> بالستوري ضيف ملصق «رابط» وينضغط. وحطّه بالبايو. (وصف الريلز ما ينضغط.)</li>" + "<li><b>واتساب وفيسبوك وتلغرام:</b> الرابط ينضغط، ويطلع ببطاقة بيها صورة محلّك.</li>" + "<li><b>سناب:</b> لزّگ الرابط بالسناب من زرّ المشبك.</li></ul>" + '<span class="itm-lbl">بالفيديو گول:</span><div class="itm-say">«اطلبوا من ' + ittEsc(st.n || "") + " على اتحاد المتاجر — بنفس أسعار المحلّ، وبلا عمولة»</div>" + '<span class="itm-lbl">رابط لكل منصّة، حتى تعرف منين إجاك الطلب:</span><div class="itm-chips">' + [ "ig", "tt", "wa", "fb", "sn" ].map(k => '<button type="button" class="itm-chip" data-itm="copy" data-u="' + ittEsc(itmLink(k)) + '">' + ITT_SRC[k] + "</button>").join("") + "</div>") + det("one", "megaphone", "رابط لأكلة وحدة أو عرض", items.length ? '<label class="itm-lbl" for="itmOfI">الأكلة</label><select class="itm-in" id="itmOfI">' + items.map(it => '<option value="' + ittEsc(it.i) + '">' + ittEsc(it.n) + " — " + ittN(it.pr) + "</option>").join("") + "</select>" + '<div class="itm-two" style="margin-top:10px"><button type="button" class="itm-btn ghost" data-itm="itlink"><i data-lucide="link"></i>دزّ رابط الأكلة</button><button type="button" class="itm-btn ghost" data-itm="addoffer"><i data-lucide="shopping-bag"></i>رابط عرض</button></div>' + '<p class="itm-note" style="margin-top:8px">رابط الأكلة يفتحها عند الزبون. ورابط العرض يحطها بسلّته مباشرة — حطّه ويّا صورة الأكلة بالستوري.</p>' + (ok.length ? '<span class="itm-lbl">عروضك</span>' + ok.map(k => '<div class="itm-mi"><div class="t"><b>' + ittEsc(offers[k].t) + '</b><small style="direction:ltr;display:block;text-align:left">' + ittEsc(itmLink("ig", k)) + '</small></div><button type="button" class="itm-copy" data-itm="copy" data-u="' + ittEsc(itmLink("ig", k)) + '">انسخ</button><button type="button" class="itm-x" data-itm="deloffer" data-o="' + ittEsc(k) + '" aria-label="امسح العرض"><i data-lucide="trash-2"></i></button></div>').join("") : "") : '<p class="itm-note">انشر المنيو أوّل.</p>') + (srcs.length ? '<div class="itm-card"><h4><i data-lucide="bar-chart-3"></i>منين إجتك الطلبات هالشهر</h4>' + srcs.map(x => '<div class="itm-bar"><span>' + ITT_SRC[x[0]] + '</span><i style="width:' + Math.round(x[1] / max * 100) + '%"></i><span>' + ittN(x[1]) + "</span></div>").join("") + "</div>" : "");
 }
 
 let _qrLib = null;
@@ -6751,6 +7128,639 @@ async function itmQrDraw(cv, text) {
  }
 }
 
+const ITV_EXT = {
+ "video/mp4": "mp4",
+ "video/quicktime": "mov",
+ "video/webm": "webm",
+ "video/3gpp": "3gp",
+ "video/x-m4v": "m4v",
+ "video/x-matroska": "mkv"
+};
+
+const ITV_TYPE = {
+ mp4: "video/mp4",
+ mov: "video/quicktime",
+ webm: "video/webm",
+ "3gp": "video/3gpp",
+ m4v: "video/x-m4v",
+ mkv: "video/x-matroska"
+};
+
+const ITV_SRC = [ [ "ig", "إنستغرام" ], [ "tt", "تيك توك" ], [ "fb", "فيسبوك" ], [ "wa", "واتساب" ] ];
+
+const ITV_PER_DAY = 3;
+
+const ITV_DV = "نحلة";
+
+function itvPhone0() {
+ const p = String(advMyPhone() || "").replace(/\D/g, "").replace(/^964/, "").replace(/^0/, "");
+ return /^7\d{9}$/.test(p) ? "0" + p : "";
+}
+
+function itvNew() {
+ const old = ITM.vid || {};
+ return {
+  open: true,
+  stage: "edit",
+  file: null,
+  src: "",
+  dur: 0,
+  t0: 0,
+  t1: 0,
+  playable: true,
+  kind: "meal",
+  item: "",
+  name: "",
+  price: 0,
+  was: 0,
+  when: {
+   d: "daily",
+   until: "",
+   h0: "12:00",
+   h1: "23:00"
+  },
+  hrs: false,
+  line: "",
+  phone: itvPhone0(),
+  pct: 0,
+  tx: "",
+  id: "",
+  out: null,
+  cap: "ig",
+  err: "",
+  made: null,
+  list: old.list || null,
+  logo: old.logo,
+  busyBg: false
+ };
+}
+
+const itvItems = () => {
+ const a = [];
+ (((ITM.data || {}).menu || {}).cats || []).forEach(c => (c.items || []).forEach(it => {
+  if (it && it.a !== 0) a.push(it);
+ }));
+ return a;
+};
+
+const itvItem = id => itvItems().find(it => it.i === id) || null;
+
+const itvSec = t => {
+ t = Math.max(0, Number(t) || 0);
+ return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+};
+
+function itvExt(f) {
+ const t = String(f.type || "").toLowerCase();
+ if (ITV_EXT[t]) return ITV_EXT[t];
+ const m = /\.([a-z0-9]{2,4})$/i.exec(f.name || "");
+ const e = m ? m[1].toLowerCase() : "";
+ return ITV_TYPE[e] ? e : /^video\//.test(t) ? "mp4" : "";
+}
+
+function itvLink(src) {
+ const V = ITM.vid || {}, st = ITM.data && ITM.data.store || {};
+ if (!st.slug) return "";
+ return V.item && itvItem(V.item) ? itmBase() + "/" + st.slug + "/i/" + encodeURIComponent(V.item) + (src ? "?src=" + src : "") : itmLink(src);
+}
+
+function itvSpec() {
+ const V = ITM.vid, st = ITM.data && ITM.data.store || {};
+ return {
+  kind: V.kind,
+  name: V.name.trim(),
+  price: V.price,
+  was: V.kind === "offer" ? V.was : 0,
+  line: V.line.trim(),
+  phone: V.phone,
+  when: {
+   d: V.when.d,
+   until: V.when.until,
+   h0: V.hrs ? V.when.h0 : "",
+   h1: V.hrs ? V.when.h1 : ""
+  },
+  store: {
+   n: st.n || "",
+   logo: V.logo || ""
+  },
+  ittLogo: window.ITT_LOGO_DATA,
+  link: itmBase().replace(/^https?:\/\//, "") + "/" + (st.slug || ""),
+  qr: itvLink("qr"),
+  dv: ITV_DV
+ };
+}
+
+const itvMeta = () => {
+ const s = itvSpec();
+ return {
+  kind: s.kind,
+  name: s.name,
+  price: s.price,
+  was: s.was,
+  line: s.line,
+  when: s.when,
+  phone: s.phone,
+  item: ITM.vid.item || ""
+ };
+};
+
+async function itvLogo() {
+ const V = ITM.vid, st = ITM.data && ITM.data.store || {}, u = st.logo || st.img;
+ if (V.logo !== undefined || !u) {
+  if (!u) V.logo = "";
+  return;
+ }
+ try {
+  const r = await fetch(u, {
+   mode: "cors",
+   cache: "reload"
+  });
+  V.logo = r.ok ? URL.createObjectURL(await r.blob()) : "";
+ } catch (_) {
+  V.logo = "";
+ }
+}
+
+function itvQrDraw(x, text, X, Y, size) {
+ const q = window.qrcode(0, "M");
+ q.addData(text);
+ q.make();
+ const n = q.getModuleCount(), m = 2, cell = size / (n + m * 2);
+ x.fillStyle = "#fff";
+ x.fillRect(X, Y, size, size);
+ x.fillStyle = "#10231E";
+ for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect(Math.floor(X + (c + m) * cell), Math.floor(Y + (r + m) * cell), Math.ceil(cell), Math.ceil(cell));
+}
+
+function itvWarn() {
+ const V = ITM.vid, it = V.item ? itvItem(V.item) : null;
+ if (!it || !(V.price > 0)) return "";
+ if (V.kind === "meal" && V.price !== Number(it.pr)) return "السعر غير سعر المنيو (" + ittN(it.pr) + ") — الزبون يشوف سعر المنيو بالتطبيق.";
+ if (V.kind === "offer" && V.price < Number(it.pr)) return "حتى يلگى الزبون نفس السعر بالتطبيق، سوّ خصم للأكلة من «المنيو».";
+ return "";
+}
+
+function itmVidHtml() {
+ const V = ITM.vid, items = itvItems(), w = V.when;
+ const chip = (a, v, t, on) => '<button type="button" class="itm-chip' + (on ? " on" : "") + '" data-itm="' + a + '" data-v="' + v + '">' + t + "</button>";
+ const head = '<div class="itm-card"><div class="itv-top"><button type="button" class="itm-btn ghost" data-itm="vidx"><i data-lucide="arrow-right"></i>رجوع</button><b>فيديو إعلانك</b></div>';
+ if (V.stage === "up" || V.stage === "run") return head + '<div class="itv-prog"><div class="bar"><i id="itvBar" style="width:' + (V.stage === "run" ? 100 : V.pct) + '%"></i></div><p id="itvTx">' + ittEsc(V.tx) + "</p></div>" + '<p class="itm-note">' + (V.stage === "up" ? "لا تسدّ الصفحة لحدّ ما يكمل الرفع." : "يجهز بدقيقة أو دقيقتين. تگدر تطلع من هنا، ويوصلك تنبيه من يجهز.") + "</p></div>";
+ if (V.stage === "ok") return head + itvDoneHtml() + "</div>";
+ if (V.stage === "err") return head + '<div class="itm-banner bad"><i data-lucide="alert-triangle"></i><span>' + ittEsc(V.err) + '</span></div><button type="button" class="itm-btn" data-itm="videdit">رجوع للتعديل</button></div>';
+ const warn = itvWarn();
+ return head + '<span class="itm-lbl">١. فيديو الأكلة</span>' + (V.src ? '<video id="itvVid" class="itv-vid" src="' + V.src + '" playsinline muted controls preload="metadata"></video>' + (V.playable ? '<div class="itv-trim"><label>من <b id="itvT0v"></b><input type="range" id="itvT0" min="0" step="0.5"></label><label>لحدّ <b id="itvT1v"></b><input type="range" id="itvT1" min="0" step="0.5"></label><small id="itvLen"></small></div>' : '<p class="itv-warn">ما گدرنا نعرض الفيديو هنا، بس يتجهّز عادي (أوّل 60 ثانية منه).</p>') : "") + '<button type="button" class="itm-btn ghost" data-itm="vidpick"><i data-lucide="video"></i>' + (V.src ? "بدّل الفيديو" : "اختار فيديو من التلفون") + "</button>" + '<span class="itm-lbl" style="margin-top:12px">٢. شنو تعلن؟</span><div class="itm-chips">' + chip("vidkind", "meal", "وجبة", V.kind === "meal") + chip("vidkind", "offer", "عرض", V.kind === "offer") + "</div>" + '<label class="itm-lbl" for="itvItem">الأكلة من المنيو</label><select class="itm-in" id="itvItem"><option value="">— اسم آخر (اكتبه تحت) —</option>' + items.map(it => '<option value="' + ittEsc(it.i) + '"' + (it.i === V.item ? " selected" : "") + ">" + ittEsc(it.n) + " — " + ittN(it.pr) + "</option>").join("") + "</select>" + '<label class="itm-lbl" for="itvName">' + (V.kind === "offer" ? "اسم العرض" : "اسم الأكلة") + '</label><input class="itm-in" id="itvName" maxlength="60" value="' + ittEsc(V.name) + '" placeholder="' + (V.kind === "offer" ? "مثلاً: صينية دجاجة ونصف + مقبلات مجاناً" : "مثلاً: دجاج كامل مدخن") + '">' + '<div class="itm-two"><div><label class="itm-lbl" for="itvPrice">السعر (د.ع)</label><input class="itm-in" id="itvPrice" inputmode="numeric" dir="ltr" value="' + (V.price || "") + '"></div>' + (V.kind === "offer" ? '<div><label class="itm-lbl" for="itvWas">السعر قبل العرض</label><input class="itm-in" id="itvWas" inputmode="numeric" dir="ltr" placeholder="اختياري" value="' + (V.was || "") + '"></div>' : "") + "</div>" + '<div class="itv-warn" id="itvWarn"' + (warn ? "" : " hidden") + ">" + ittEsc(warn) + "</div>" + '<span class="itm-lbl" style="margin-top:12px">٣. الوقت</span><div class="itm-chips">' + chip("vidwhen", "today", "اليوم فقط", w.d === "today") + chip("vidwhen", "daily", "كلّ يوم", w.d === "daily") + chip("vidwhen", "until", "لحدّ يوم…", w.d === "until") + chip("vidwhen", "", "بلا وقت", !w.d) + "</div>" + (w.d === "until" ? '<input type="date" class="itm-in" id="itvUntil" style="margin-top:8px" value="' + ittEsc(w.until) + '">' : "") + '<label class="itv-chk"><input type="checkbox" id="itvHrs"' + (V.hrs ? " checked" : "") + ">حدّد الساعات</label>" + (V.hrs ? '<div class="itm-two"><div><label class="itm-lbl" for="itvH0">من الساعة</label><input type="time" class="itm-in" id="itvH0" value="' + ittEsc(w.h0) + '"></div><div><label class="itm-lbl" for="itvH1">لحدّ الساعة</label><input type="time" class="itm-in" id="itvH1" value="' + ittEsc(w.h1) + '"></div></div>' : "") + '<label class="itm-lbl" for="itvLine">سطر عن الأكلة أو العرض <small>(اختياري)</small></label><input class="itm-in" id="itvLine" maxlength="60" value="' + ittEsc(V.line) + '" placeholder="مثلاً: مدخّن بحطب البلوط">' + '<label class="itm-lbl" for="itvPhone" style="margin-top:12px">٤. رقم الحجز والطلب</label><input class="itm-in" id="itvPhone" inputmode="tel" dir="ltr" value="' + ittEsc(V.phone) + '">' + '<p class="itm-note">يطلع بنهاية الفيديو ويّا باركود يفتح الأكلة بمتجرك. خلّيه فارغ إذا ما تريد رقم.</p>' + '<span class="itm-lbl" style="margin-top:12px">شكله</span><canvas id="itvPrev" class="itv-prev" width="1080" height="1920" aria-label="معاينة الفيديو"></canvas>' + '<button type="button" class="itm-btn" data-itm="vidgo"' + (V.src ? "" : " disabled") + '><i data-lucide="sparkles"></i>جهّز الفيديو</button>' + '<p class="itm-note" style="margin-top:8px">بإطار الاتحاد وصوت فيديوك، ونهاية بيها رقمك والباركود. ' + ittN(ITV_PER_DAY) + " فيديوهات باليوم.</p></div>";
+}
+
+function itvCaption(src) {
+ const V = ITM.vid, s = V.made || itvSpec();
+ return window.ittVidCaption(s, src === "tt" ? "الرابط بالبايو 👆" : V.madeLink ? V.madeLink(src) : itvLink(src));
+}
+
+function itvDoneHtml() {
+ const V = ITM.vid, O = V.out || {};
+ return (O.burl ? '<video id="itvOut" class="itv-vid" controls playsinline src="' + O.burl + '"></video>' : '<a class="itm-btn ghost" href="' + ittEsc(O.url) + '" target="_blank" rel="noopener"><i data-lucide="play"></i>افتح الفيديو</a>') + '<div class="itm-two" style="margin-top:8px"><button type="button" class="itm-btn" data-itm="vidshare"><i data-lucide="share-2"></i>دزّه</button><button type="button" class="itm-btn ghost" data-itm="viddl"><i data-lucide="download"></i>نزّله</button></div>' + '<span class="itm-lbl" style="margin-top:14px">الوصف الجاهز — اختار المنصّة وانسخه</span><div class="itm-chips">' + ITV_SRC.map(([k, t]) => '<button type="button" class="itm-chip' + (V.cap === k ? " on" : "") + '" data-itm="vidcap" data-v="' + k + '">' + t + "</button>").join("") + "</div>" + '<textarea class="itm-in itv-cap" id="itvCap" rows="10" readonly style="margin-top:8px">' + ittEsc(itvCaption(V.cap)) + "</textarea>" + '<button type="button" class="itm-btn ghost" data-itm="vidcopy" style="margin-top:8px"><i data-lucide="copy"></i>انسخ الوصف</button>' + '<p class="itm-note" style="margin-top:8px">' + (V.cap === "tt" ? "تيك توك ما يفتح الروابط بالوصف — حطّ رابط متجرك بالبايو." : "الرابط بالوصف خاصّ بهالمنصّة، حتى تعرف منين إجاك الطلب.") + "</p>" + '<button type="button" class="itm-link-btn" data-itm="vidnew">سوّي فيديو ثاني</button>';
+}
+
+function itvListHtml() {
+ const L = ITM.vid && ITM.vid.list || [];
+ return L.length ? '<div class="itv-list">' + L.slice(0, 8).map(j => '<a href="' + ittEsc(j.url) + '" target="_blank" rel="noopener">' + (j.th ? '<img src="' + ittEsc(j.th) + '" alt="" loading="lazy">' : "") + ittEsc(j.meta && j.meta.name || "") + "</a>").join("") + "</div>" : "";
+}
+
+async function itvLoadList() {
+ ITM.vid = ITM.vid || {
+  open: false
+ };
+ const V = ITM.vid;
+ if (V.list || V.listing) return;
+ V.listing = true;
+ try {
+  V.list = (await ittCall("ittihadVideo", {
+   op: "list"
+  })).list || [];
+ } catch (_) {
+  V.list = [];
+ }
+ V.listing = false;
+ const el = itmEl("itvListBox");
+ if (el) el.innerHTML = itvListHtml();
+}
+
+let _itvPrevT = 0, _itvPrevN = 0;
+
+function itvPreviewSoon() {
+ clearTimeout(_itvPrevT);
+ _itvPrevT = setTimeout(itvPreview, 250);
+}
+
+async function itvPreview() {
+ const cv = itmEl("itvPrev");
+ if (!cv || !ITM.vid || ITM.vid.stage !== "edit") return;
+ const n = ++_itvPrevN;
+ try {
+  await Promise.all([ itvLogo(), itmQrLib().catch(() => null) ]);
+  const L = await window.ittVidLayers(itvSpec(), {
+   qr: window.qrcode ? itvQrDraw : null,
+   noBlob: true
+  });
+  if (n !== _itvPrevN) return;
+  window.ittVidPreview(cv, L, itmEl("itvVid"));
+ } catch (_) {}
+}
+
+function itvRead() {
+ const V = ITM.vid, g = id => itmEl(id), num = id => {
+  const e = g(id);
+  return e ? Number(ittLatin(e.value).replace(/[^\d]/g, "")) || 0 : 0;
+ };
+ if (g("itvName")) V.name = g("itvName").value;
+ if (g("itvPrice")) V.price = num("itvPrice");
+ if (g("itvWas")) V.was = num("itvWas");
+ if (g("itvLine")) V.line = g("itvLine").value;
+ if (g("itvPhone")) V.phone = ittLatin(g("itvPhone").value).replace(/[^\d+]/g, "");
+ if (g("itvUntil")) V.when.until = g("itvUntil").value;
+ if (g("itvH0")) V.when.h0 = g("itvH0").value || V.when.h0;
+ if (g("itvH1")) V.when.h1 = g("itvH1").value || V.when.h1;
+ const wEl = g("itvWarn");
+ if (wEl) {
+  const t = itvWarn();
+  wEl.textContent = t;
+  wEl.hidden = !t;
+ }
+}
+
+function itvTrimUi() {
+ const V = ITM.vid, a = itmEl("itvT0"), b = itmEl("itvT1");
+ if (!a || !b) return;
+ a.max = b.max = String(Math.max(0, V.dur));
+ a.value = String(V.t0);
+ b.value = String(V.t1);
+ itmEl("itvT0v").textContent = itvSec(V.t0);
+ itmEl("itvT1v").textContent = itvSec(V.t1);
+ const len = V.t1 - V.t0;
+ itmEl("itvLen").textContent = "المدّة: " + Math.round(len) + " ثانية" + (len < 3 ? " — لازم 3 ثواني على الأقل" : "") + " (أكثر شي 60)";
+}
+
+function itmVidMount() {
+ const V = ITM.vid;
+ if (!V || V.stage !== "edit") return;
+ const v = itmEl("itvVid");
+ if (v) {
+  v.addEventListener("loadedmetadata", () => {
+   const d = Number(v.duration);
+   if (!isFinite(d) || d <= 0) {
+    V.playable = false;
+    V.dur = 0;
+    return itmRender();
+   }
+   V.dur = Math.round(d * 2) / 2;
+   if (!V.t1 || V.t1 > V.dur) V.t1 = Math.min(V.dur, Math.max(V.t0 + 3, 45));
+   if (V.t1 - V.t0 > 60) V.t1 = V.t0 + 60;
+   itvTrimUi();
+   try {
+    v.currentTime = Math.min(V.dur, V.t0 + .5);
+   } catch (_) {}
+  });
+  v.addEventListener("seeked", itvPreviewSoon);
+  v.addEventListener("error", () => {
+   if (V.playable) {
+    V.playable = false;
+    itmRender();
+   }
+  });
+  const onT = k => e => {
+   let x = Number(e.target.value) || 0;
+   if (k === "t0") {
+    V.t0 = Math.min(x, Math.max(0, V.dur - 3));
+    if (V.t1 - V.t0 < 3) V.t1 = Math.min(V.dur, V.t0 + 3);
+    if (V.t1 - V.t0 > 60) V.t1 = V.t0 + 60;
+   } else {
+    V.t1 = Math.max(x, Math.min(V.dur, V.t0 + 3));
+    if (V.t1 - V.t0 > 60) V.t0 = V.t1 - 60;
+   }
+   itvTrimUi();
+   try {
+    v.currentTime = k === "t0" ? V.t0 : Math.max(V.t0, V.t1 - .2);
+   } catch (_) {}
+  };
+  const a = itmEl("itvT0"), b = itmEl("itvT1");
+  if (a) a.addEventListener("input", onT("t0"));
+  if (b) b.addEventListener("input", onT("t1"));
+  if (V.dur) itvTrimUi();
+ }
+ [ "itvName", "itvPrice", "itvWas", "itvLine", "itvPhone", "itvUntil", "itvH0", "itvH1" ].forEach(id => {
+  const e = itmEl(id);
+  if (e) e.addEventListener("input", () => {
+   itvRead();
+   itvPreviewSoon();
+  });
+ });
+ const sel = itmEl("itvItem");
+ if (sel) sel.addEventListener("change", () => {
+  itvRead();
+  V.item = sel.value;
+  const it = itvItem(V.item);
+  if (it) {
+   V.name = it.n;
+   V.price = Number(it.pr) || 0;
+  }
+  itmRender();
+ });
+ const hrs = itmEl("itvHrs");
+ if (hrs) hrs.addEventListener("change", () => {
+  itvRead();
+  V.hrs = hrs.checked;
+  itmRender();
+ });
+ itvPreviewSoon();
+}
+
+function itvSet(p, tx) {
+ const V = ITM.vid;
+ V.pct = p;
+ if (tx) V.tx = tx;
+ const b = itmEl("itvBar"), t = itmEl("itvTx");
+ if (b) b.style.width = (V.stage === "run" ? 100 : p) + "%";
+ if (t) t.textContent = V.tx + (V.stage === "up" && p ? " " + p + "%" : "");
+}
+
+const itvB64 = b => new Promise((ok, no) => {
+ const r = new FileReader;
+ r.onload = () => ok(String(r.result).split(",")[1] || "");
+ r.onerror = no;
+ r.readAsDataURL(b);
+});
+
+async function itvUpload(path, file, ext) {
+ if (ITT_MOCK) {
+  for (let p = 0; p <= 100; p += 25) {
+   itvSet(p);
+   await new Promise(r => setTimeout(r, 150));
+  }
+  return;
+ }
+ if (!await requireCloudAuth()) throw new Error("NO_AUTH");
+ const S = await advStorage();
+ const r = S.mod.ref(S.st, path);
+ await new Promise((ok, no) => {
+  const t = S.mod.uploadBytesResumable(r, file, {
+   contentType: /^video\//.test(file.type || "") ? file.type : ITV_TYPE[ext]
+  });
+  t.on("state_changed", s => itvSet(Math.round(s.bytesTransferred / Math.max(1, s.totalBytes) * 100)), no, ok);
+ });
+}
+
+async function itvUploadUrl(uri, file) {
+ if (ITT_MOCK) {
+  for (let p = 0; p <= 100; p += 25) {
+   itvSet(p);
+   await new Promise(r => setTimeout(r, 150));
+  }
+  return;
+ }
+ const total = file.size, CH = 8 * 1024 * 1024, nextOf = r => {
+  const g = r.headers.get("Range");
+  const m = g && /bytes=0-(\d+)/.exec(g);
+  return m ? Number(m[1]) + 1 : null;
+ };
+ let off = 0, fails = 0;
+ while (off < total) {
+  const end = Math.min(off + CH, total);
+  try {
+   const r = await fetch(uri, {
+    method: "PUT",
+    headers: {
+     "Content-Range": "bytes " + off + "-" + (end - 1) + "/" + total
+    },
+    body: file.slice(off, end),
+    redirect: "manual"
+   });
+   if (r.status === 200 || r.status === 201) {
+    off = total;
+    break;
+   }
+   if (r.status === 308) {
+    const n = nextOf(r);
+    off = n == null ? end : n;
+    fails = 0;
+    itvSet(Math.round(off / total * 100));
+    continue;
+   }
+   if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) throw Object.assign(new Error("up " + r.status), {
+    code: "storage/unknown",
+    fatal: true
+   });
+   throw new Error("up " + r.status);
+  } catch (e) {
+   if (e && e.fatal || ++fails > 6) throw Object.assign(new Error("upload"), {
+    code: "storage/retry-limit-exceeded"
+   });
+   await new Promise(r => setTimeout(r, 1500 * fails));
+   try {
+    const s = await fetch(uri, {
+     method: "PUT",
+     headers: {
+      "Content-Range": "bytes */" + total
+     },
+     redirect: "manual"
+    });
+    if (s.status === 200 || s.status === 201) {
+     off = total;
+     break;
+    }
+    if (s.status === 308) off = nextOf(s) || 0;
+   } catch (_) {}
+  }
+ }
+ itvSet(100);
+}
+
+function itvErr(e) {
+ const c = e && e.details && e.details.code;
+ const M = {
+  short: "الفيديو قصير — لازم 3 ثواني على الأقل.",
+  no_video: "ما گدرنا نقرا الفيديو — صوّره من كاميرا التلفون وجرّب.",
+  timeout: "تأخّر التجهيز — جرّب فيديو أقصر.",
+  fail: "صار خلل بتجهيز الفيديو — جرّب مرّة ثانية."
+ };
+ if (e && e.code === "storage/canceled") return "انلغى الرفع.";
+ if (e && /^storage\//.test(e.code || "")) return "انقطع الرفع — تأكّد من النت وجرّب مرّة ثانية.";
+ return M[c] || ittErr(e);
+}
+
+async function itvGo() {
+ const V = ITM.vid;
+ itvRead();
+ if (!V.file) return showToastMsg("اختار الفيديو أوّل.", 4e3);
+ if (!V.name.trim()) return showToastMsg("اكتب اسم الأكلة أو العرض.", 4e3);
+ if (!(V.price >= 250)) return showToastMsg("اكتب السعر.", 4e3);
+ if (V.phone && !window.ittVidPhoneTxt(V.phone)) return showToastMsg("رقم الحجز غير صحيح — اكتبه مثل 07701234567، أو خلّيه فارغ.", 6e3);
+ if (V.dur && V.t1 - V.t0 < 3) return showToastMsg("الفيديو لازم 3 ثواني على الأقل.", 4e3);
+ if (V.when.d === "until" && !/^\d{4}-\d{2}-\d{2}$/.test(V.when.until)) return showToastMsg("اختار تاريخ نهاية العرض.", 4e3);
+ const ext = itvExt(V.file);
+ if (!ext) return showToastMsg("نوع الفيديو غير مدعوم — صوّره من كاميرا التلفون.", 5e3);
+ if (V.file.size > 200 * 1048576) return showToastMsg("الفيديو أكبر من 200 ميغا — قصّه أو صوّره بدقّة أقلّ.", 6e3);
+ V.made = itvSpec();
+ const item = V.item, st = ITM.data && ITM.data.store || {};
+ V.madeLink = src => item ? itmBase() + "/" + st.slug + "/i/" + encodeURIComponent(item) + "?src=" + src : itmLink(src);
+ V.stage = "up";
+ V.pct = 0;
+ V.tx = "دنجهّز الإطار…";
+ itmRender();
+ try {
+  await Promise.all([ itvLogo(), itmQrLib() ]);
+  V.made.store.logo = V.logo || "";
+  const L = await window.ittVidLayers(V.made, {
+   qr: itvQrDraw
+  });
+  const [bg, fg, outro] = await Promise.all([ itvB64(L.bg), itvB64(L.fg), itvB64(L.outro) ]);
+  const b = await ittCall("ittihadVideo", {
+   op: "begin",
+   ext: ext,
+   size: V.file.size
+  });
+  V.id = b.id;
+  itvSet(0, "دنرفع الفيديو…");
+  if (b.upload) await itvUploadUrl(b.upload, V.file); else await itvUpload(b.path, V.file, ext);
+  itvSet(100, "دنرسله للتجهيز…");
+  await ittCall("ittihadVideo", {
+   op: "go",
+   id: V.id,
+   t0: V.t0,
+   t1: V.dur ? V.t1 : 0,
+   layers: {
+    bg: bg,
+    fg: fg,
+    outro: outro
+   },
+   meta: itvMeta()
+  }, 6e4);
+  V.stage = "run";
+  V.run0 = Date.now();
+  V.tx = "دنجهّز الفيديو…";
+  itmRender();
+  itvPoll(V);
+  try {
+   resTrack("itt_video", {
+    kind: V.kind
+   });
+  } catch (_) {}
+ } catch (e) {
+  V.stage = "err";
+  V.err = itvErr(e);
+  itmRender();
+ }
+}
+
+async function itvPoll(V) {
+ const end = Date.now() + 12 * 6e4;
+ while (Date.now() < end && ITM.vid === V && V.stage === "run") {
+  await new Promise(r => setTimeout(r, 4e3));
+  const s = Math.round((Date.now() - V.run0) / 1e3);
+  itvSet(100, "دنجهّز الفيديو… " + itvSec(s));
+  let j;
+  try {
+   j = await ittCall("ittihadVideo", {
+    op: "status",
+    id: V.id
+   });
+  } catch (_) {
+   continue;
+  }
+  if (j.st === "ok") {
+   V.out = {
+    url: j.url,
+    th: j.th,
+    dur: j.dur
+   };
+   try {
+    const r = await fetch(j.url, {
+     mode: "cors"
+    });
+    if (r.ok) {
+     V.out.blob = await r.blob();
+     V.out.burl = URL.createObjectURL(V.out.blob);
+    }
+   } catch (_) {}
+   V.stage = "ok";
+   if (V.list) V.list.unshift({
+    id: V.id,
+    at: Date.now(),
+    url: j.url,
+    th: j.th,
+    meta: {
+     name: V.made.name
+    }
+   });
+   if (ITM.vid === V && ITM.open && ITM.tab === "share") itmRender();
+   showToastMsg("فيديوك جاهز ✓ — دزّه وانسخ الوصف", 6e3);
+   return;
+  }
+  if (j.st === "err") {
+   V.stage = "err";
+   V.err = itvErr({
+    details: {
+     code: j.err
+    }
+   });
+   if (ITM.vid === V) itmRender();
+   return;
+  }
+ }
+ if (V.stage === "run") {
+  V.stage = "err";
+  V.err = "تأخّر التجهيز — ارجع بعد شوي وشوفه بـ«فيديوهاتك».";
+  if (ITM.vid === V) itmRender();
+ }
+}
+
+function itvFile() {
+ const V = ITM.vid, O = V.out || {};
+ if (!O.blob) return null;
+ const st = ITM.data && ITM.data.store || {};
+ try {
+  return new File([ O.blob ], (st.slug || "ittihad") + "-" + String(V.id).slice(-6) + ".mp4", {
+   type: "video/mp4"
+  });
+ } catch (_) {
+  return null;
+ }
+}
+
+async function itvShare() {
+ const V = ITM.vid, f = itvFile(), cap = itvCaption(V.cap);
+ try {
+  await navigator.clipboard.writeText(cap);
+ } catch (_) {}
+ if (f && navigator.canShare && navigator.canShare({
+  files: [ f ]
+ })) {
+  try {
+   await navigator.share({
+    files: [ f ],
+    text: cap
+   });
+   showToastMsg("الوصف انّسخ — الصقه بالمنشور", 5e3);
+   return;
+  } catch (e) {
+   if (e && e.name === "AbortError") return;
+  }
+ }
+ itvDownload();
+ showToastMsg("نزّلنا الفيديو، والوصف انّسخ — انشره من معرض الصور", 6e3);
+}
+
+function itvDownload() {
+ const V = ITM.vid, O = V.out || {}, f = itvFile();
+ const a = document.createElement("a");
+ a.href = O.burl || O.url;
+ a.download = f ? f.name : "ittihad.mp4";
+ a.rel = "noopener";
+ if (!O.burl) a.target = "_blank";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+}
+
 (function itmBind() {
  const v = itmEl("ittView");
  if (!v) return;
@@ -6775,6 +7785,57 @@ async function itmQrDraw(cv, text) {
    itmRender();
    return itmTop();
   }
+  if (a === "vidopen") {
+   const V0 = ITM.vid;
+   if (!V0 || !V0.stage || V0.stage === "ok" || V0.stage === "err") ITM.vid = itvNew();
+   ITM.vid.open = true;
+   itmRender();
+   return itmTop();
+  }
+  if (a === "vidx") {
+   if (ITM.vid) {
+    if (ITM.vid.stage === "up") return showToastMsg("لحظة، الفيديو دينرفع.", 3e3);
+    ITM.vid.open = false;
+   }
+   itmRender();
+   return itmTop();
+  }
+  if (a === "vidpick") {
+   const f = itmEl("itvFile");
+   f.value = "";
+   return f.click();
+  }
+  if (a === "vidkind") {
+   itvRead();
+   ITM.vid.kind = b.dataset.v === "offer" ? "offer" : "meal";
+   if (ITM.vid.kind === "offer" && ITM.vid.when.d === "daily") ITM.vid.when.d = "today";
+   return itmRender();
+  }
+  if (a === "vidwhen") {
+   itvRead();
+   ITM.vid.when.d = b.dataset.v || "";
+   return itmRender();
+  }
+  if (a === "vidgo") return itvGo();
+  if (a === "videdit") {
+   ITM.vid.stage = "edit";
+   return itmRender();
+  }
+  if (a === "vidnew") {
+   ITM.vid = itvNew();
+   itmRender();
+   return itmTop();
+  }
+  if (a === "vidcap") {
+   ITM.vid.cap = b.dataset.v;
+   const t = itmEl("itvCap");
+   if (t) t.value = itvCaption(ITM.vid.cap);
+   document.querySelectorAll('#ittView [data-itm="vidcap"]').forEach(x => x.classList.toggle("on", x.dataset.v === ITM.vid.cap));
+   return;
+  }
+  if (a === "vidcopy") return itmCopy(itvCaption(ITM.vid.cap));
+  if (a === "vidshare") return itvShare();
+  if (a === "viddl") return itvDownload();
   if (a === "wnext") return itmWizNext();
   if (a === "wback") {
    ITM.wiz = Math.max(1, ITM.wiz - 1);
@@ -6997,6 +8058,26 @@ async function itmQrDraw(cv, text) {
  itmEl("itmFile").addEventListener("change", e => itmScan(e.target.files));
  itmEl("itmPhotoFile").addEventListener("change", e => itmPhotoFile(e.target.files && e.target.files[0]));
  itmEl("itmDishFiles").addEventListener("change", e => itmDishes(e.target.files));
+ itmEl("itvFile").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f || !ITM.vid) return;
+  if (!itvExt(f)) return showToastMsg("هذا مو فيديو — اختار فيديو من المعرض.", 4e3);
+  if (f.size > 200 * 1048576) return showToastMsg("الفيديو أكبر من 200 ميغا — قصّه أو صوّره بدقّة أقلّ.", 6e3);
+  itvRead();
+  const V = ITM.vid;
+  if (V.src) {
+   try {
+    URL.revokeObjectURL(V.src);
+   } catch (_) {}
+  }
+  V.file = f;
+  V.src = URL.createObjectURL(f);
+  V.dur = 0;
+  V.t0 = 0;
+  V.t1 = 0;
+  V.playable = true;
+  itmRender();
+ });
  itmEl("ittView").addEventListener("change", async e => {
   const t = e.target;
   if (t && t.dataset && t.dataset.off != null) {
