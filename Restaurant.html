@@ -2123,7 +2123,7 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
         #ittihadStrip .it-tx small { font-size: .76rem; font-weight: 500; color: #CDE8DF; }
         #ittihadStrip .it-soon { flex: none; font-size: .72rem; font-weight: 700; color: #3A2A00; background: #F2B33D; border-radius: 999px; padding: 4px 10px; }
         #ittihadStrip.hot { box-shadow: 0 0 0 3px #F2B33D, 0 6px 16px rgba(11, 93, 75, .22); }   
-        #ittihadStrip.hot .it-soon { font-size: .78rem; padding: 6px 12px; }
+        #ittihadStrip.hot .it-soon { font-size: .78rem; padding: 6px 12px; } #ittihadStrip .it-soon:empty { display: none; }   
         #ittihadModal { position: fixed; inset: 0; z-index: 10000; display: none; align-items: flex-end; justify-content: center; background: rgba(6, 30, 24, .62); }
         .it-sheet { position: relative; width: 100%; max-width: 520px; max-height: 94dvh; overflow-y: auto; background: #F5F8F7; text-align: right;
             border-radius: 24px 24px 0 0; padding-bottom: calc(16px + env(safe-area-inset-bottom)); animation: itUp .28s cubic-bezier(.2, .8, .2, 1); }
@@ -3636,10 +3636,10 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
             <div class="col-lg-6">
 
                 
-                <button type="button" id="ittihadStrip" onclick="openIttihad()" aria-label="اتحاد المتاجر — قريباً">
+                <button type="button" id="ittihadStrip" onclick="openIttihad()" aria-label="اتحاد المتاجر">
                     <span class="it-ic" aria-hidden="true"><i data-lucide="store"></i></span>
                     <span class="it-tx"><b>اتحاد المتاجر</b><small>تعبك إلك… مو للعمولة</small></span>
-                    <span class="it-soon">قريباً</span>
+                    <span class="it-soon"></span>
                 </button>
 
                 <div class="header-stats-container">
