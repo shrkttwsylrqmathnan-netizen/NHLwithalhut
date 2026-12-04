@@ -655,41 +655,6 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
 </style>
 </head>
 <body>
-
-<div id="nhCd" style="display:none"></div>
-<style>
-#nhCd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;z-index:99990;pointer-events:none;direction:rtl;
-  display:flex;align-items:center;gap:7px;white-space:nowrap;background:#DC2626;color:#fff;border-radius:999px;padding:7px 12px;
-  font:700 13px/1 'Cairo','IBM Plex Sans Arabic','Noto Sans Arabic',Tahoma,sans-serif;box-shadow:0 2px 10px rgba(185,28,28,.35)}
-#nhCd b{font-weight:800}
-#nhCd .t{direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:.3px;opacity:.95}
-#nhCd i{width:7px;height:7px;border-radius:50%;background:#fff;animation:nhCdP 1.2s ease-in-out infinite}
-@keyframes nhCdP{50%{opacity:.25}}
-</style>
-<script>
-(function() {
- var END = 17975304e5;
- var el = document.getElementById("nhCd"), t = null;
- if (!el) return;
- function p(n) {
-  return (n < 10 ? "0" : "") + n;
- }
- function tick() {
-  var r = END - Date.now();
-  if (r <= 0) {
-   if (t) clearInterval(t);
-   if (el.parentNode) el.parentNode.removeChild(el);
-   return;
-  }
-  var d = Math.floor(r / 864e5), h = Math.floor(r % 864e5 / 36e5), m = Math.floor(r % 36e5 / 6e4), s = Math.floor(r % 6e4 / 1e3);
-  el.innerHTML = "<i></i><span>متبقّي <b>" + d + ' يوم</b></span><span class="t">' + p(h) + ":" + p(m) + ":" + p(s) + "</span>";
-  el.style.display = "flex";
- }
- tick();
- if (END - Date.now() > 0) t = setInterval(tick, 1e3);
-})();
-</script>
-
 <script>
 (function() {
  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
