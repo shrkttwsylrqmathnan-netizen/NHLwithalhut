@@ -6692,7 +6692,13 @@ function countdown() {
   document.getElementById("tmrN").innerText = rem;
   const ts = Math.ceil(total / 1e3);
   if (ring) ring.style.strokeDashoffset = 471 - rem * (471 / Math.max(ts, 1));
-  if (rem <= 0) declineOrder(true);
+  if (rem <= 0) {
+   if (curOrder.is_sovereign) {
+    clearInterval(cdTimer);
+    return;
+   }
+   declineOrder(true);
+  }
  }, 1e3);
 }
 
@@ -6727,7 +6733,13 @@ window._closeOffer = function(id) {
 };
 
 window.declineOrder = function(auto) {
- if (curOrder?.is_sovereign) return alert("⚠️ تعيين إداري لا يمكن تجاهله.");
+ if (curOrder?.is_sovereign) {
+  if (auto) {
+   clearInterval(cdTimer);
+   return;
+  }
+  return alert("⚠️ تعيين إداري لا يمكن تجاهله.");
+ }
  clearInterval(cdTimer);
  document.getElementById("alertOv").classList.add("dn");
  stopAlarm();
