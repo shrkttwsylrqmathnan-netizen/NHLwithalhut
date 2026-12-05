@@ -599,6 +599,28 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
   cursor:pointer;min-height:48px;transition:transform .12s,border-color .15s;text-align:center;}
 .lgl-b:active{transform:scale(.96);}
 .lgl-b.lgl-danger{border-color:#fecaca;background:#fef2f2;color:#b91c1c;}
+
+.hv-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:11px 14px;
+  border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);
+  font-family:inherit;font-size:.86rem;font-weight:800;cursor:pointer;}
+.hv-link:active{background:var(--royal-soft);}
+.hv-pi{width:22px;height:22px;flex-shrink:0;border-radius:50%;background:var(--royal);color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;}
+.hv-pi svg{width:9px;height:11px;fill:currentColor;transform:translateX(1px);}
+.lgl-b.hv-set{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;}
+.hv-ov{position:fixed;inset:0;z-index:35000;background:#05070D;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);direction:rtl;}
+.hv-ov[hidden]{display:none!important;}
+.hv-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-shrink:0;}
+.hv-t{flex:1;color:#fff;font-size:1.02rem;font-weight:800;}
+.hv-x{height:44px;padding:0 16px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);
+  color:#fff;font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+.hv-x:active{background:rgba(255,255,255,.22);}
+.hv-st{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px 10px;}
+.hv-st video{width:100%;height:100%;object-fit:contain;background:#000;border-radius:12px;}
+.hv-err{position:absolute;left:16px;right:16px;bottom:24px;background:rgba(220,38,38,.94);color:#fff;border-radius:12px;
+  padding:12px 14px;font-size:.85rem;font-weight:800;text-align:center;line-height:1.7;}
+.hv-err[hidden]{display:none;}
 .lgl-ver{margin-top:12px;text-align:center;font-size:.72rem;font-weight:700;
   color:var(--ink3,#64748b);line-height:1.9;}
 .lgl-mail{color:var(--royal,#2563eb);font-weight:900;text-decoration:none;}
@@ -817,6 +839,8 @@ window.__SND = {
       <svg class="si" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
       تسجيل الدخول
     </button>
+    
+    <button type="button" class="hv-link" onclick="openHelpVid()">لا تعرف كيف تستخدم التطبيق؟<span class="hv-pi" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></span></button>
   </div>
   <div class="card-auth dn" id="waitBox" style="text-align:center;">
     <div class="wait-ring"><svg width="46" height="46" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1002,6 +1026,8 @@ window.__SND = {
       <div class="set-l">📜 السياسات والشروط</div>
       <div class="set-h">اطّلع على سياسة الخصوصية وقوانين العمل وحقوقك.</div>
       <div class="lgl-grid">
+        
+        <button class="lgl-b hv-set" onclick="openHelpVid()"><span class="hv-pi" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></span>شرح التطبيق بالفيديو</button>
         <button class="lgl-b" onclick="openLegal('privacy')">🔐 سياسة الخصوصية</button>
         <button class="lgl-b" onclick="openLegal('location')">📍 استخدام موقعك</button>
         <button class="lgl-b" onclick="openLegal('terms')">📋 قوانين العمل</button>
@@ -1061,6 +1087,18 @@ window.__SND = {
     <div id="obErr" style="display:none;margin:10px 0;padding:10px 12px;background:rgba(229,72,77,.08);border:1px solid var(--bad);border-radius:11px;font-size:.82rem;font-weight:700;color:var(--bad-dp)"></div>
     <button class="cta cta-3" id="obSave" onclick="obSave()">حفظ والمتابعة</button>
     <button id="obLater" class="cta" style="background:var(--bg2);color:var(--muted);margin-top:8px;display:none" onclick="closeSheet('obOv')">لاحقاً</button>
+  </div>
+</div>
+
+
+<div id="hvOv" class="hv-ov" hidden role="dialog" aria-modal="true" aria-labelledby="hvTitle">
+  <div class="hv-hd">
+    <div class="hv-t" id="hvTitle">شرح التطبيق</div>
+    <button type="button" class="hv-x" onclick="closeHelpVid()" aria-label="إغلاق"><span aria-hidden="true">✕</span><span>إغلاق</span></button>
+  </div>
+  <div class="hv-st">
+    <video id="hvVid" controls playsinline webkit-playsinline preload="none" controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture></video>
+    <div class="hv-err" id="hvErr" hidden>تعذّر تشغيل الفيديو — تأكّد من الإنترنت وحاول مرّةً أخرى.</div>
   </div>
 </div>
 
@@ -1329,6 +1367,93 @@ window.addEventListener("popstate", () => {
  const o = document.getElementById("lglOv");
  if (o && !o.classList.contains("dn")) o.classList.add("dn");
 });
+
+(function() {
+ var SRC = "help/captain.mp4", ov = null, vid = null, err = null, eat = false, eatT = 0, mo = [];
+ function stopWatch() {
+  mo.forEach(function(m) {
+   try {
+    m.disconnect();
+   } catch (e) {}
+  });
+  mo = [];
+ }
+ function hide() {
+  stopWatch();
+  try {
+   vid.pause();
+  } catch (e) {}
+  ov.hidden = true;
+ }
+ window.openHelpVid = function() {
+  ov = document.getElementById("hvOv");
+  vid = document.getElementById("hvVid");
+  err = document.getElementById("hvErr");
+  if (!ov || !vid || !ov.hidden) return;
+  if (!vid._hv) {
+   vid._hv = 1;
+   vid.addEventListener("error", function() {
+    if (err) err.hidden = false;
+   });
+  }
+  if (err) err.hidden = true;
+  if (!vid.getAttribute("src")) vid.src = SRC; else if (vid.error) vid.load();
+  ov.hidden = false;
+  try {
+   history.pushState({
+    hv: 1
+   }, "");
+  } catch (e) {}
+  try {
+   var p = vid.play();
+   if (p && p.catch) p.catch(function() {});
+  } catch (e) {}
+  if (window.MutationObserver) [ "alertOv" ].forEach(function(id) {
+   var a = document.getElementById(id);
+   if (!a) return;
+   var m = new MutationObserver(function() {
+    if (!a.classList.contains("dn")) {
+     try {
+      vid.pause();
+     } catch (e) {}
+    }
+   });
+   m.observe(a, {
+    attributes: true,
+    attributeFilter: [ "class" ]
+   });
+   mo.push(m);
+  });
+ };
+ window.closeHelpVid = function() {
+  if (!ov || ov.hidden) return;
+  hide();
+  if (history.state && history.state.hv) {
+   eat = true;
+   clearTimeout(eatT);
+   eatT = setTimeout(function() {
+    eat = false;
+   }, 1e3);
+   try {
+    history.back();
+   } catch (e) {
+    eat = false;
+   }
+  }
+ };
+ window.addEventListener("popstate", function(e) {
+  if (eat) {
+   eat = false;
+   clearTimeout(eatT);
+   e.stopImmediatePropagation();
+   return;
+  }
+  if (ov && !ov.hidden && !(e.state && e.state.hv)) {
+   hide();
+   e.stopImmediatePropagation();
+  }
+ }, true);
+})();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";

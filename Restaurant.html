@@ -401,6 +401,9 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
   "= ثابت": "= جێگیر",
   "الصق أسعار التوصيل:": "نرخەکانی گەیاندن لێرە دابنێ:",
   "دخول المنصة": "چوونە ناو پلاتفۆرم",
+  "لا تعرف كيف تستخدم التطبيق؟": "نازانیت چۆن ئەپەکە بەکاربهێنیت؟",
+  "شرح التطبيق": "ڕوونکردنەوەی ئەپەکە",
+  "تعذّر تشغيل الفيديو — تأكّد من الإنترنت وحاول مرّةً أخرى.": "ڤیدیۆکە لێنەدرا — دڵنیابە لە ئینتەرنێتەکەت و دووبارە هەوڵ بدەرەوە.",
   "يتم تهيئة النظام...": "سیستەم ئامادە دەکرێت...",
   "في انتظار موافقة الإدارة...": "چاوەڕێی ڕەزامەندیی بەڕێوەبەرایەتی...",
   "تحديث يدوي": "نوێکردنەوەی دەستی",
@@ -2563,6 +2566,27 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
                        border-radius: 14px; padding: 14px; font-family: inherit; font-weight: 800; font-size: .92rem;
                        display: flex; align-items: center; justify-content: center; gap: 6px; }
         .lg-soft-btn:active { opacity: .86; }
+        
+        .lg-help { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 11px 14px;
+                   background: transparent; border: 1px solid var(--lg-line); border-radius: 14px; color: var(--lg-ink);
+                   font-family: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; }
+        .lg-help:active { background: var(--lg-bg2); }
+        .hv-pi{width:22px;height:22px;flex-shrink:0;border-radius:50%;background:var(--lg-royal);color:#fff;
+          display:inline-flex;align-items:center;justify-content:center;}
+        .hv-pi svg{width:9px;height:11px;fill:currentColor;transform:translateX(1px);}
+        .hv-ov{position:fixed;inset:0;z-index:2550;background:#05070D;display:flex;flex-direction:column;
+          padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);direction:rtl;}
+        .hv-ov[hidden]{display:none!important;}
+        .hv-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;flex-shrink:0;}
+        .hv-t{flex:1;color:#fff;font-size:1.02rem;font-weight:800;}
+        .hv-x{height:44px;padding:0 16px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);
+          color:#fff;font-family:inherit;font-size:.9rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+        .hv-x:active{background:rgba(255,255,255,.22);}
+        .hv-st{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding:0 8px 10px;}
+        .hv-st video{width:100%;height:100%;object-fit:contain;background:#000;border-radius:12px;}
+        .hv-err{position:absolute;left:16px;right:16px;bottom:24px;background:rgba(220,38,38,.94);color:#fff;border-radius:12px;
+          padding:12px 14px;font-size:.85rem;font-weight:800;text-align:center;line-height:1.7;}
+        .hv-err[hidden]{display:none;}
 
         
         #orderSection { padding-bottom: 76px; }   
@@ -3523,6 +3547,8 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
                         دخول المنصة <i data-lucide="arrow-left" size="18"></i>
                     </button>
                     
+                    <button type="button" class="lg-help" onclick="openHelpVid()">لا تعرف كيف تستخدم التطبيق؟<span class="hv-pi" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></span></button>
+                    
                     
                     <div class="lg-trust">
                         <i data-lucide="check-circle" size="13"></i>
@@ -3551,6 +3577,105 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
         </div>
     </div>
 </div>
+
+<div id="hvOv" class="hv-ov" hidden role="dialog" aria-modal="true" aria-labelledby="hvTitle">
+  <div class="hv-hd">
+    <div class="hv-t" id="hvTitle">شرح التطبيق</div>
+    <button type="button" class="hv-x" onclick="closeHelpVid()" aria-label="إغلاق"><span aria-hidden="true">✕</span><span>إغلاق</span></button>
+  </div>
+  <div class="hv-st">
+    <video id="hvVid" controls playsinline webkit-playsinline preload="none" controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture></video>
+    <div class="hv-err" id="hvErr" hidden>تعذّر تشغيل الفيديو — تأكّد من الإنترنت وحاول مرّةً أخرى.</div>
+  </div>
+</div>
+<script>
+(function() {
+ var SRC = "help/restaurant.mp4", ov = null, vid = null, err = null, eat = false, eatT = 0, mo = [];
+ function stopWatch() {
+  mo.forEach(function(m) {
+   try {
+    m.disconnect();
+   } catch (e) {}
+  });
+  mo = [];
+ }
+ function hide() {
+  stopWatch();
+  try {
+   vid.pause();
+  } catch (e) {}
+  ov.hidden = true;
+ }
+ window.openHelpVid = function() {
+  ov = document.getElementById("hvOv");
+  vid = document.getElementById("hvVid");
+  err = document.getElementById("hvErr");
+  if (!ov || !vid || !ov.hidden) return;
+  if (!vid._hv) {
+   vid._hv = 1;
+   vid.addEventListener("error", function() {
+    if (err) err.hidden = false;
+   });
+  }
+  if (err) err.hidden = true;
+  if (!vid.getAttribute("src")) vid.src = SRC; else if (vid.error) vid.load();
+  ov.hidden = false;
+  try {
+   history.pushState({
+    hv: 1
+   }, "");
+  } catch (e) {}
+  try {
+   var p = vid.play();
+   if (p && p.catch) p.catch(function() {});
+  } catch (e) {}
+  if (window.MutationObserver) [ "ittAsk", "advAskBar" ].forEach(function(id) {
+   var a = document.getElementById(id);
+   if (!a) return;
+   var m = new MutationObserver(function() {
+    if (!a.hidden) {
+     try {
+      vid.pause();
+     } catch (e) {}
+    }
+   });
+   m.observe(a, {
+    attributes: true,
+    attributeFilter: [ "hidden" ]
+   });
+   mo.push(m);
+  });
+ };
+ window.closeHelpVid = function() {
+  if (!ov || ov.hidden) return;
+  hide();
+  if (history.state && history.state.hv) {
+   eat = true;
+   clearTimeout(eatT);
+   eatT = setTimeout(function() {
+    eat = false;
+   }, 1e3);
+   try {
+    history.back();
+   } catch (e) {
+    eat = false;
+   }
+  }
+ };
+ window.addEventListener("popstate", function(e) {
+  if (eat) {
+   eat = false;
+   clearTimeout(eatT);
+   e.stopImmediatePropagation();
+   return;
+  }
+  if (ov && !ov.hidden && !(e.state && e.state.hv)) {
+   hide();
+   e.stopImmediatePropagation();
+  }
+ }, true);
+})();
+</script>
 
 <div id="orderSection" class="hidden-section">
     
@@ -3593,6 +3718,10 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
             
             <button class="icon-btn-logout" id="posScanBtn" onclick="openPosScan()" title="طابعة الكاشير — جسر نحلة والفحص" style="display:none">
                 <i data-lucide="printer" size="18"></i>
+            </button>
+            
+            <button class="icon-btn-logout" onclick="openHelpVid()" title="شرح التطبيق" aria-label="شرح التطبيق">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>
             </button>
             <a class="icon-btn-logout" href="privacy.html" target="_blank"
                rel="noopener noreferrer" title="سياسة الخصوصية"
