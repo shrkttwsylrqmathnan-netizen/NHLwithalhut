@@ -11185,6 +11185,17 @@ function getDriverNameCached(phone) {
  return null;
 }
 
+function coopOf_(f) {
+ const c = f && f.coop;
+ if (!c || typeof c !== "object" || c.state !== "on") return null;
+ const cap = c.cap && typeof c.cap === "object" ? c.cap : {};
+ return {
+  st: String(c.st || "accepted"),
+  n: String(cap.n || ""),
+  ph: /^07\d{9}$/.test(String(cap.ph || "")) ? String(cap.ph) : ""
+ };
+}
+
 function driverDisplayName(phone) {
  const n = getDriverNameCached(phone);
  return n && n.trim() ? n : "كابتن التوصيل";
@@ -12093,7 +12104,8 @@ function rebuildOrderLists() {
     bh: fbOrder.brake_hold && Number(fbOrder.brake_hold.at) || 0,
     ph: fbOrder.pause_hold && Number(fbOrder.pause_hold.until) || 0,
     resNeed: fbOrder.res_need || null,
-    resAsk: Number(fbOrder.res_ask) || 0
+    resAsk: Number(fbOrder.res_ask) || 0,
+    coop: coopOf_(fbOrder)
    });
   }
  });
@@ -12570,7 +12582,9 @@ function renderActiveOrdersUI() {
  } catch (_) {}
  let activeOrdersHtml = "";
  liveActiveOrders.forEach(o => {
-  const {status: status, id: orderId, area: orderArea, driverPhone: driverPhone, timestamp: orderDateStr, readyForPickup: readyForPickup} = o;
+  const {id: orderId, area: orderArea, timestamp: orderDateStr, readyForPickup: readyForPickup} = o;
+  const _co = o.coop || null;
+  const status = _co ? _co.st : o.status, driverPhone = _co ? _co.ph || "coop" : o.driverPhone;
   if (actionBlacklist.includes(String(orderId))) return;
   if (o.src === "ittihad" && (status === "res_pending" || status === "res_accepted")) {
    activeOrdersHtml += ittCardHtml(o);
@@ -12611,7 +12625,8 @@ function renderActiveOrdersUI() {
   }) : "مؤجّل للزحمة منذ " + p10Mins(o) + " د · يخرج تلقائيّاً (عادةً 10–35 د)"; else if (!hasDriver && o.brakeCar && Number(o.brakeCar.until) > Date.now()) statusLine = "نبحث عن سيّارة لهذا الطلب البعيد"; else if (o.carBikeAt && o.vehicle !== "car") statusLine = (hasDriver ? statusLine : "لم تتوفّر سيّارة — نرسله بدرّاجة") + (o.carFeeBack ? " · حُذفت زيادة السيّارة (" + o.carFeeBack + ")" : ""); else if (!hasDriver && status === "pending_driver" && o.wdAt && Date.now() - Number(o.wdAt) < 20 * 6e4) statusLine = "حوّلنا طلبك لكابتن ثاني — طلبك بأوّل الدور"; else if (hasDriver && !offered && status === "accepted" && typeof _band === "string" && _band.charAt(0) === "f" && /^\d/.test(_band.slice(1))) statusLine = "الكابتن يسلّم طلباً قريباً ويجيك خلال " + etaTxt(_band.slice(1)) + " دقائق تقريباً"; else if (_stBand && _band === "stall") statusLine = "الكابتن ما تحرّك بعد — نتابعه، وإذا ما تحرّك يتحوّل طلبك تلقائياً"; else if (_stBand && _band === "stall0") statusLine = "الكابتن ما تحرّك بعد — نتابعه"; else if (_stBand && _band === "off") statusLine = "الكابتن غير متّصل الآن — نتابعه"; else if (_stBand && _band === "gps") statusLine = "موقع الكابتن غير محدَّث"; else if (!hasDriver && o.eta === "defer") statusLine = "وقت زحمة — طلبك يخرج بعد الزحمة خلال 30 دقيقة تقريباً"; else if (!hasDriver && o.holdUntil && Date.parse(o.holdUntil) > Date.now()) statusLine = "نرسل الكابتن ليصل مع جاهزيّة طلبك — اضغط «جاهز» إن جهز قبل"; else if (resEtaOn()) {
    if (!hasDriver && o.eta && o.eta !== "defer" && o.kind !== "supply") statusLine = "طلبك محفوظ بالدور · كابتن خلال " + etaTxt(o.eta) + " دقيقة تقريباً"; else if (hasDriver && !offered && status === "accepted" && o.resEta && /^\d/.test(o.resEta)) statusLine = "الكابتن بالطريق إلك · يوصل خلال " + etaTxt(o.resEta) + " دقائق تقريباً";
   }
-  const showReadyBtn = o.kind !== "supply" && (hasDriver && (status === "accepted" || status === "heading" || status === "arrived_at_res") || !hasDriver && o.holdUntil && Date.parse(o.holdUntil) > Date.now());
+  if (_co) driverName = escapeHtml(_co.n || "كابتن") + " 🤝";
+  const showReadyBtn = !_co && o.kind !== "supply" && (hasDriver && (status === "accepted" || status === "heading" || status === "arrived_at_res") || !hasDriver && o.holdUntil && Date.parse(o.holdUntil) > Date.now());
   const readyBtnHtml = showReadyBtn ? readyForPickup ? `<span class="ready-pill"><i data-lucide="check-circle" size="10"></i> جاهز للاستلام</span>` : `<button class="btn-ready" onclick="markOrderReady('${sid(orderId)}', this)"><i data-lucide="package-check" size="14"></i> إبلاغ الكابتن بالجهوزية</button>` : "";
   const _w = hasDriver && !offered && abOn_(resUi().ab, window.__resPhone) ? resWaitInfo_(o, resNow(), resUi(), Number(arrSeenLoad()[o.id]) || 0) : {
    show: false,
