@@ -1934,21 +1934,43 @@ let _pzT = null;
 function admPzPaint() {
  const b = document.getElementById("pzBar");
  if (!b) return;
- const p = window._pz, now = Date.now(), u = p ? Number(p.until) : 0;
+ const p = window._pz, st = window._rb, ra = window._ra, now = Date.now(), u = p ? Number(p.until) : 0;
  clearTimeout(_pzT);
- if (!(u > now)) {
+ const L = [];
+ let next = Infinity;
+ if (u > now) {
+  const hm = new Date(u).toLocaleTimeString("ar-EG", {
+   hour: "2-digit",
+   minute: "2-digit"
+  });
+  const why = p.by === "rain_auto" ? "آليّاً بسبب المطر الشديد" : "بأمر الإدارة";
+  const waves = Math.round(Number(p.waves) || 0) > 1;
+  L.push("⏸ استقبال الطلبات الجديدة موقوف " + why + " — يعود " + (waves ? "تدريجيّاً من" : "") + " الساعة " + hm);
+  next = Math.min(next, u - now + 1500);
+ } else if (st && Number(st.live) && Number(st.lv) >= 1 && now - Number(st.at || 0) < 12 * 6e4) {
+  const lv = Number(st.lv), km = Number(st.km) || 0, fl = Number(st.fl) || 0;
+  const RW = {
+   "heavy": "مطرٌ شديد",
+   "mod+collapse": "مطرٌ ونقصٌ في الكباتن",
+   "mod+stress": "مطرٌ وانتظارٌ طويل",
+   "mod": "مطر",
+   "light+stress": "مطرٌ خفيف مع ضغط"
+  };
+  let why = fl >= lv && RW[st.fw] ? RW[st.fw] : Number(st.rmp) > 0 && now - Number(st.rmp) < 2 * 36e5 && Number(st.lvx) < lv ? "الفتح بعد الإيقاف يبدأ من المركز" : Number(st.ld) >= 1.6 ? "الكباتن محمّلون بالطلبات" : "انتظارٌ طويل للكابتن";
+  L.push((lv >= 2 ? "🔴 المركز: نستقبل مركز المدينة وحده (نحو " + km + " كم)" : "🟠 ضغط: نستقبل الطلبات حتى نحو " + km + " كم") + "، والبعيد يُرفض برسالةٍ لطيفة — السبب: " + why + ". يتّسع وحده حين يهدأ.");
+  next = Math.min(next, 6e4);
+ }
+ if (ra && Number(ra.until) > now) {
+  L.push("🌧️ متوقَّعٌ مطرٌ شديد خلال نحو " + (Number(ra.eta) || 0) + " دقيقة (حتى " + (Number(ra.mm) || 0) + " ملم/ساعة)" + (Number(ra.call) === 2 ? " — نادينا الكباتن غير المتّصلين" : "") + ".");
+  next = Math.min(next, Number(ra.until) - now + 1500);
+ }
+ if (!L.length) {
   if (b.style.display !== "none") b.style.display = "none";
   return;
  }
- const hm = new Date(u).toLocaleTimeString("ar-EG", {
-  hour: "2-digit",
-  minute: "2-digit"
- });
- const why = p.by === "rain_auto" ? "آليّاً بسبب المطر الشديد" : "بأمر الإدارة";
- const waves = Math.round(Number(p.waves) || 0) > 1;
- b.innerHTML = "⏸ استقبال الطلبات الجديدة موقوف " + why + " — يعود " + (waves ? "تدريجيّاً من" : "") + " الساعة " + hm + '<br><span style="font-weight:700">✅ التوزيع يعمل كالمعتاد: كلّ طلبٍ دخل النظام يُعرض على الكباتن ويُعيَّن.</span>';
+ b.innerHTML = L.map(x => esc(x)).join("<br>") + '<br><span style="font-weight:700">✅ التوزيع يعمل كالمعتاد: كلّ طلبٍ دخل النظام يُعرض على الكباتن ويُعيَّن.</span>';
  b.style.display = "";
- _pzT = setTimeout(admPzPaint, Math.min(u - now + 1500, 2147e6));
+ if (isFinite(next)) _pzT = setTimeout(admPzPaint, Math.min(Math.max(next, 5e3), 2147e6));
 }
 
 function esc(s) {
@@ -2708,6 +2730,18 @@ function setupFB() {
  listen(() => db.ref("system_settings/shifts_enabled"), shCb);
  listen(() => db.ref("system_settings/res_pause"), snap => {
   window._pz = snap.val() || null;
+  try {
+   admPzPaint();
+  } catch (_) {}
+ });
+ listen(() => db.ref("system_settings/res_brake"), snap => {
+  window._rb = snap.val() || null;
+  try {
+   admPzPaint();
+  } catch (_) {}
+ });
+ listen(() => db.ref("system_settings/rain_alert"), snap => {
+  window._ra = snap.val() || null;
   try {
    admPzPaint();
   } catch (_) {}
