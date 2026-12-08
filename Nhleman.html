@@ -1198,6 +1198,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
       <div class="dh-cl" id="clkD">00:00</div>
     </div>
     <div id="pg-live" class="pg on">
+      <div id="pzBar" style="display:none;margin:8px 10px 0;padding:11px 14px;border-radius:12px;background:#eef4ff;border:1px solid #b9cdf5;color:#1f4f8f;font-weight:800;font-size:.86rem;line-height:1.6"></div>   
       <div class="kpi-row desk-only">
         <div class="kc kb"><div class="kc-ic" style="background:var(--sky-l)">📦</div><div><div class="kc-v v-ord">0</div><div class="kc-l">طلبات نشطة</div></div></div>
         <div class="kc kg"><div class="kc-ic" style="background:var(--jade-l)">🛵</div><div><div class="kc-v v-drv">0</div><div class="kc-l">كباتن بالميدان</div></div></div>
@@ -1926,6 +1927,28 @@ function listen(mkRef, cb) {
   ref: ref,
   cb: cb
  });
+}
+
+let _pzT = null;
+
+function admPzPaint() {
+ const b = document.getElementById("pzBar");
+ if (!b) return;
+ const p = window._pz, now = Date.now(), u = p ? Number(p.until) : 0;
+ clearTimeout(_pzT);
+ if (!(u > now)) {
+  if (b.style.display !== "none") b.style.display = "none";
+  return;
+ }
+ const hm = new Date(u).toLocaleTimeString("ar-EG", {
+  hour: "2-digit",
+  minute: "2-digit"
+ });
+ const why = p.by === "rain_auto" ? "آليّاً بسبب المطر الشديد" : "بأمر الإدارة";
+ const waves = Math.round(Number(p.waves) || 0) > 1;
+ b.innerHTML = "⏸ استقبال الطلبات الجديدة موقوف " + why + " — يعود " + (waves ? "تدريجيّاً من" : "") + " الساعة " + hm + '<br><span style="font-weight:700">✅ التوزيع يعمل كالمعتاد: كلّ طلبٍ دخل النظام يُعرض على الكباتن ويُعيَّن.</span>';
+ b.style.display = "";
+ _pzT = setTimeout(admPzPaint, Math.min(u - now + 1500, 2147e6));
 }
 
 function esc(s) {
@@ -2683,6 +2706,12 @@ function setupFB() {
   updShiftsUI();
  };
  listen(() => db.ref("system_settings/shifts_enabled"), shCb);
+ listen(() => db.ref("system_settings/res_pause"), snap => {
+  window._pz = snap.val() || null;
+  try {
+   admPzPaint();
+  } catch (_) {}
+ });
  const HB_STALE_MS = 45 * 6e4;
  const hbPaint = () => {
   const el = document.getElementById("hcSt");
