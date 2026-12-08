@@ -3872,6 +3872,12 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
     </div>
 
     
+    <div id="leadBanner" class="container mt-2 mb-2 hidden-section" data-noku>
+        <div style="background: #FFF1E6; border: 2px solid #F59E0B; border-radius: 16px; padding: 12px 16px; color: #7A2E00; font-size: 0.9rem; font-weight: 800; line-height: 1.8;">
+            <span id="leadText"></span>
+        </div>
+    </div>
+    
     <div id="brakeBanner" class="container mt-2 mb-2 hidden-section">
         <div style="background: #FFF6E0; border: 1px solid #F5D78E; border-radius: 16px; padding: 12px 16px; color: #7A4F00; font-size: 0.85rem; font-weight: 700; line-height: 1.8;">
             <span id="brakeText"></span>
@@ -11710,6 +11716,9 @@ function attachBrakeListener(attempt) {
   window.__resBrake = snap.val() || null;
   renderBrakeBanner();
   try {
+   leadSync_();
+  } catch (_) {}
+  try {
    asTick_("brake");
   } catch (_) {}
   try {
@@ -11949,6 +11958,175 @@ function renderBrakeBanner() {
  const _kmT = km ? b.mode === "edge" ? " (داخل نحو " + km + " كم من مركز المدينة)" : b.mode === "trip" ? " (إلى " + km + " كم تقريباً من مطعمكم)" : "" : "";
  tx.textContent = far ? ku ? "⏳ ئێستا فشار زۆرە و چێشتخانەکەتان لە ناوەندی داواکارییەکان دوورە، بۆیە وەرگرتنی داواکارییەکانتان بۆ چەند خولەکێک ڕاگیراوە و کاتێک فشار کەم بووەوە خۆکارانە دەگەڕێتەوە. سوپاس بۆ ئارامگرتنتان 🌷" : _wy.lead + "، ومطعمكم بعيدٌ عن مركز الطلبات، فاستقبال طلباتكم متوقّفٌ مؤقّتاً، " + _wy.back + ". شكراً لصبركم 🌷" : ku ? "⏳ ئێستا فشار زۆرە، بۆیە بە کاتی تەنها داواکارییە نزیکەکان وەردەگرین" + (b.mode === "trip" && km ? " (تا نزیکەی " + km + " کم لە چێشتخانەکەتان)" : "") + "، و دوورەکان کاتێک فشار کەم بووەوە خۆکارانە دەگەڕێنەوە. سوپاس بۆ ئارامگرتنتان 🌷" : _wy.lead + "، فنستقبل مؤقّتاً الطلبات القريبة وحدها" + _kmT + "، والبعيدة " + _wy.far + ". شكراً لصبركم 🌷";
  el.classList.remove("hidden-section");
+}
+
+let _leadTick = null, _leadRing = null, _leadLast = null;
+
+const LEAD_WHY_TX = {
+ press: "الطلبات هواية والكباتن مشغولين",
+ load: "الطلبات هواية والكباتن مشغولين",
+ rain: "بسبب المطر",
+ complaints: "الطلبات صارت تتأخّر",
+ rain_stop: "بسبب المطر الشديد"
+};
+
+function leadNow_() {
+ const b = window.__resBrake;
+ if (!b || Number(b.live) !== 1 || Date.now() - Number(b.at || 0) >= 12 * 6e4) return null;
+ const ps = b.ps && Number(b.ps.eff) > 0 ? b.ps : null, pd = b.pd && Number(b.pd.eff) > 0 ? b.pd : null, x = ps || pd;
+ if (!x) return null;
+ return {
+  id: (ps ? "s" : "p") + String(x.at) + "_" + (ps ? 3 : Number(pd.lv) || 1),
+  stop: !!ps,
+  lv: ps ? 3 : Number(pd.lv) || 1,
+  eff: Number(x.eff),
+  why: ps ? "rain_stop" : String(pd.why || "press"),
+  s: Number(x.s) === 1 && !Number(x.q),
+  rk: pd ? Number(pd.rk) || 0 : 0,
+  lvNow: Number(b.lv) || 0
+ };
+}
+
+function leadHm_(ms) {
+ const t = new Date(ms + 3 * 36e5), h = t.getUTCHours(), m = t.getUTCMinutes();
+ return (h % 12 || 12) + ":" + String(m).padStart(2, "0") + (h >= 12 ? " مساءً" : " صباحاً");
+}
+
+function leadFar_(rk) {
+ try {
+  const b = window.__resBrake || {}, c = Array.isArray(b.c) ? b.c : [ 35.4408, 44.3791 ], R = 6371, rad = Math.PI / 180;
+  const real = regLat && regLng && !(Math.abs(regLat - 35.468) < .001 && Math.abs(regLng - 44.392) < .001);
+  if (!(Number(rk) > 0) || !real) return false;
+  const x = (regLat - c[0]) * rad, y = (regLng - c[1]) * rad;
+  const h = Math.sin(x / 2) ** 2 + Math.cos(c[0] * rad) * Math.cos(regLat * rad) * Math.sin(y / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h)) > Number(rk);
+ } catch (e) {
+  return false;
+ }
+}
+
+function leadTexts_(x) {
+ const left = x.eff - Date.now(), mins = Math.ceil(left / 6e4);
+ const inT = left <= 0 ? "هسه" : mins <= 1 ? "بعد أقلّ من دقيقة" : "بعد " + (mins === 2 ? "دقيقتين" : mins <= 10 ? mins + " دقائق" : mins + " دقيقة");
+ const head = (x.stop ? "يتوقّف الاستقبال " : "يضيق الاستقبال ") + inT + " — " + (LEAD_WHY_TX[x.why] || LEAD_WHY_TX.press);
+ const at = "من الساعة " + leadHm_(x.eff), far = !x.stop && leadFar_(x.rk);
+ const det = x.stop ? at + " نوقف مؤقّتاً استقبال طلبات التوصيل. أرسل اللي عندك هسه، والطلبات اللي مع الكباتن تكمل طبيعي 🌷" : far ? "مطعمكم بعيد عن مركز المدينة، ف" + at + " يتوقّف استقبال طلباتكم مؤقّتاً. أرسل اللي عندك هسه أو خبّر زبائنك 🌷" : x.lv >= 2 ? at + " نستقبل مؤقّتاً طلبات مركز المدينة وحدها. أرسل طلباتك البعيدة هسه أو خبّر زبائنك 🌷" : at + " ما نستقبل مؤقّتاً طلبات المناطق البعيدة. أرسل طلباتك البعيدة هسه أو خبّر زبائنك 🌷";
+ return {
+  head: head,
+  det: det
+ };
+}
+
+function leadSeen_(id, check) {
+ try {
+  const k = "lead_seen_v1", v = String(localStorage.getItem(k) || "").split(",").filter(Boolean);
+  if (check) return v.indexOf(id) > -1;
+  if (v.indexOf(id) < 0) {
+   v.push(id);
+   localStorage.setItem(k, v.slice(-10).join(","));
+  }
+ } catch (e) {}
+ if (check) return !!(window.__leadSeenMem && window.__leadSeenMem[id]);
+ (window.__leadSeenMem = window.__leadSeenMem || {})[id] = 1;
+ return true;
+}
+
+function leadCardClose_() {
+ if (_leadRing) {
+  clearInterval(_leadRing);
+  _leadRing = null;
+ }
+ const el = document.getElementById("leadCard");
+ if (el) {
+  try {
+   el.remove();
+  } catch (_) {}
+ }
+}
+
+function leadCard_(x, t) {
+ let el = document.getElementById("leadCard");
+ const fresh = !el;
+ if (!el) {
+  el = document.createElement("div");
+  el.id = "leadCard";
+  el.setAttribute("data-noku", "");
+  el.style.cssText = "position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl";
+  el.innerHTML = '<div role="alertdialog" aria-modal="true" aria-labelledby="leadHead" style="background:#fff;border-radius:20px;max-width:420px;width:100%;padding:22px 20px;box-shadow:0 20px 50px rgba(0,0,0,.3);text-align:center">' + '<div id="leadIcon" style="font-size:2.4rem;line-height:1"></div>' + '<div id="leadHead" style="font-size:1.2rem;font-weight:800;color:#7A2E00;margin-top:10px;line-height:1.6"></div>' + '<div id="leadDet" style="font-size:.98rem;color:#334155;margin-top:10px;line-height:1.8"></div>' + '<button id="leadOk" type="button" style="margin-top:18px;width:100%;border:0;border-radius:12px;padding:14px;background:#0b7a43;color:#fff;font-weight:800;font-size:1.05rem">فهمت</button></div>';
+  document.body.appendChild(el);
+ }
+ document.getElementById("leadIcon").textContent = x.stop ? "⛔" : "⏳";
+ document.getElementById("leadHead").textContent = t.head;
+ document.getElementById("leadDet").textContent = t.det;
+ document.getElementById("leadOk").onclick = () => {
+  leadSeen_(x.id);
+  leadCardClose_();
+ };
+ if (fresh) {
+  let n = 0;
+  const ring = () => {
+   if (++n > 3 || !document.getElementById("leadCard")) {
+    if (_leadRing) {
+     clearInterval(_leadRing);
+     _leadRing = null;
+    }
+    return;
+   }
+   try {
+    playIttAlarm();
+   } catch (_) {}
+   if (navigator.vibrate) {
+    try {
+     navigator.vibrate([ 400, 150, 400, 150, 400 ]);
+    } catch (_) {}
+   }
+  };
+  ring();
+  if (_leadRing) clearInterval(_leadRing);
+  _leadRing = setInterval(ring, 6e3);
+ }
+}
+
+function leadSync_() {
+ const x = leadNow_(), bn = document.getElementById("leadBanner"), tx = document.getElementById("leadText");
+ if (!x) {
+  const L = _leadLast;
+  _leadLast = null;
+  const b = window.__resBrake, bFresh = !!b && Date.now() - Number(b.at || 0) < 12 * 6e4;
+  if (L && bFresh) {
+   const cancelled = L.stop ? Date.now() < L.eff - 2e4 : !((Number(b.lv) || 0) > L.lvNow);
+   if (cancelled) {
+    try {
+     showToastMsg(L.stop ? "✅ ألغينا إيقاف الاستقبال — الاستقبال مستمرّ طبيعي 🌷" : "✅ ألغينا التضييق — الاستقبال يبقى مثل ما هو 🌷", 12e3);
+     const el = document.getElementById("resNoticeToast");
+     if (el) el.style.background = "#15803d";
+    } catch (_) {}
+   }
+  }
+  if (bn) bn.classList.add("hidden-section");
+  leadCardClose_();
+  if (_leadTick) {
+   clearInterval(_leadTick);
+   _leadTick = null;
+  }
+  return;
+ }
+ const first = !_leadLast || _leadLast.id !== x.id;
+ _leadLast = x;
+ const t = leadTexts_(x);
+ if (bn && tx) {
+  tx.textContent = (x.stop ? "⛔ " : "⏳ ") + "تنبيه: " + t.head + ". " + t.det;
+  bn.classList.remove("hidden-section");
+ }
+ if (x.s && !leadSeen_(x.id, true)) leadCard_(x, t); else if (document.getElementById("leadCard")) leadCard_(x, t); else if (first && !x.s && !leadSeen_(x.id, true)) {
+  leadSeen_(x.id);
+  try {
+   showToastMsg((x.stop ? "⛔ " : "⏳ ") + t.head, 12e3);
+   const el = document.getElementById("resNoticeToast");
+   if (el) el.style.background = "#7A2E00";
+  } catch (_) {}
+ }
+ if (!_leadTick) _leadTick = setInterval(leadSync_, 15e3);
 }
 
 let _holdT = null;
