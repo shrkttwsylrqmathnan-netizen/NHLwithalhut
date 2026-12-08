@@ -11710,6 +11710,9 @@ function attachBrakeListener(attempt) {
   window.__resBrake = snap.val() || null;
   renderBrakeBanner();
   try {
+   asTick_("brake");
+  } catch (_) {}
+  try {
    const nb = window.__resBrake, u = nb && nb.v2 && nb.v2.u || _p && _p.v2 && _p.v2.u;
    if (u && Number(u.t) && _p && Number(_p.lv) > 0 && !(nb && Number(nb.lv) > 0) && Date.now() - Number(window.__p10RejAt || 0) < 60 * 6e4) {
     window.__p10RejAt = 0;
@@ -11727,6 +11730,165 @@ function attachBrakeListener(attempt) {
  }, _ => {
   if ((attempt || 0) < 5) setTimeout(() => attachBrakeListener((attempt || 0) + 1), 6e4);
  });
+}
+
+const AS_MAX = 5, AS_TTL = 2 * 36e5, AS_GAP = 6e4;
+
+let _asBusy = false, _asTmr = null, _asLast = 0;
+
+const asKey_ = () => "hut_autosend_" + String(regPhone || "");
+
+function asLoad_() {
+ try {
+  const a = JSON.parse(localStorage.getItem(asKey_()) || "[]");
+  return Array.isArray(a) ? a : [];
+ } catch (_) {
+  return [];
+ }
+}
+
+function asSave_(a) {
+ try {
+  localStorage.setItem(asKey_(), JSON.stringify(a.slice(-AS_MAX)));
+ } catch (_) {}
+}
+
+const asArea_ = p => String(p && p.area || "").replace(/\s*\(.*$/, "").trim().slice(0, 40) || "المنطقة";
+
+function asOffer_(msg, p) {
+ const old = document.getElementById("asOffer");
+ if (old) old.remove();
+ const ov = document.createElement("div");
+ ov.id = "asOffer";
+ ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl";
+ const box = document.createElement("div");
+ box.style.cssText = "background:#fff;border-radius:18px;max-width:420px;width:100%;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);line-height:1.8";
+ const t = document.createElement("div");
+ t.style.cssText = "font-size:.98rem;font-weight:800;color:#0f172a";
+ t.textContent = String(msg || "").slice(0, 400);
+ const a = document.createElement("button");
+ a.type = "button";
+ a.textContent = "📥 أرسله وحده حين يُفتح";
+ a.style.cssText = "width:100%;border:0;border-radius:12px;padding:13px;margin-top:14px;background:#0b7a43;color:#fff;font-weight:900;font-size:1rem";
+ const h = document.createElement("div");
+ h.style.cssText = "font-size:.82rem;color:#475569;margin-top:6px;text-align:center";
+ h.textContent = "نحفظه في هذا الجهاز ونرسله وحده خلال ساعتين حين يُفتح استقبال منطقته، ونبلّغك";
+ const c = document.createElement("button");
+ c.type = "button";
+ c.textContent = "لا، حسناً";
+ c.style.cssText = "width:100%;border:0;border-radius:12px;padding:12px;margin-top:8px;background:#f1f5f9;color:#334155;font-weight:800;font-size:.95rem";
+ box.appendChild(t);
+ box.appendChild(a);
+ box.appendChild(h);
+ box.appendChild(c);
+ ov.appendChild(box);
+ document.body.appendChild(ov);
+ c.onclick = () => {
+  ov.remove();
+ };
+ a.onclick = () => {
+  ov.remove();
+  const q = asLoad_();
+  if (q.length >= AS_MAX) {
+   alert("📥 عندك " + AS_MAX + " طلبات محفوظة تنتظر الإرسال — انتظر إرسالها أو أرسل هذا يدويّاً لاحقاً. طلبك باقٍ في النموذج.");
+   return;
+  }
+  const rnd = window.crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "").slice(0, 16) : Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  q.push({
+   id: Date.now(),
+   cid: "as-" + rnd,
+   p: Object.assign({}, p),
+   area: asArea_(p),
+   at: Date.now(),
+   tries: 0
+  });
+  asSave_(q);
+  try {
+   resTrack("autosend_save", {
+    n: q.length
+   });
+  } catch (_) {}
+  try {
+   endAttemptCid();
+  } catch (_) {}
+  showSuccessMessage('<div class="fw-black" style="font-size:1rem">📥 حُفظ الطلب لـ«' + escapeHtml(asArea_(p)) + "» — يُرسَل وحده حين يُفتح الاستقبال (حتى ساعتين)، ونبلّغك 🌷</div>");
+  if (!_asTmr) _asTmr = setInterval(() => {
+   try {
+    asTick_("t");
+   } catch (_) {}
+  }, 18e4);
+ };
+}
+
+async function asTick_(src) {
+ const q = asLoad_();
+ if (!q.length) {
+  if (_asTmr) {
+   clearInterval(_asTmr);
+   _asTmr = null;
+  }
+  return;
+ }
+ if (!_asTmr) _asTmr = setInterval(() => {
+  try {
+   asTick_("t");
+  } catch (_) {}
+ }, 18e4);
+ if (_asBusy || Date.now() - _asLast < AS_GAP) return;
+ _asBusy = true;
+ _asLast = Date.now();
+ try {
+  const now = Date.now(), keep = [];
+  for (const d of q) {
+   if (!d || !d.p) continue;
+   if (now - Number(d.at || 0) > AS_TTL) {
+    showToastMsg("⌛ انتهت ساعتا الطلب المحفوظ لـ«" + d.area + "» ولم يُرسَل — أرسله يدويّاً إن كان ما زال مطلوباً", 15e3);
+    try {
+     resTrack("autosend_expired", {});
+    } catch (_) {}
+    continue;
+   }
+   try {
+    const call = httpsCallable(fns, "createOrder");
+    const r = await Promise.race([ call(Object.assign({}, d.p, {
+     cid: d.cid,
+     allow_hold: true
+    })), new Promise((_, rej) => setTimeout(() => rej(new Error("as_timeout")), 15e3)) ]);
+    const oid = r && r.data && r.data.orderId;
+    if (oid) {
+     showToastMsg("✅ أُرسل طلبك المحفوظ لـ«" + d.area + "» — #" + String(oid).slice(-6) + " 🌷", 15e3);
+     try {
+      resTrack("autosend_ok", {
+       orderId: oid,
+       tries: d.tries || 0
+      });
+     } catch (_) {}
+     continue;
+    }
+    keep.push(d);
+   } catch (e) {
+    const reason = String(e && e.details && e.details.reason || ""), code = String(e && (e.code || e.message) || "");
+    if (/failed-precondition|invalid-argument|resource-exhausted|out-of-range/i.test(code) && [ "res_brake", "res_paused", "res_quota" ].indexOf(reason) < 0) {
+     showToastMsg("🛑 لم يُرسَل طلبك المحفوظ لـ«" + d.area + "»: " + String(e && e.message || "").slice(0, 160), 15e3);
+     try {
+      resTrack("autosend_drop", {
+       reason: reason || code.slice(0, 40)
+      });
+     } catch (_) {}
+     continue;
+    }
+    d.tries = (Number(d.tries) || 0) + 1;
+    keep.push(d);
+   }
+  }
+  asSave_(keep);
+  if (!keep.length && _asTmr) {
+   clearInterval(_asTmr);
+   _asTmr = null;
+  }
+ } finally {
+  _asBusy = false;
+ }
 }
 
 function renderBrakeBanner() {
@@ -11766,7 +11928,26 @@ function renderBrakeBanner() {
  }
  const far = farOf(b.rkm);
  const km = String(b.km || "").replace(/\.0$/, "");
- tx.textContent = far ? ku ? "⏳ ئێستا فشار زۆرە و چێشتخانەکەتان لە ناوەندی داواکارییەکان دوورە، بۆیە وەرگرتنی داواکارییەکانتان بۆ چەند خولەکێک ڕاگیراوە و کاتێک فشار کەم بووەوە خۆکارانە دەگەڕێتەوە. سوپاس بۆ ئارامگرتنتان 🌷" : "⏳ الضغط عالٍ الآن، ومطعمكم بعيدٌ عن مركز الطلبات، فاستقبال طلباتكم متوقّفٌ دقائق قليلة، ويعود تلقائيّاً حين يخفّ الضغط. شكراً لصبركم 🌷" : ku ? "⏳ ئێستا فشار زۆرە، بۆیە بە کاتی تەنها داواکارییە نزیکەکان وەردەگرین" + (b.mode === "trip" && km ? " (تا نزیکەی " + km + " کم لە چێشتخانەکەتان)" : "") + "، و دوورەکان کاتێک فشار کەم بووەوە خۆکارانە دەگەڕێنەوە. سوپاس بۆ ئارامگرتنتان 🌷" : "⏳ الضغط عالٍ الآن، فنستقبل مؤقّتاً الطلبات القريبة وحدها" + (b.mode === "trip" && km ? " (إلى " + km + " كم تقريباً من مطعمكم)" : "") + "، والبعيدة تعود تلقائيّاً حين يخفّ الضغط. شكراً لصبركم 🌷";
+ const _wy = (() => {
+  const lv = Number(b.lv) || 0, fl = Number(b.fl) || 0, RF = [ "heavy", "mod+collapse", "mod+stress", "mod", "light+stress", "field_wet" ];
+  if (fl > 0 && fl >= lv && RF.indexOf(String(b.fw || "")) > -1) return {
+   lead: "🌧️ بسبب المطر",
+   back: "ويعود وحده حين يهدأ المطر",
+   far: "تعود وحدها حين يهدأ المطر"
+  };
+  if (Number(b.rmp) > 0 && Date.now() - Number(b.rmp) < 2 * 36e5 && b.lvx != null && Number(b.lvx) < lv) return {
+   lead: "⏳ رجع الاستقبال ونفتحه تدريجيّاً من مركز المدينة",
+   back: "ويتّسع وحده درجةً درجة",
+   far: "تُفتح وحدها درجةً درجة"
+  };
+  return {
+   lead: "⏳ الضغط عالٍ الآن والكباتن مشغولون",
+   back: "ويعود وحده حين يخفّ الضغط",
+   far: "تعود وحدها حين يخفّ الضغط"
+  };
+ })();
+ const _kmT = km ? b.mode === "edge" ? " (داخل نحو " + km + " كم من مركز المدينة)" : b.mode === "trip" ? " (إلى " + km + " كم تقريباً من مطعمكم)" : "" : "";
+ tx.textContent = far ? ku ? "⏳ ئێستا فشار زۆرە و چێشتخانەکەتان لە ناوەندی داواکارییەکان دوورە، بۆیە وەرگرتنی داواکارییەکانتان بۆ چەند خولەکێک ڕاگیراوە و کاتێک فشار کەم بووەوە خۆکارانە دەگەڕێتەوە. سوپاس بۆ ئارامگرتنتان 🌷" : _wy.lead + "، ومطعمكم بعيدٌ عن مركز الطلبات، فاستقبال طلباتكم متوقّفٌ مؤقّتاً، " + _wy.back + ". شكراً لصبركم 🌷" : ku ? "⏳ ئێستا فشار زۆرە، بۆیە بە کاتی تەنها داواکارییە نزیکەکان وەردەگرین" + (b.mode === "trip" && km ? " (تا نزیکەی " + km + " کم لە چێشتخانەکەتان)" : "") + "، و دوورەکان کاتێک فشار کەم بووەوە خۆکارانە دەگەڕێنەوە. سوپاس بۆ ئارامگرتنتان 🌷" : _wy.lead + "، فنستقبل مؤقّتاً الطلبات القريبة وحدها" + _kmT + "، والبعيدة " + _wy.far + ". شكراً لصبركم 🌷";
  el.classList.remove("hidden-section");
 }
 
@@ -12920,6 +13101,14 @@ async function finalizeOrderPlacement(details, imageUrl, price, area, btn, origi
    return;
   }
   if (e && e.message === "SERVER_REJECTED") {
+   if ((e.reason === "res_brake" || e.reason === "res_paused" || e.reason === "res_quota") && window.__lastCreatePayload && !window.__lastCreatePayload.kind) {
+    if (e.reason === "res_brake") {
+     const _u0 = window.__resBrake && window.__resBrake.v2 && window.__resBrake.v2.u;
+     if (_u0) window.__p10RejAt = Date.now();
+    }
+    asOffer_(e.serverMsg || "⏳ لم نستقبل هذا الطلب الآن.", window.__lastCreatePayload);
+    return;
+   }
    if (e.reason === "res_brake") {
     const _u = window.__resBrake && window.__resBrake.v2 && window.__resBrake.v2.u;
     if (_u && Number(_u.l) > 0) window.__p10Lock = {
@@ -13023,7 +13212,7 @@ async function finalizeOrderPlacementSilent(details, imageUrl, price, area, resN
  if (USE_SERVER_CREATE) {
   let serverId = null, unsure = false;
   try {
-   serverId = await createWithFeeConsent({
+   serverId = await createWithFeeConsent(window.__lastCreatePayload = {
     resPhone: normResPhone,
     details: details,
     area: area,

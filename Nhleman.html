@@ -1945,7 +1945,7 @@ function admPzPaint() {
   });
   const why = p.by === "rain_auto" ? "آليّاً بسبب المطر الشديد" : "بأمر الإدارة";
   const waves = Math.round(Number(p.waves) || 0) > 1;
-  L.push("⏸ استقبال الطلبات الجديدة موقوف " + why + " — يعود " + (waves ? "تدريجيّاً من" : "") + " الساعة " + hm);
+  L.push("⏸ استقبال الطلبات الجديدة موقوف " + why + (p.by === "rain_auto" ? " — يعود وحده حين يهدأ المطر" : " — يعود " + (waves ? "تدريجيّاً من" : "") + " الساعة " + hm));
   next = Math.min(next, u - now + 1500);
  } else if (st && Number(st.live) && Number(st.lv) >= 1 && now - Number(st.at || 0) < 12 * 6e4) {
   const lv = Number(st.lv), km = Number(st.km) || 0, fl = Number(st.fl) || 0;
@@ -1954,10 +1954,23 @@ function admPzPaint() {
    "mod+collapse": "مطرٌ ونقصٌ في الكباتن",
    "mod+stress": "مطرٌ وانتظارٌ طويل",
    "mod": "مطر",
-   "light+stress": "مطرٌ خفيف مع ضغط"
+   "light+stress": "مطرٌ خفيف مع ضغط",
+   "field_wet": "مطرٌ يبلّغ عنه الكباتن",
+   "complaints": "شكاوى المطاعم تتزايد"
   };
   let why = fl >= lv && RW[st.fw] ? RW[st.fw] : Number(st.rmp) > 0 && now - Number(st.rmp) < 2 * 36e5 && Number(st.lvx) < lv ? "الفتح بعد الإيقاف يبدأ من المركز" : Number(st.ld) >= 1.6 ? "الكباتن محمّلون بالطلبات" : "انتظارٌ طويل للكابتن";
   L.push((lv >= 2 ? "🔴 المركز: نستقبل مركز المدينة وحده (نحو " + km + " كم)" : "🟠 ضغط: نستقبل الطلبات حتى نحو " + km + " كم") + "، والبعيد يُرفض برسالةٍ لطيفة — السبب: " + why + ". يتّسع وحده حين يهدأ.");
+  next = Math.min(next, 6e4);
+ }
+ if (st && st.cfx && Number(st.cfx.until) > now && now - Number(st.at || 0) < 12 * 6e4) {
+  let late = -1;
+  try {
+   late = (liveOrd || []).filter(o => {
+    const d = o[O.DRV], t = new Date(o[O.CREATED]).getTime();
+    return (!d || [ "pending_driver", "system_routing", "manual_pending" ].includes(d)) && !(typeof coopHeldId === "function" && coopHeldId(o[O.ID])) && isFinite(t) && now - t > 8 * 6e4;
+   }).length;
+  } catch (_) {}
+  L.push("📣 شكاوى المطاعم من التأخير تتزايد (" + (Number(st.cfx.n) || 0) + " في 10 دقائق من " + (Number(st.cfx.r) || 0) + " مطاعم)" + (late > 0 ? " — " + late + " طلباً بلا كابتن أكثر من 8 دقائق، ابدؤوا بها" : "") + ".");
   next = Math.min(next, 6e4);
  }
  if (ra && Number(ra.until) > now) {
