@@ -1395,6 +1395,14 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
         <div class="st-card"><div class="st-ic" style="background:var(--violet-l)">🗄</div><div><div class="st-v" style="font-size:.9rem" id="fbCS">🟢</div><div class="st-l">Firebase</div></div></div>
       </div>
       <button id="shBtn" class="shifts-btn" onclick="togShifts()">⏱ إيقاف نظام الشفتات (وضع الطوارئ)</button>
+      
+      <div class="chart-bx" style="margin-top:16px" id="slotAdm">
+        <div class="chart-tt" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🎟️ مقاعد الشفتات <button type="button" class="fp" style="padding:5px 11px" onclick="slotAdmLoad()">↻ تحديث</button></div>
+        <div id="slotAdmMode" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px"></div>
+        <div id="slotAdmHint" style="font-size:.78rem;color:var(--ink3);line-height:1.7;margin-bottom:8px"></div>
+        <div id="slotAdmTbl"><div class="empty-s"><div class="spin-s" style="border-top-color:var(--sky)"></div></div></div>
+        <button type="button" class="fp" id="slotAdmSaveBtn" style="margin-top:8px;padding:8px 14px" onclick="slotAdmSave()">💾 حفظ المقاعد</button>
+      </div>
       <div class="chart-bx" style="margin-top:16px">
         <div class="chart-tt">🚨 سجل إنذارات Watchdog</div>
         <div id="alertsCt"><div class="empty-s"><div class="spin-s" style="border-top-color:var(--sky)"></div></div></div>
@@ -7487,7 +7495,12 @@ window.goTab = function(name) {
      renderRadar();
     }
     if (name === "audit") renderAudit();
-    if (name === "aiops") renderAlerts();
+    if (name === "aiops") {
+     renderAlerts();
+     try {
+      slotAdmLoad();
+     } catch (_) {}
+    }
     if (name === "orders") {
      renderArch();
      if (arcLoaded < 3) arcLoadDays(3); else arcStat("");
@@ -8304,6 +8317,118 @@ window.togShifts = function() {
  });
 };
 
+const SLOT_ADM = {
+ m: {
+  n: "🌅 الصباح",
+  h: 7,
+  open: 2,
+  len: 8,
+  wd: 22,
+  we: 22
+ },
+ n: {
+  n: "☀️ الظهر",
+  h: 10,
+  open: 2,
+  len: 8,
+  wd: 40,
+  we: 40
+ },
+ a: {
+  n: "🌤️ العصر",
+  h: 13,
+  open: 2,
+  len: 8,
+  wd: 20,
+  we: 20
+ },
+ e: {
+  n: "🌆 المساء",
+  h: 16,
+  open: 2,
+  len: 8,
+  wd: 50,
+  we: 60
+ },
+ x: {
+  n: "🌙 الليل",
+  h: 19,
+  open: 3,
+  len: 8,
+  wd: 22,
+  we: 30
+ }
+};
+
+let _slotAdmMode = 0;
+
+function slotAdmDay() {
+ return new Date(Date.now() + 3 * 36e5 - 4 * 36e5).toISOString().slice(0, 10);
+}
+
+function slotAdmH(h) {
+ h = (h % 24 + 24) % 24;
+ return (h % 12 || 12) + (h < 12 ? " ص" : " م");
+}
+
+window.slotAdmLoad = async function() {
+ const tb = document.getElementById("slotAdmTbl");
+ if (!tb) return;
+ const day = slotAdmDay(), wdN = new Date(day + "T12:00:00Z").getUTCDay(), we = wdN === 4 || wdN === 5;
+ try {
+  const [t, c, b] = await Promise.all([ db.ref("system_settings/tunables/SHIFT_SLOTS").once("value"), db.ref("system_settings/shift_slots").once("value"), db.ref("shift_book/" + day).once("value") ]);
+  _slotAdmMode = Math.round(Number(t.val()) || 0);
+  const cfg = c.val() || {}, book = b.val() || {}, seats = cfg.seats || {};
+  const modes = [ [ 0, "⏸ مطفأ" ], [ 1, "🎟️ الحجز في التطبيق" ], [ 2, "🔒 إلزاميّ" ] ];
+  document.getElementById("slotAdmMode").innerHTML = modes.map(m => `<button type="button" class="fp${_slotAdmMode === m[0] ? " on" : ""}" style="padding:7px 12px" onclick="slotAdmMode(${m[0]})">${m[1]}</button>`).join("");
+  document.getElementById("slotAdmHint").innerHTML = [ "⏸ <b>مطفأ</b>: كما كان — موعد الكابتن المسجَّل وحده.", "🎟️ <b>الحجز في التطبيق</b>: الكابتن يحجز مقعداً لليوم قبل «متاح»، وتصله الطلبات في نافذة شفته المحجوز. من على نسخةٍ قديمة يبقى على موعده.", "🔒 <b>إلزاميّ</b>: ومن لا مقعد له اليوم لا تصله طلبات. فعّله بعد أن يتعوّد الكباتن على الحجز." ][_slotAdmMode] + ` · اليوم ${day} ${we ? "(خميس/جمعة)" : "(عاديّ)"}`;
+  const rows = Object.keys(SLOT_ADM).map(id => {
+   const d = SLOT_ADM[id], s = seats[id] || {}, wd = typeof s.wd === "number" ? s.wd : d.wd, wE = typeof s.we === "number" ? s.we : d.we;
+   const n = Object.keys(book[id] || {}).length, cap = we ? wE : wd;
+   return `<tr><td style="text-align:right;font-weight:800">${d.n}<div style="font-size:.72rem;color:var(--ink3);font-weight:600">${slotAdmH(d.h)} ← ${slotAdmH(d.h + d.len)}</div></td>\n        <td style="font-weight:800;color:${n >= cap ? "var(--rose)" : "var(--ink)"}">${n} من ${cap}</td>\n        <td><input type="number" min="0" max="400" id="slotAdmWd_${id}" value="${wd}" style="width:58px;padding:5px;border:1px solid var(--line);border-radius:8px;text-align:center"></td>\n        <td><input type="number" min="0" max="400" id="slotAdmWe_${id}" value="${wE}" style="width:58px;padding:5px;border:1px solid var(--line);border-radius:8px;text-align:center"></td></tr>`;
+  }).join("");
+  tb.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.85rem;text-align:center"><tr style="color:var(--ink3);font-size:.75rem"><th style="text-align:right">الشفت</th><th>محجوز اليوم</th><th>مقاعد عاديّ</th><th>خميس/جمعة</th></tr>${rows}</table>`;
+ } catch (e) {
+  tb.innerHTML = `<div class="empty-s">تعذّرت القراءة: ${esc(String(e && e.message || e).slice(0, 80))}</div>`;
+ }
+};
+
+window.slotAdmMode = async function(m) {
+ if (m === _slotAdmMode) return;
+ const msg = m === 2 ? "🔒 الإلزاميّ: الكابتن الذي لم يحجز مقعداً اليوم لا تصله طلبات، والمتّصل منهم بلا مقعد يُطفأ مفتاحه ويُطلب منه الحجز.\n\nفعّله بعد أن يتعوّد الكباتن على الحجز. هل تريد التفعيل؟" : m === 1 ? "🎟️ الحجز في التطبيق: كلّ كابتن يضغط «متاح» تظهر له الشفتات الخمسة ليحجز مقعداً لليوم، وتصله الطلبات في نافذة شفته المحجوز.\n\nهل تريد التفعيل؟" : "⏸ إطفاء المقاعد: يعود كلّ كابتن إلى موعده المسجَّل. هل تريد الإطفاء؟";
+ if (!confirm(msg)) return;
+ try {
+  await db.ref("system_settings/tunables/SHIFT_SLOTS").set(m);
+  logAudit("shiftSlots", "الدرجة " + m);
+  toast("✅ تمّ");
+ } catch (e) {
+  toast("تعذّر الحفظ", "e");
+ }
+ slotAdmLoad();
+};
+
+window.slotAdmSave = async function() {
+ const out = {};
+ let bad = "";
+ Object.keys(SLOT_ADM).forEach(id => {
+  const a = Number(document.getElementById("slotAdmWd_" + id).value), b = Number(document.getElementById("slotAdmWe_" + id).value);
+  if (!(Number.isInteger(a) && a >= 0 && a <= 400) || !(Number.isInteger(b) && b >= 0 && b <= 400)) bad = SLOT_ADM[id].n;
+  out[id] = {
+   wd: a,
+   we: b
+  };
+ });
+ if (bad) return toast("رقم غير صالح في " + bad + " (من 0 إلى 400)", "e");
+ try {
+  await db.ref("system_settings/shift_slots/seats").set(out);
+  logAudit("shiftSlots", "المقاعد " + Object.keys(out).map(k => k + ":" + out[k].wd + "/" + out[k].we).join(" "));
+  toast("✅ حُفظت المقاعد");
+ } catch (e) {
+  toast("تعذّر الحفظ", "e");
+ }
+ slotAdmLoad();
+};
+
 window.sendBC = function(type) {
  const msgs = {
   prayer: "🕌 حان موعد الصلاة، تقبل الله طاعاتكم.",
@@ -8365,7 +8490,8 @@ function renderAudit() {
   DEL: "🗑",
   manageStaff: "🧑‍💼",
   drvPhoto: "📷",
-  freeDrvPhoto: "🔓"
+  freeDrvPhoto: "🔓",
+  shiftSlots: "🎟️"
  };
  const nMap = {
   updateEntity: "تحديث بيانات",
@@ -8381,7 +8507,8 @@ function renderAudit() {
   DEL: "حذف نهائي",
   manageStaff: "إدارة موظف",
   drvPhoto: "تغيير صورة كابتن",
-  freeDrvPhoto: "فتح صورة كابتن"
+  freeDrvPhoto: "فتح صورة كابتن",
+  shiftSlots: "مقاعد الشفتات"
  };
  let html = "";
  list.forEach(e => {

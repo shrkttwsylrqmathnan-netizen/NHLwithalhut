@@ -3962,6 +3962,8 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
                     </div>
                     
                     <form id="orderForm">
+                        
+                        <div id="nightFeeLine" class="hidden-section mb-3" data-noku style="background:#FFF8E1;border:1px solid #FDE68A;color:#4A2C00;border-radius:14px;padding:10px 12px;line-height:1.7;font-size:.9rem"></div>
                         <div id="sharedAreaField">
                             <div class="smart-paste-btn" id="pasteBtnSection" onclick="openPasteModal()">
                                 <i data-lucide="clipboard-paste" size="16"></i> الصق رسالة الواتساب هنا للتعبئة السريعة
@@ -5755,6 +5757,7 @@ async function createOrderOnServer(payload) {
    });
    window.__lastP10 = String(r.data && r.data.p10_hold || "");
    window.__lastSupFee = Number(r.data && r.data.sup_fee || 0);
+   window.__lastNight = r.data && r.data.night_fee && Number(r.data.night_fee.y) > 0 ? r.data.night_fee : null;
    endAttemptCid();
    return oid;
   } catch (e) {
@@ -9625,7 +9628,8 @@ window.showSelectedPrice = function() {
  priceHint.classList.remove("hidden-section");
  const price = myCustomPriceList[areaName];
  if (price) {
-  priceHint.innerHTML = `توصيل: ${price} د.ع`;
+  const _nq = nightNow_("panel"), _pn = vehNum(price);
+  priceHint.innerHTML = _nq && _pn ? `توصيل: ${price} + ${_nq.why === "rain" ? "🌧️" : "🌙"} ${_nq.y} = <b>${nightFmt_(_pn + _nq.y)} د.ع</b> على الزبون` : `توصيل: ${price} د.ع`;
   priceHint.className = "text-success small fw-bold mt-1 px-2";
  } else {
   priceHint.classList.add("hidden-section");
@@ -10616,6 +10620,9 @@ function supMiniHtml(o) {
 
 window.switchTab = function(mode, triggerSave = true) {
  currentOrderMode = mode;
+ try {
+  renderNightLine();
+ } catch (_) {}
  document.getElementById("tabManual").classList.remove("active");
  document.getElementById("tabQuick").classList.remove("active");
  document.getElementById("tabPhoto").classList.remove("active");
@@ -11716,6 +11723,9 @@ function attachBrakeListener(attempt) {
   window.__resBrake = snap.val() || null;
   renderBrakeBanner();
   try {
+   renderNightLine();
+  } catch (_) {}
+  try {
    leadSync_();
   } catch (_) {}
   try {
@@ -11864,8 +11874,9 @@ async function asTick_(src) {
      allow_hold: true
     })), new Promise((_, rej) => setTimeout(() => rej(new Error("as_timeout")), 15e3)) ]);
     const oid = r && r.data && r.data.orderId;
+    const _nf = r && r.data && r.data.night_fee && Number(r.data.night_fee.y) > 0 ? r.data.night_fee : null;
     if (oid) {
-     showToastMsg("✅ أُرسل طلبك المحفوظ لـ«" + d.area + "» — #" + String(oid).slice(-6) + " 🌷", 15e3);
+     showToastMsg("✅ أُرسل طلبك المحفوظ لـ«" + d.area + "» — #" + String(oid).slice(-6) + (_nf ? " · " + (_nf.why === "rain" ? "🌧️ أجرة المطر" : "🌙 أجرة الليل") + " +" + nightFmt_(Math.round(Number(_nf.y))) + " انضافت على الزبون — بلّغه" : "") + " 🌷", 15e3);
      try {
       resTrack("autosend_ok", {
        orderId: oid,
@@ -11898,6 +11909,75 @@ async function asTick_(src) {
  } finally {
   _asBusy = false;
  }
+}
+
+let _nightT = null, _nightSig = "";
+
+function nightNow_(src) {
+ try {
+  const b = window.__resBrake, nf = b && b.fx && b.fx.nf;
+  if (!nf || Number(nf.m) !== 2) return null;
+  const y = Math.round(Number(nf.y) || 0);
+  if (!(y > 0)) return null;
+  const ai = nf.ai === undefined || nf.ai === null ? 1 : Number(nf.ai);
+  if (src === "ai" && !(ai >= 1)) return null;
+  const now = resNow(), h = new Date(now + 3 * 36e5).getUTCHours(), f = Math.round(Number(nf.f)), t = Math.round(Number(nf.t));
+  const ok = x => Number.isInteger(x) && x >= 0 && x <= 23;
+  const win = ok(f) && ok(t) && f !== t && (f < t ? h >= f && h < t : h >= f || h < t);
+  const rain = Number(nf.r) > now;
+  if (!win && !rain) return null;
+  return {
+   y: y,
+   why: win ? "night" : "rain",
+   f: f,
+   t: t
+  };
+ } catch (_) {
+  return null;
+ }
+}
+
+function nightFmt_(n) {
+ try {
+  return Number(n).toLocaleString("en-US");
+ } catch (_) {
+  return String(n);
+ }
+}
+
+function nightHour_(h) {
+ const k = (h + 11) % 12 + 1;
+ return k + (h >= 4 && h < 12 ? " الصبح" : h >= 12 && h < 15 ? " الظهر" : h >= 15 && h < 19 ? " العصر" : " بالليل");
+}
+
+function renderNightLine() {
+ clearTimeout(_nightT);
+ _nightT = null;
+ const b = window.__resBrake, nf = b && b.fx && b.fx.nf;
+ if (nf && Number(nf.m) === 2) _nightT = setTimeout(() => {
+  try {
+   renderNightLine();
+  } catch (_) {}
+ }, 6e4);
+ const el = document.getElementById("nightFeeLine");
+ if (!el) return;
+ const mode = currentOrderMode, q = nightNow_(mode === "photo" || mode === "voice" ? "ai" : "panel");
+ const sig = q ? q.why + q.y + mode : "";
+ if (sig === _nightSig) return;
+ _nightSig = sig;
+ try {
+  showSelectedPrice();
+ } catch (_) {}
+ if (!q) {
+  el.classList.add("hidden-section");
+  el.textContent = "";
+  return;
+ }
+ const y = nightFmt_(q.y), icon = q.why === "rain" ? "🌧️" : "🌙", name = q.why === "rain" ? "أجرة المطر" : "أجرة الليل";
+ const when = q.why === "rain" ? "ما دام المطر" : "من " + nightHour_(q.f) + " لـ " + nightHour_(q.t);
+ const how = mode === "quick" ? "تنضاف وحدها على أجرة التوصيل وتروح كلها للكابتن — بلّغ الزبون بالأجرة الجديدة (الأجرة + " + y + ")." : "تنضاف وحدها على المبلغ وتروح كلها للكابتن — بلّغ الزبون: المبلغ + " + y + " دينار.";
+ el.innerHTML = "<b>" + icon + " " + name + ": +" + y + ' د.ع على الزبون</b> <span style="font-weight:600;color:#8A5300">(' + escapeHtml(when) + ")</span><br>" + '<span style="font-weight:600">' + escapeHtml(how) + "</span>";
+ el.classList.remove("hidden-section");
 }
 
 function renderBrakeBanner() {
@@ -12464,7 +12544,11 @@ function rebuildOrderLists() {
     ph: fbOrder.pause_hold && Number(fbOrder.pause_hold.until) || 0,
     resNeed: fbOrder.res_need || null,
     resAsk: Number(fbOrder.res_ask) || 0,
-    coop: coopOf_(fbOrder)
+    coop: coopOf_(fbOrder),
+    night: fbOrder.night_fee && typeof fbOrder.night_fee === "object" && Number(fbOrder.night_fee.y) > 0 ? {
+     y: Math.round(Number(fbOrder.night_fee.y)),
+     why: fbOrder.night_fee.why === "rain" ? "rain" : "night"
+    } : null
    });
   }
  });
@@ -13017,7 +13101,7 @@ function renderActiveOrdersUI() {
   const swapBtnHtml = swapShow(o) ? `<button class="btn-swap" onclick="swapCaptain('${sid(orderId)}', this)"><i data-lucide="repeat" size="14"></i> بدّل الكابتن</button>` : "";
   const photoUrl = o.photoUrl || o.image;
   const imgBtnHtml = photoUrl ? `<button class="oc-icon-btn receipt" onclick="document.getElementById('fullReceiptImage').src='${jss(photoUrl)}'; document.getElementById('imageViewerModal').style.display='flex';" title="عرض الوصل" aria-label="عرض وصل الطلب"><i data-lucide="image" size="18"></i></button>` : "";
-  activeOrdersHtml += `\n            <div class="live-order-card" id="order-${sid(orderId)}">\n                <div class="oc-rail"><div class="oc-rail-fill" style="width: ${fillWidth};"></div></div>\n                <div class="oc-body">\n                <div class="order-header-row">\n                    <div class="oc-status ${hasDriver ? "" : "searching"}">${escapeHtml(statusLine)}</div>\n                    <div class="oc-meta">\n                        <span class="order-id-text">#${escapeHtml(orderId)}</span>\n                        <div class="order-time-text"><i data-lucide="clock" size="10"></i> ${escapeHtml(orderTime)}</div>\n                    </div>\n                </div>\n                <div class="oc-driver ${hasDriver ? "" : "waiting"}">\n                    <div class="oc-av ${hasDriver ? "" : "waiting"}">${hasDriver && driverAvatarHtml(driverPhone) || `<i data-lucide="${hasDriver ? "bike" : "radar"}" size="24"></i>`}</div>\n                    <div class="oc-dwrap">\n                        <div class="oc-dname">${driverName}</div>\n                        <div class="oc-drole">${hasDriver ? "كابتن التوصيل" : "جارٍ الإسناد…"}</div>\n                    </div>\n                    ${hasDriver ? `<button class="oc-call" onclick="window.open('tel:${jss(driverPhone)}')" title="اتصال بالكابتن" aria-label="اتصال بالكابتن"><i data-lucide="phone" size="17"></i></button>` : ""}\n                </div>\n                <div class="order-details-row mt-2">\n                    <div class="detail-item"><i data-lucide="map-pin" size="14" style="color: var(--accent);"></i> ${escapeHtml(orderArea || "غير محددة")}</div>\n                </div>\n                ${o.src === "ittihad" && o.itt ? ittMiniHtml(o) : ""}\n                ${o.kind === "supply" && o.sup ? supMiniHtml(o) : ""}\n                ${waitHtml}\n                ${carLineHtml(o, hasDriver)}\n                ${p10 ? p10Html(o) : ""}\n                <div class="progress-tracker mt-3">\n                    <div class="progress-line"></div>\n                    <div class="progress-line-fill" style="width: ${fillWidth};"></div>\n                    <div class="progress-step ${step >= 1 ? step === 1 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="radar" size="10"></i></div><span class="progress-label">بانتظار</span></div>\n                    <div class="progress-step ${step >= 2 ? step === 2 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="truck" size="10"></i></div><span class="progress-label">متوجه</span></div>\n                    <div class="progress-step ${step >= 3 ? step === 3 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="store" size="10"></i></div><span class="progress-label">${o.kind === "supply" ? "بالمحلّ" : "بالمطعم"}</span></div>\n                    <div class="progress-step ${step >= 4 ? step === 4 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="user" size="10"></i></div><span class="progress-label">بالطريق</span></div>\n                </div>\n                ${readyBtnHtml || swapBtnHtml || imgBtnHtml || isCancelable ? `<div class="oc-actions">\n                    ${readyBtnHtml}\n                    ${swapBtnHtml}\n                    ${imgBtnHtml}\n                    ${isCancelable ? `<button class="oc-icon-btn danger" onclick="cancelOrderGrace('${sid(orderId)}')" title="إلغاء الطلب" aria-label="إلغاء الطلب"><i data-lucide="x" size="19"></i></button>` : ""}\n                </div>` : ""}\n                </div>\n            </div>`;
+  activeOrdersHtml += `\n            <div class="live-order-card" id="order-${sid(orderId)}">\n                <div class="oc-rail"><div class="oc-rail-fill" style="width: ${fillWidth};"></div></div>\n                <div class="oc-body">\n                <div class="order-header-row">\n                    <div class="oc-status ${hasDriver ? "" : "searching"}">${escapeHtml(statusLine)}</div>\n                    <div class="oc-meta">\n                        <span class="order-id-text">#${escapeHtml(orderId)}</span>\n                        <div class="order-time-text"><i data-lucide="clock" size="10"></i> ${escapeHtml(orderTime)}</div>\n                    </div>\n                </div>\n                <div class="oc-driver ${hasDriver ? "" : "waiting"}">\n                    <div class="oc-av ${hasDriver ? "" : "waiting"}">${hasDriver && driverAvatarHtml(driverPhone) || `<i data-lucide="${hasDriver ? "bike" : "radar"}" size="24"></i>`}</div>\n                    <div class="oc-dwrap">\n                        <div class="oc-dname">${driverName}</div>\n                        <div class="oc-drole">${hasDriver ? "كابتن التوصيل" : "جارٍ الإسناد…"}</div>\n                    </div>\n                    ${hasDriver ? `<button class="oc-call" onclick="window.open('tel:${jss(driverPhone)}')" title="اتصال بالكابتن" aria-label="اتصال بالكابتن"><i data-lucide="phone" size="17"></i></button>` : ""}\n                </div>\n                <div class="order-details-row mt-2">\n                    <div class="detail-item"><i data-lucide="map-pin" size="14" style="color: var(--accent);"></i> ${escapeHtml(orderArea || "غير محددة")}</div>\n                </div>\n                ${o.night ? `<div class="oc-night" data-noku style="margin-top:6px;background:#FFF8E1;color:#4A2C00;border-radius:12px;padding:6px 10px;font-weight:700;font-size:.85rem">${o.night.why === "rain" ? "🌧️" : "🌙"} +${nightFmt_(o.night.y)} ${o.night.why === "rain" ? "أجرة المطر" : "أجرة الليل"} على الزبون — داخلة بالسعر وتروح للكابتن</div>` : ""}\n                ${o.src === "ittihad" && o.itt ? ittMiniHtml(o) : ""}\n                ${o.kind === "supply" && o.sup ? supMiniHtml(o) : ""}\n                ${waitHtml}\n                ${carLineHtml(o, hasDriver)}\n                ${p10 ? p10Html(o) : ""}\n                <div class="progress-tracker mt-3">\n                    <div class="progress-line"></div>\n                    <div class="progress-line-fill" style="width: ${fillWidth};"></div>\n                    <div class="progress-step ${step >= 1 ? step === 1 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="radar" size="10"></i></div><span class="progress-label">بانتظار</span></div>\n                    <div class="progress-step ${step >= 2 ? step === 2 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="truck" size="10"></i></div><span class="progress-label">متوجه</span></div>\n                    <div class="progress-step ${step >= 3 ? step === 3 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="store" size="10"></i></div><span class="progress-label">${o.kind === "supply" ? "بالمحلّ" : "بالمطعم"}</span></div>\n                    <div class="progress-step ${step >= 4 ? step === 4 ? "current" : "active" : ""}"><div class="progress-dot"><i data-lucide="user" size="10"></i></div><span class="progress-label">بالطريق</span></div>\n                </div>\n                ${readyBtnHtml || swapBtnHtml || imgBtnHtml || isCancelable ? `<div class="oc-actions">\n                    ${readyBtnHtml}\n                    ${swapBtnHtml}\n                    ${imgBtnHtml}\n                    ${isCancelable ? `<button class="oc-icon-btn danger" onclick="cancelOrderGrace('${sid(orderId)}')" title="إلغاء الطلب" aria-label="إلغاء الطلب"><i data-lucide="x" size="19"></i></button>` : ""}\n                </div>` : ""}\n                </div>\n            </div>`;
  });
  if (lastActiveHtml !== activeOrdersHtml) {
   document.getElementById("activeOrdersList").innerHTML = activeOrdersHtml || `<div class="text-center text-muted fw-bold py-4 small" style="font-size: 0.8rem; background: rgba(255,255,255,0.4); border-radius: 20px;"><i data-lucide="inbox" size="24" class="mb-2 opacity-50"></i><br>لا توجد طلبات نشطة حالياً.</div>`;
@@ -13259,6 +13343,7 @@ async function finalizeOrderPlacement(details, imageUrl, price, area, btn, origi
   return;
  }
  window.__lastP10 = "";
+ window.__lastNight = null;
  try {
   await finalizeOrderPlacementSilent(details, imageUrl, price, area, currentResName);
   if (_supNext) _supNext.ok = true;
@@ -13267,7 +13352,10 @@ async function finalizeOrderPlacement(details, imageUrl, price, area, btn, origi
   btn.disabled = false;
   const _held = window.__lastP10;
   const _supFee = _supNext ? Number(window.__lastSupFee) || Number(_supNext.fee) || 0 : 0;
-  showSuccessMessage(`<div style="background: var(--success); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 4px 15px rgba(16,185,129,0.3);"><i data-lucide="check" size="24" color="white"></i></div><div class="fw-black" style="font-size: 1rem;">${_supFee && !_held ? "تم إرسال كابتن المقاضي — الأجرة " + _supFee.toLocaleString("en-US") + " د.ع" : _held ? _held === "pause" ? "تم حفظ الطلب — يخرج للكباتن تلقائيّاً حين يعود الإرسال 🌷" : "تم حفظ الطلب — مؤجّل للزحمة ويخرج للكباتن تلقائيّاً (عادةً 10–35 د) 🌷" : "تم إرسال الطلب عبر خوادم الحوت بنجاح! 🚀"}</div>`);
+  showSuccessMessage(`<div style="background: var(--success); width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; box-shadow: 0 4px 15px rgba(16,185,129,0.3);"><i data-lucide="check" size="24" color="white"></i></div><div class="fw-black" style="font-size: 1rem;">${_supFee && !_held ? "تم إرسال كابتن المقاضي — الأجرة " + _supFee.toLocaleString("en-US") + " د.ع" : _held ? _held === "pause" ? "تم حفظ الطلب — يخرج للكباتن تلقائيّاً حين يعود الإرسال 🌷" : "تم حفظ الطلب — مؤجّل للزحمة ويخرج للكباتن تلقائيّاً (عادةً 10–35 د) 🌷" : "تم إرسال الطلب عبر خوادم الحوت بنجاح! 🚀"}</div>${(() => {
+   const _n = window.__lastNight;
+   return _n ? `<div data-noku style="font-size:.85rem;font-weight:700;margin-top:6px">${_n.why === "rain" ? "🌧️ أجرة المطر" : "🌙 أجرة الليل"} +${nightFmt_(Math.round(Number(_n.y) || 0))} د.ع انضافت على الزبون — بلّغه إذا ما بلّغته</div>` : "";
+  })()}`);
  } catch (e) {
   btn.innerHTML = originalBtnHtml;
   btn.disabled = false;
