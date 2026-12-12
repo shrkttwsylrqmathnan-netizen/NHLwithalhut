@@ -614,6 +614,23 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
   "شنو تبيع؟": "چی دەفرۆشیت؟",
   "(سطر قصير)": "(دێڕێکی کورت)",
   "مثلاً: برگر · سندويچات · مشروبات": "بۆ نموونە: بەرگر · ساندویچ · خواردنەوە",
+  "مواعيد الفتح والغلق": "کاتی کردنەوە و داخستن",
+  "شغّالة": "چالاکە",
+  "حدّد وقت دوامك، ومتجرك بالاتحاد ينفتح وينسدّ وحده كل يوم.": "کاتی کارەکەت دیاری بکە، دوکانەکەت لە یەکێتی هەموو ڕۆژێک خۆکارانە دەکرێتەوە و دادەخرێت.",
+  "حدّد المواعيد": "کاتەکان دیاری بکە",
+  "ينفتح الساعة": "کاتی کردنەوە",
+  "ينسدّ الساعة": "کاتی داخستن",
+  "أيّام الدوام": "ڕۆژەکانی کار",
+  "(طفّي يوم العطلة)": "(ڕۆژی پشوو بکوژێنەوە)",
+  "احفظ وشغّل المواعيد": "پاشەکەوت و چالاککردن",
+  "عدّل المواعيد": "کاتەکان دەستکاری بکە",
+  "طفّي المواعيد": "کاتەکان بکوژێنەوە",
+  "إذا سدّيته أو فتحته بإيدك، يبقى على حاله لحدّ الموعد الجاي.": "ئەگەر بە دەستی خۆت دایبخەیت یان بیکەیتەوە، هەروا دەمێنێتەوە تا کاتی داهاتوو.",
+  "حدّد وقت دوامك، ومتجرك ينفتح وينسدّ وحده كل يوم.": "کاتی کارەکەت دیاری بکە، دوکانەکەت هەموو ڕۆژێک خۆکارانە دەکرێتەوە و دادەخرێت.",
+  "تطلع للزباين من «مواعيد الفتح والغلق».": "لە «کاتی کردنەوە و داخستن»ەوە بۆ کڕیاران دەردەکەوێت.",
+  "اختار وقت فتح ووقت غلق مختلفين، ويوم دوام واحد على الأقلّ.": "کاتی کردنەوە و داخستنی جیاواز هەڵبژێرە، و لانیکەم یەک ڕۆژی کار.",
+  "شغّلنا المواعيد ✓": "کاتەکان چالاک کران ✓",
+  "طفّينا المواعيد — افتح وسدّ متجرك من الزرّ اللي فوق.": "کاتەکانمان کوژاندەوە — لە دوگمەی سەرەوە دوکانەکەت بکەرەوە و دایبخە.",
   "ساعات الدوام": "کاتژمێرەکانی کار",
   "مثلاً: مفتوح لحد 12 بالليل": "بۆ نموونە: تا 12ی شەو کراوەیە",
   "رابط متجرك": "لینکی دوکانەکەت",
@@ -3264,6 +3281,13 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
         .itm-stephead p { margin: 0; font-size: .9rem; color: var(--ink-2); line-height: 1.8; font-weight: 500; }
         .itm-logo-card { display: flex; flex-direction: column; align-items: center; gap: 4px; }
         .itm-logo-card .itm-lbl, .itm-logo-card .itm-in { align-self: stretch; }
+        
+        .itm-sch h4 em { margin-inline-start: auto; font-style: normal; font-size: .74rem; font-weight: 600; color: var(--itg); background: var(--itg-soft); border-radius: 999px; padding: 3px 10px; }
+        .itm-sch .tm { display: flex; gap: 10px; } .itm-sch .tm label { flex: 1; min-width: 0; font-size: .8rem; font-weight: 600; color: var(--ink-2); }
+        .itm-sch select { width: 100%; min-height: 48px; margin-top: 4px; font-size: 1rem; font-weight: 700; }
+        .itm-sch .big { font-size: 1.1rem; font-weight: 700; color: var(--ink); line-height: 1.6; } .itm-sch .big small { display: block; font-size: .84rem; font-weight: 500; color: var(--ink-2); }
+        .itm-sch .now { border-radius: 12px; padding: 10px 12px; margin: 12px 0; font-size: .86rem; font-weight: 600; line-height: 1.7; background: var(--itg-soft); color: var(--itg); } .itm-sch .now.off { background: #FFF6E0; color: #7A4F00; }
+        .itm-sch .acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .itm-sch .acts .itm-btn { flex: 1 1 150px; width: auto; }
         .itm-ph.big { width: 132px; height: 132px; border-radius: 24px; font-size: .84rem; gap: 6px; grid-row: auto; }
         .itm-ph.big svg { width: 34px; height: 34px; }
         .itm-link-btn { align-self: center; border: 0; background: none; color: var(--itg); font-family: inherit; font-weight: 600; font-size: .86rem; padding: 8px 10px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
@@ -6391,7 +6415,8 @@ const ITM = {
  more: {},
  fresh: false,
  saved: false,
- dirty: false
+ dirty: false,
+ sch: null
 };
 
 function itmErr(e) {
@@ -6401,6 +6426,7 @@ function itmErr(e) {
   bad_slug: "الرابط: حروف إنگليزية صغيرة وأرقام وشَرطة، من 3 لـ 30.",
   not_elig: "سجّل بالاتحاد أوّل.",
   ai_busy: "الذكاء مشغول هسه — جرّب بعد دقيقة.",
+  bad_sched: "اختار وقت فتح ووقت غلق مختلفين، ويوم دوام واحد على الأقلّ.",
   quota: "وصلت حدّ اليوم — كمّل بإيدك أو جرّب باچر.",
   not_menu: "ما لگينا أكلات بالصورة — صوّرها أوضح وأقرب.",
   no_logo: "ضيف شعار محلّك أوّل.",
@@ -7133,6 +7159,7 @@ async function itmLoad() {
   ITM.form = {};
   ITM.fresh = false;
   ITM.dish = null;
+  ITM.sch = null;
   ITM.saved = !!ITM.draft;
   ITM.dirty = false;
   ITM.wiz = itmWizStart();
@@ -7199,7 +7226,8 @@ function itmRender() {
  }
  const st = ITM.data && ITM.data.store || {};
  const noLogo = !(st.logo || st.img) && ITM.tab !== "store" ? '<div class="itm-banner bad"><i data-lucide="badge-check"></i><span>متجرك بلا شعار — الزبون يعرفك منه.</span><button type="button" class="itm-copy" data-itm="storephoto" data-k2="logo">ضيف الشعار</button></div>' : "";
- w.innerHTML = noLogo + (ITM.tab === "store" ? itmStoreHtml() : ITM.tab === "share" ? itmShareHtml() : itmMenuHtml());
+ const dt = ITM.data || {}, noSch = dt.live && dt.sch_ok && !dt.sch && st.pub && ITM.tab === "menu" && !/24|٢٤/.test(st.h || "") ? '<div class="itm-banner soon"><i data-lucide="clock"></i><span>حدّد وقت دوامك، ومتجرك ينفتح وينسدّ وحده كل يوم.</span><button type="button" class="itm-copy" data-itm="sched">حدّد المواعيد</button></div>' : "";
+ w.innerHTML = noLogo + noSch + (ITM.tab === "store" ? itmStoreHtml() : ITM.tab === "share" ? itmShareHtml() : itmMenuHtml());
  itmIcons();
  if (ITM.tab === "share") {
   itmQr();
@@ -7555,10 +7583,148 @@ async function itmCancelEdit() {
  }
 }
 
+const ITM_DAYS = [ [ "السبت", "شەممە", 6 ], [ "الأحد", "یەکشەممە", 0 ], [ "الاثنين", "دووشەممە", 1 ], [ "الثلاثاء", "سێشەممە", 2 ], [ "الأربعاء", "چوارشەممە", 3 ], [ "الخميس", "پێنجشەممە", 4 ], [ "الجمعة", "هەینی", 5 ] ];
+
+const itmKu = () => window.RES_LANG === "ckb";
+
+function itmSchAt(s, now) {
+ const D = 864e5, TZ = 3 * 36e5, d0 = Math.floor((now + TZ) / D);
+ for (let k = -1; k <= 8; k++) {
+  const d = d0 + k;
+  if (s.x.indexOf((d + 4) % 7) > -1) continue;
+  const base = d * D - TZ, a = base + s.a * 6e4, b = base + (s.b > s.a ? s.b : s.b + 1440) * 6e4;
+  if (now < a) return {
+   o: false,
+   nx: a
+  };
+  if (now < b) return {
+   o: true,
+   nx: b
+  };
+ }
+ return {
+  o: false,
+  nx: 0
+ };
+}
+
+function itmSchNext(s, o) {
+ const z = itmSchAt(s, Date.now());
+ return z.o === !!o || !z.nx ? z.nx : itmSchAt(s, z.nx).nx;
+}
+
+function itmClock(m) {
+ const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"), k = h < 3 ? 0 : h < 5 ? 1 : h < 12 ? 2 : h < 15 ? 3 : h < 18 ? 4 : h < 20 ? 5 : 0;
+ return (h % 12 || 12) + ":" + mm + " " + (itmKu() ? [ "شەو", "بەرەبەیان", "بەیانی", "نیوەڕۆ", "عەسر", "ئێوارە" ] : [ "بالليل", "الفجر", "الصبح", "الظهر", "العصر", "المسا" ])[k];
+}
+
+function itmWhen(ms) {
+ const D = 864e5, sh = -36e5, day = t => Math.floor((t + sh) / D), n = day(ms) - day(Date.now()), l = new Date(ms + 3 * 36e5), h = l.getUTCHours(), ku = itmKu();
+ const w = n <= 0 ? h >= 18 || h < 4 ? ku ? "ئەمشەو" : "الليلة" : ku ? "ئەمڕۆ" : "اليوم" : n === 1 ? ku ? "سبەی" : "باچر" : (ku ? "" : "يوم ") + ITM_DAYS.find(x => x[2] === (day(ms) + 4) % 7)[ku ? 1 : 0];
+ const c = itmClock(h * 60 + l.getUTCMinutes());
+ return n <= 0 && (h >= 18 || h < 4) ? w + (ku ? " کاتژمێر " : " الساعة ") + c.split(" ")[0] : w + " " + c;
+}
+
+function itmSchDays(s) {
+ const ku = itmKu(), off = ITM_DAYS.filter(d => s.x.indexOf(d[2]) > -1).map(d => d[ku ? 1 : 0]), on = ITM_DAYS.filter(d => s.x.indexOf(d[2]) < 0).map(d => d[ku ? 1 : 0]), and = ku ? " و " : " و";
+ return !off.length ? ku ? "هەموو ڕۆژێک" : "كل يوم" : off.length < 4 ? (ku ? "هەموو ڕۆژێک جگە لە " : "كل يوم عدا ") + off.join(and) : on.join(and);
+}
+
+function itmSchLine(s, o, after) {
+ const ku = itmKu(), z = itmSchAt(s, Date.now()), now = after ? z.o : !!o, w = itmWhen(after ? z.nx : itmSchNext(s, o));
+ if (after) return now ? ku ? "ئێستا کاتی کارە — دوای پاشەکەوت دوکانەکەت کراوە دەبێت، و " + w + " خۆکارانە دادەخرێت." : "هسه وقت دوامك — بعد الحفظ متجرك مفتوح، وينسدّ وحده " + w + "." : ku ? "ئێستا دەرەوەی کاتی کارە — دوای پاشەکەوت دوکانەکەت دادەخرێت، و " + w + " خۆکارانە دەکرێتەوە." : "هسه خارج دوامك — بعد الحفظ متجرك ينسدّ، وينفتح وحده " + w + ".";
+ return now ? ku ? "ئێستا کراوەیە — " + w + " خۆکارانە دادەخرێت." : "هسه مفتوح — ينسدّ وحده " + w + "." : ku ? "ئێستا داخراوە — " + w + " خۆکارانە دەکرێتەوە." : "هسه مسدود — ينفتح وحده " + w + ".";
+}
+
+const itmSchOk = s => s.a !== s.b && s.x.length < 7;
+
+function itmSchNow(s) {
+ if (!itmSchOk(s)) return '<div class="now off" id="itmSchNow">اختار وقت فتح ووقت غلق مختلفين، ويوم دوام واحد على الأقلّ.</div>';
+ return '<div class="now' + (itmSchAt(s, Date.now()).o ? "" : " off") + '" id="itmSchNow" data-noku>' + itmSchLine(s, false, true) + "</div>";
+}
+
+function itmSchHtml() {
+ const d = ITM.data || {}, st = d.store || {}, c = d.sch && d.sch.on ? d.sch : null, e = ITM.sch;
+ if (!d.sch_ok || !st.pub) return "";
+ const head = p => '<div class="itm-card itm-sch" id="itmSchCard"><h4><i data-lucide="clock"></i><span>مواعيد الفتح والغلق</span>' + (p || "") + "</h4>";
+ if (e) {
+  const opt = v => {
+   let h = "";
+   for (let i = 0; i < 48; i++) {
+    const m = (300 + i * 30) % 1440;
+    h += '<option value="' + m + '"' + (m === v ? " selected" : "") + ">" + itmClock(m) + "</option>";
+   }
+   return h;
+  };
+  return head() + '<div class="tm"><label>ينفتح الساعة<select class="itm-in" data-sch="a">' + opt(e.a) + '</select></label><label>ينسدّ الساعة<select class="itm-in" data-sch="b">' + opt(e.b) + "</select></label></div>" + '<span class="itm-lbl"><span>أيّام الدوام</span> <small>(طفّي يوم العطلة)</small></span><div class="itm-chips">' + ITM_DAYS.map(x => {
+   const on = e.x.indexOf(x[2]) < 0;
+   return '<button type="button" class="itm-chip ' + (on ? "on" : "") + '" data-noku data-itm="schday" data-v="' + x[2] + '" aria-pressed="' + on + '">' + x[itmKu() ? 1 : 0] + "</button>";
+  }).join("") + "</div>" + itmSchNow(e) + '<div class="acts"><button type="button" class="itm-btn" data-itm="schsave"' + (itmSchOk(e) ? "" : " disabled") + '><i data-lucide="check"></i>احفظ وشغّل المواعيد</button><button type="button" class="itm-link-btn" data-itm="schback">إلغاء</button></div>' + '<p class="itm-note" style="margin-top:10px">إذا سدّيته أو فتحته بإيدك، يبقى على حاله لحدّ الموعد الجاي.</p></div>';
+ }
+ if (!c) return head() + '<p class="itm-note">حدّد وقت دوامك، ومتجرك بالاتحاد ينفتح وينسدّ وحده كل يوم.</p><button type="button" class="itm-btn" style="margin-top:12px" data-itm="sched"><i data-lucide="clock"></i>حدّد المواعيد</button></div>';
+ const ku = itmKu();
+ return head("<em>شغّالة</em>") + '<div class="big" data-noku>' + (ku ? "لە " + itmClock(c.a) + " تا " + itmClock(c.b) : "من " + itmClock(c.a) + " لحدّ " + itmClock(c.b)) + "<small>" + itmSchDays(c) + "</small></div>" + '<div class="now' + (st.o ? "" : " off") + '" data-noku>' + itmSchLine(c, st.o) + "</div>" + '<div class="acts"><button type="button" class="itm-btn ghost" data-itm="sched"><i data-lucide="clock"></i>عدّل المواعيد</button><button type="button" class="itm-link-btn" data-itm="schoff">طفّي المواعيد</button></div></div>';
+}
+
+function itmSchPaint() {
+ const c = itmEl("itmSchCard");
+ if (c) {
+  c.outerHTML = itmSchHtml();
+  itmIcons();
+ } else itmRender();
+}
+
+function itmSchEdit() {
+ const c = ITM.data && ITM.data.sch || {};
+ ITM.sch = {
+  a: c.a != null ? c.a : 660,
+  b: c.b != null ? c.b : 0,
+  x: (c.x || []).slice()
+ };
+ if (ITM.tab !== "store") {
+  ITM.tab = "store";
+  itmRender();
+ } else itmSchPaint();
+ const el = itmEl("itmSchCard");
+ if (el) el.scrollIntoView({
+  block: "center"
+ });
+}
+
+async function itmSchSave(on) {
+ const s = ITM.sch;
+ if (on && (!s || !itmSchOk(s))) return;
+ itmBusy(true, "دنحفظ…");
+ try {
+  const r = await ittCall("ittihadRes", on ? {
+   op: "sched",
+   on: true,
+   a: s.a,
+   b: s.b,
+   x: s.x
+  } : {
+   op: "sched",
+   on: false
+  });
+  ITM.data.sch = r.sch;
+  ITM.data.store.o = !!r.o;
+  ITM.data.store.h = r.h;
+  if (on) ITM.data.store.miss = 0;
+  ITM.sch = null;
+  itmBusy(false);
+  itmHeader();
+  itmRender();
+  showToastMsg(on ? "شغّلنا المواعيد ✓" : "طفّينا المواعيد — افتح وسدّ متجرك من الزرّ اللي فوق.", 4500);
+ } catch (e) {
+  itmBusy(false);
+  showToastMsg(itmErr(e), 6e3);
+ }
+}
+
 function itmStoreHtml() {
  const d = ITM.data || {}, st = d.store || {}, logo = st.logo || st.img || "", slug = st.slug || st.suggest || "";
- const top = !d.live ? '<div class="itm-banner soon"><i data-lucide="rocket"></i><span>الاتحاد بعده ما انفتح للزباين — متجرك يطلع يوم الافتتاح.</span></div>' : !st.o ? '<div class="itm-banner bad"><i data-lucide="power"></i><span>متجرك مسدود — الزباين يشوفونه بس ما يگدرون يطلبون. افتحه من الزرّ اللي فوق.</span></div>' : '<div class="itm-banner ok"><i data-lucide="check-circle-2"></i><span>متجرك مفتوح — الطلبات توصلك بقائمة الطلبات، بالصوت.</span></div>';
- return top + '<div class="itm-card itm-logo-card">' + itmPhBtn('data-itm="storephoto" data-k2="logo"', logo).replace('class="itm-ph', 'class="itm-ph logo big').replace('<i data-lucide="camera"></i>صورة', '<i data-lucide="camera"></i>ضيف الشعار') + '<label class="itm-lbl" for="itmN">اسم المحلّ</label><input class="itm-in" id="itmN" maxlength="60" value="' + ittEsc(st.n || "") + '"></div>' + '<div class="itm-card"><h4><i data-lucide="timer"></i>شگد ياخذ تحضير الطلب عادةً؟</h4><div class="itm-chips" id="itmP">' + ITT_PREPS.map(p => '<button type="button" class="itm-chip ' + ((st.p || 20) === p ? "on" : "") + '" data-itm="pick" data-g="itmP" data-v="' + p + '">' + ittN(p) + " د</button>").join("") + "</div></div>" + '<details class="itm-more" data-more="store"' + (ITM.more.store ? " open" : "") + '><summary><i data-lucide="settings-2"></i>إعدادات أكثر <small>(إذا تحب)</small></summary><div class="in">' + '<span class="itm-lbl">صورة الغلاف</span>' + itmPhBtn('data-itm="storephoto" data-k2="cover"', st.cover).replace('class="itm-ph', 'class="itm-ph cover').replace('<i data-lucide="camera"></i>صورة', '<i data-lucide="camera"></i>واجهة محلّك أو أشهر أكلة عندك') + '<span class="itm-lbl">نوع المحلّ</span><div class="itm-chips" id="itmC">' + ITT_CATS.map(c => '<button type="button" class="itm-chip ' + ((st.c || "food") === c[0] ? "on" : "") + '" data-itm="pick" data-g="itmC" data-v="' + c[0] + '">' + c[1] + "</button>").join("") + "</div>" + '<label class="itm-lbl" for="itmK">شنو تبيع؟ <small>(سطر قصير)</small></label><input class="itm-in" id="itmK" maxlength="60" placeholder="مثلاً: برگر · سندويچات · مشروبات" value="' + ittEsc(st.k || "") + '">' + '<label class="itm-lbl" for="itmH">ساعات الدوام</label><input class="itm-in" id="itmH" maxlength="40" placeholder="مثلاً: مفتوح لحد 12 بالليل" value="' + ittEsc(st.h || "") + '">' + '<label class="itm-lbl" for="itmMin">أقلّ مبلغ للطلب</label><input class="itm-in pr" id="itmMin" inputmode="numeric" maxlength="7" value="' + (st.min ? ittEsc(st.min) : "") + '" placeholder="0">' + '<label class="itm-lbl" for="itmSlug">رابط متجرك <small>(حروف إنگليزية صغيرة وأرقام وشَرطة)</small></label><input class="itm-in pr" id="itmSlug" maxlength="30" value="' + ittEsc(slug) + '" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="itm-note" id="itmSlugPrev" style="direction:ltr;text-align:left;margin-top:4px">' + ittEsc(itmBase() + "/" + slug) + "</p>" + '<span class="itm-lbl">أجرة التوصيل</span><p class="itm-note">' + ittN(d.km_fee || 250) + " د.ع لكل كيلو بين محلّك والزبون، أقلّها " + ittN(d.fee_min || 1e3) + " وتتقرّب لـ" + ittN(d.fee_step || 500) + ". يدفعها الزبون للكابتن، وما تنحسب عليك.</p>" + "</div></details>" + '<button type="button" class="itm-btn" data-itm="saveprof"><i data-lucide="check"></i>احفظ</button>' + '<div class="itm-card"><h4><i data-lucide="messages-square"></i>عندك سؤال؟</h4><p class="itm-note">فريق «مستشارك» يجاوبك هسه. وإذا سأل زبون عن طلبه، يوصلك سؤاله بـ«مستشارك» وجوابك يوصله.</p><button type="button" class="itm-btn ghost" style="margin-top:10px" data-itm="advisor"><i data-lucide="messages-square"></i>اسأل «مستشارك»</button></div>';
+ const top = !d.live ? '<div class="itm-banner soon"><i data-lucide="rocket"></i><span>الاتحاد بعده ما انفتح للزباين — متجرك يطلع يوم الافتتاح.</span></div>' : !st.o && d.sch && d.sch.on ? "" : !st.o ? '<div class="itm-banner bad"><i data-lucide="power"></i><span>متجرك مسدود — الزباين يشوفونه بس ما يگدرون يطلبون. افتحه من الزرّ اللي فوق.</span></div>' : '<div class="itm-banner ok"><i data-lucide="check-circle-2"></i><span>متجرك مفتوح — الطلبات توصلك بقائمة الطلبات، بالصوت.</span></div>';
+ return top + itmSchHtml() + '<div class="itm-card itm-logo-card">' + itmPhBtn('data-itm="storephoto" data-k2="logo"', logo).replace('class="itm-ph', 'class="itm-ph logo big').replace('<i data-lucide="camera"></i>صورة', '<i data-lucide="camera"></i>ضيف الشعار') + '<label class="itm-lbl" for="itmN">اسم المحلّ</label><input class="itm-in" id="itmN" maxlength="60" value="' + ittEsc(st.n || "") + '"></div>' + '<div class="itm-card"><h4><i data-lucide="timer"></i>شگد ياخذ تحضير الطلب عادةً؟</h4><div class="itm-chips" id="itmP">' + ITT_PREPS.map(p => '<button type="button" class="itm-chip ' + ((st.p || 20) === p ? "on" : "") + '" data-itm="pick" data-g="itmP" data-v="' + p + '">' + ittN(p) + " د</button>").join("") + "</div></div>" + '<details class="itm-more" data-more="store"' + (ITM.more.store ? " open" : "") + '><summary><i data-lucide="settings-2"></i>إعدادات أكثر <small>(إذا تحب)</small></summary><div class="in">' + '<span class="itm-lbl">صورة الغلاف</span>' + itmPhBtn('data-itm="storephoto" data-k2="cover"', st.cover).replace('class="itm-ph', 'class="itm-ph cover').replace('<i data-lucide="camera"></i>صورة', '<i data-lucide="camera"></i>واجهة محلّك أو أشهر أكلة عندك') + '<span class="itm-lbl">نوع المحلّ</span><div class="itm-chips" id="itmC">' + ITT_CATS.map(c => '<button type="button" class="itm-chip ' + ((st.c || "food") === c[0] ? "on" : "") + '" data-itm="pick" data-g="itmC" data-v="' + c[0] + '">' + c[1] + "</button>").join("") + "</div>" + '<label class="itm-lbl" for="itmK">شنو تبيع؟ <small>(سطر قصير)</small></label><input class="itm-in" id="itmK" maxlength="60" placeholder="مثلاً: برگر · سندويچات · مشروبات" value="' + ittEsc(st.k || "") + '">' + (d.sch && d.sch.on ? '<span class="itm-lbl">ساعات الدوام</span><p class="itm-note">تطلع للزباين من «مواعيد الفتح والغلق».</p>' : '<label class="itm-lbl" for="itmH">ساعات الدوام</label><input class="itm-in" id="itmH" maxlength="40" placeholder="مثلاً: مفتوح لحد 12 بالليل" value="' + ittEsc(st.h || "") + '">') + '<label class="itm-lbl" for="itmMin">أقلّ مبلغ للطلب</label><input class="itm-in pr" id="itmMin" inputmode="numeric" maxlength="7" value="' + (st.min ? ittEsc(st.min) : "") + '" placeholder="0">' + '<label class="itm-lbl" for="itmSlug">رابط متجرك <small>(حروف إنگليزية صغيرة وأرقام وشَرطة)</small></label><input class="itm-in pr" id="itmSlug" maxlength="30" value="' + ittEsc(slug) + '" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="itm-note" id="itmSlugPrev" style="direction:ltr;text-align:left;margin-top:4px">' + ittEsc(itmBase() + "/" + slug) + "</p>" + '<span class="itm-lbl">أجرة التوصيل</span><p class="itm-note">' + ittN(d.km_fee || 250) + " د.ع لكل كيلو بين محلّك والزبون، أقلّها " + ittN(d.fee_min || 1e3) + " وتتقرّب لـ" + ittN(d.fee_step || 500) + ". يدفعها الزبون للكابتن، وما تنحسب عليك.</p>" + "</div></details>" + '<button type="button" class="itm-btn" data-itm="saveprof"><i data-lucide="check"></i>احفظ</button>' + '<div class="itm-card"><h4><i data-lucide="messages-square"></i>عندك سؤال؟</h4><p class="itm-note">فريق «مستشارك» يجاوبك هسه. وإذا سأل زبون عن طلبه، يوصلك سؤاله بـ«مستشارك» وجوابك يوصله.</p><button type="button" class="itm-btn ghost" style="margin-top:10px" data-itm="advisor"><i data-lucide="messages-square"></i>اسأل «مستشارك»</button></div>';
 }
 
 async function itmSaveProfile() {
@@ -8460,6 +8626,18 @@ function itvDownload() {
   }
   if (a === "publish") return itmPublish();
   if (a === "saveprof") return itmSaveProfile();
+  if (a === "sched") return itmSchEdit();
+  if (a === "schback") {
+   ITM.sch = null;
+   return itmSchPaint();
+  }
+  if (a === "schday") {
+   const v = +b.dataset.v, k = ITM.sch.x.indexOf(v);
+   if (k > -1) ITM.sch.x.splice(k, 1); else ITM.sch.x.push(v);
+   return itmSchPaint();
+  }
+  if (a === "schsave") return itmSchSave(true);
+  if (a === "schoff") return itmSchSave(false);
   if (a === "pick") {
    document.querySelectorAll("#" + b.dataset.g + " .itm-chip").forEach(x => x.classList.toggle("on", x === b));
    if (b.dataset.g === "itmP") ITM.form.p = Number(b.dataset.v);
@@ -8613,6 +8791,14 @@ function itvDownload() {
  });
  itmEl("ittView").addEventListener("change", async e => {
   const t = e.target;
+  if (t && t.dataset && t.dataset.sch && ITM.sch) {
+   ITM.sch[t.dataset.sch] = +t.value;
+   const n = itmEl("itmSchNow");
+   if (n) n.outerHTML = itmSchNow(ITM.sch);
+   const sb = document.querySelector('#itmSchCard [data-itm="schsave"]');
+   if (sb) sb.disabled = !itmSchOk(ITM.sch);
+   return;
+  }
   if (t && t.dataset && t.dataset.off != null) {
    const off = Number(t.value) || 0;
    t.disabled = true;
@@ -8658,7 +8844,8 @@ function itvDownload() {
    ITM.data.store.o = want;
    ITM.data.store.miss = 0;
    itmRender();
-   showToastMsg(want ? "متجرك مفتوح لطلبات الاتحاد ✓" : "سدّيت متجرك بالاتحاد", 3500);
+   const sc = ITM.data.sch;
+   showToastMsg(sc && sc.on ? itmSchLine(sc, want) : want ? "متجرك مفتوح لطلبات الاتحاد ✓" : "سدّيت متجرك بالاتحاد", sc && sc.on ? 5500 : 3500);
   } catch (err) {
    e.target.checked = !want;
    e.target.disabled = false;
@@ -8752,6 +8939,8 @@ function ittStripPaint(st) {
    sub = "الزباين يطلبون هسه — 4 خطوات ومتجرك يطلع بجوجل";
    tag = "كمّل متجرك";
    hot = true;
+  } else if (!st.o && st.sch && st.sch.on) {
+   sub = itmSchLine(st.sch, false);
   } else if (!st.o) {
    sub = "متجرك مسدود — الزباين يشوفونه وما يطلبون";
    tag = "افتحه";
@@ -8766,12 +8955,17 @@ function ittStripPaint(st) {
  if (pill) pill.textContent = tag;
  b.classList.toggle("hot", hot);
  b.setAttribute("aria-label", "اتحاد المتاجر — " + tag);
+ clearTimeout(ittStripT);
+ const nx = st.sch && st.sch.on ? itmSchAt(st.sch, Date.now()).nx : 0;
+ if (nx) ittStripT = setTimeout(() => ittStripState(true), Math.min(nx - Date.now() + 13e4 + Math.random() * 6e4, 2e9));
 }
+
+var ittStripT = 0;
 
 async function ittStripState(force) {
  const c = ittStateGet();
  if (c) ittStripPaint(c);
- if (!force && c && Date.now() - c.at < ITT_STATE_TTL) return c;
+ if (!force && c && Date.now() - c.at < ITT_STATE_TTL && !(c.sch && c.sch.on && itmSchAt(c.sch, c.at).nx <= Date.now())) return c;
  try {
   const r = await ittCall("ittihadRes", {
    op: "state"
@@ -8788,7 +8982,8 @@ window.addEventListener("popstate", () => {
   live: !!d.live,
   pub: !!d.store.pub,
   o: !!d.store.o,
-  slug: d.store.slug || ""
+  slug: d.store.slug || "",
+  sch: d.sch && d.sch.on ? d.sch : null
  });
 });
 
