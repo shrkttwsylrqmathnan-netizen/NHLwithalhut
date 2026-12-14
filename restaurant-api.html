@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ربط موقع المطعم — دليل المبرمج</title>
+<meta name="description" content="Restaurant ordering API: send approved orders from your website or app straight to Nahla delivery dispatch.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{--bg:#f8fafc;--card:#fff;--ink:#0f172a;--ink2:#334155;--ink3:#64748b;--line:#e2e8f0;--sky:#8A5300;--sky-l:#FFF8E1;--code:#0b1220;--code-ink:#e2e8f0;--ok:#047857;--warn:#b45309;--warn-l:#fffbeb}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#111a2e;--ink:#e2e8f0;--ink2:#cbd5e1;--ink3:#94a3b8;--line:#1e293b;--sky:#FFB300;--sky-l:#3A2A05;--code:#050a14;--code-ink:#e2e8f0;--ok:#34d399;--warn:#fbbf24;--warn-l:#2a2110}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#111a2e;--ink:#e2e8f0;--ink2:#cbd5e1;--ink3:#94a3b8;--line:#1e293b;--sky:#FFB300;--sky-l:#3A2A05;--code:#050a14;--code-ink:#e2e8f0;--ok:#34d399;--warn:#fbbf24;--warn-l:#2a2110}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.85;font-size:15px}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
+h1{font-size:1.5rem;font-weight:900;margin:0 0 4px}
+h2{font-size:1.12rem;font-weight:900;margin:28px 0 8px;color:var(--sky)}
+h3{font-size:.98rem;font-weight:800;margin:18px 0 6px}
+p,li{color:var(--ink2)}
+.en{direction:ltr;text-align:left;color:var(--ink3);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.note{background:var(--warn-l);border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--warn);font-weight:700}
+code{direction:ltr;unicode-bidi:embed;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--sky-l);padding:1px 6px;border-radius:6px}
+pre{direction:ltr;text-align:left;background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.6;margin:8px 0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top}
+th{color:var(--ink3);font-weight:800}
+td code{white-space:nowrap}
+.tbl{overflow-x:auto}
+.m{display:inline-block;font-weight:900;font-size:.75rem;padding:1px 8px;border-radius:6px;background:var(--sky);color:#fff;direction:ltr}
+@media (max-width:640px){
+  .tbl table,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr:first-child{display:none}
+  .tbl tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .tbl td{border:none;padding:1px 0}
+  .tbl td:first-child{font-weight:800}
+  td code{white-space:normal;word-break:break-word}
+  .fields td:nth-child(2)::before{content:"إلزاميّ: ";color:var(--ink3);font-weight:700}
+}
+footer{margin-top:40px;color:var(--ink3);font-size:.8rem;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>ربط موقع المطعم بتوصيل نحلة</h1>
+  <p>دليلٌ لمبرمج المطعم: كيف يرسل نظامكم (الموقع أو التطبيق) الطلبَ إلى كباتن نحلة مباشرةً بعد موافقة موظّفكم، وكيف تصلكم حالته.</p>
+  <p class="en">Developer guide: send each order your staff approves from your website or app straight to Nahla delivery dispatch, and receive its status back.</p>
+</header>
+
+<h2>1. الفكرة في ثلاث خطوات</h2>
+<ol>
+  <li>الزبون يطلب من موقعكم، وموظّفكم يوافق على الطلب في نظامكم كالعادة.</li>
+  <li>لحظة الموافقة يرسل <b>خادمكم</b> الطلب إلى نحلة (<span class="m">POST</span> <code>/v1/orders</code>)، فيدخل التوزيع فوراً ويبحث له النظام عن كابتن، كأيّ طلبٍ من لوحة المطعم.</li>
+  <li>كلّ تغيّرٍ في الطلب يصل خادمكم: قبل الكابتن، وصل المطعم، استلم، سُلّم، أُلغي. يصلكم إشعاراً على رابطكم، أو تسألون عنه متى شئتم.</li>
+</ol>
+<p class="en">Customer orders on your site → your staff approves → your server POSTs the order → a captain is dispatched immediately → status updates come back (webhook or polling).</p>
+
+<h2>2. العنوان والمفتاح</h2>
+<div class="card">
+  <p><b>العنوان الأساسيّ (Base URL):</b></p>
+  <pre><code>https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/restaurantApi</code></pre>
+  <p><b>المفتاح:</b> تعطيكم إدارة نحلة «رسالة الربط»، وفيها شيئان: <b>مفتاح الربط</b> (<code>hut_live_…</code>) و<b>سرّ الإشعارات</b> (<code>hut_whsec_…</code>). ضعوا المفتاح في ترويسة كلّ نداء:</p>
+  <pre><code>Authorization: Bearer hut_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Content-Type: application/json</code></pre>
+</div>
+<p class="note">⚠️ نادوا الرابط من <b>خادمكم</b> فقط، لا من صفحةٍ يفتحها الزبون. المفتاح في صفحة الموقع يعني أنّ أيّ زائرٍ يقدر أن يرسل طلباتٍ باسمكم. ولهذا لا يقبل الرابط النداء من المتصفّح (لا CORS).</p>
+<p class="en">Call the API from your server only, never from browser JavaScript: the endpoint sends no CORS headers on purpose. Keep both secrets in server config.</p>
+
+<h2>3. إرسال طلب — <span class="m">POST</span> <code>/v1/orders</code></h2>
+<p>أرسلوه <b>بعد</b> موافقة موظّفكم، لا لحظة طلب الزبون: الكابتن يُطلب فوراً.</p>
+<div class="tbl"><table class="fields">
+  <tr><th>الحقل</th><th>إلزاميّ</th><th>الشرح</th></tr>
+  <tr><td><code>ref</code></td><td>نعم</td><td>رقم الطلب في نظامكم (١–٦٤ حرفاً: حروف وأرقام و<code>. _ - # :</code>). <b>الرقم نفسه = الطلب نفسه</b>: لو أعدتم الإرسال لا يتكرّر الطلب.</td></tr>
+  <tr><td><code>customer.phone</code></td><td>نعم</td><td>موبايل الزبون: <code>07701234567</code> أو <code>+9647701234567</code>.</td></tr>
+  <tr><td><code>customer.name</code></td><td>لا</td><td>اسم الزبون.</td></tr>
+  <tr><td><code>address</code></td><td>نعم</td><td>عنوان التوصيل كما كتبه الزبون: المنطقة، والشارع، وأقرب نقطة دالّة.</td></tr>
+  <tr><td><code>area</code></td><td>لا</td><td>اسم المنطقة. يُطابَق مع قائمة أسعار التوصيل لمطعمكم في نحلة، وإن غاب نبحث عن المنطقة داخل العنوان.</td></tr>
+  <tr><td><code>items</code></td><td>هذا أو <code>details</code></td><td>الأصناف: <code>[{"name":"شاورما","qty":2,"price":6000}]</code> (السعر اختياريّ، بالدينار للقطعة). ستّون صنفاً على الأكثر.</td></tr>
+  <tr><td><code>details</code></td><td>هذا أو <code>items</code></td><td>محتوى الطلب نصّاً حرّاً، إن لم تكن عندكم أصنافٌ منفصلة.</td></tr>
+  <tr><td><code>total</code></td><td>نعم</td><td><b>المبلغ الذي يقبضه الكابتن من الزبون عند الباب</b>، بالدينار، رقمٌ صحيح، كما في فاتورة الزبون. أرسلوا <code>0</code> إن دفع الزبون كلّ شيءٍ مسبقاً.</td></tr>
+  <tr><td><code>delivery_fee</code></td><td>لا</td><td>أجرة التوصيل التي حسبها موقعكم. إن غابت تؤخذ من قائمة أسعار مطعمكم في نحلة.</td></tr>
+  <tr><td><code>location</code></td><td>لا (يُفضَّل)</td><td>دبّوس الزبون: <code>{"lat":35.4712,"lng":44.3921}</code>. يظهر للكابتن زرَّ «موقع الزبون».</td></tr>
+  <tr><td><code>map_link</code></td><td>لا</td><td>أو رابط خرائط جوجل الذي أرسله الزبون (نستخرج منه الدبّوس).</td></tr>
+  <tr><td><code>notes</code></td><td>لا</td><td>ملاحظة الزبون.</td></tr>
+  <tr><td><code>test</code></td><td>لا</td><td><code>true</code> = <b>تجربة</b>: يُفحص الطلب ويُرجَع كما سيراه الكابتن، <b>ولا يُنشأ ولا يُطلب كابتن</b>. ابدؤوا بها.</td></tr>
+</table></div>
+<h3>مثال</h3>
+<pre><code>curl -X POST "https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/restaurantApi/v1/orders" \
+  -H "Authorization: Bearer hut_live_…" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "ref": "WEB-1001",
+    "customer": { "phone": "07801234567", "name": "أحمد" },
+    "address": "حي الواسطي، قرب جامع النور",
+    "area": "حي الواسطي",
+    "items": [ { "name": "شاورما", "qty": 2, "price": 6000 }, { "name": "كولا", "qty": 1, "price": 1000 } ],
+    "total": 16000,
+    "location": { "lat": 35.4712, "lng": 44.3921 },
+    "notes": "بدون بصل"
+  }'</code></pre>
+<h3>الجواب — <code>201</code></h3>
+<pre><code>{
+  "ok": true,
+  "order_id": "HUT-…",
+  "ref": "WEB-1001",
+  "status": "searching",
+  "status_ar": "يبحث عن كابتن",
+  "duplicate": false,
+  "area": "حي الواسطي (توصيل: 3000)",
+  "area_matched": "حي الواسطي",
+  "delivery_fee": 3000
+}</code></pre>
+<p>إن أعدتم إرسال الرقم نفسه (انقطع الاتصال مثلاً) يرجع الجواب <code>200</code> بالطلب نفسه و<code>"duplicate": true</code>، فلا خوف من الإعادة.</p>
+<p>و<code>area_matched: null</code> معناه أنّ المنطقة ليست في قائمة أسعاركم في نحلة، فالأجرة «غير مؤكّدة». أرسلوا <code>delivery_fee</code>، أو اطلبوا من الإدارة إضافة المنطقة.</p>
+<h3>بلغة PHP (مواقع ووردبريس وغيرها)</h3>
+<pre><code>$order = [
+  'ref' => 'WEB-' . $orderId,
+  'customer' => ['phone' => $phone, 'name' => $name],
+  'address' => $address,
+  'items' => $items,            // [['name'=>'شاورما','qty'=>2,'price'=>6000], ...]
+  'total' => (int) $totalToCollect,
+];
+$ch = curl_init('https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/restaurantApi/v1/orders');
+curl_setopt_array($ch, [
+  CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+  CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . HUT_KEY, 'Content-Type: application/json'],
+  CURLOPT_POSTFIELDS => json_encode($order, JSON_UNESCAPED_UNICODE),
+]);
+$res = json_decode(curl_exec($ch), true);   // $res['ok'], $res['order_id'], $res['error']['message_ar']</code></pre>
+
+<h2>4. حالة الطلب</h2>
+<p>ستّ حالاتٍ ثابتة الأسماء:</p>
+<div class="tbl"><table>
+  <tr><th><code>status</code></th><th>المعنى</th></tr>
+  <tr><td><code>searching</code></td><td>يبحث عن كابتن</td></tr>
+  <tr><td><code>captain_assigned</code></td><td>قبل الكابتن الطلب وهو في طريقه إلى المطعم (ومعه <code>captain</code>: الاسم والرقم)</td></tr>
+  <tr><td><code>at_restaurant</code></td><td>الكابتن عند المطعم</td></tr>
+  <tr><td><code>picked_up</code></td><td>استلم الكابتن الطلب، وهو في الطريق إلى الزبون</td></tr>
+  <tr><td><code>delivered</code></td><td>سُلّم الطلب</td></tr>
+  <tr><td><code>cancelled</code></td><td>أُلغي (ومعه <code>cancelled_by</code>: <code>restaurant</code> أو <code>delivery</code>)</td></tr>
+</table></div>
+<h3>السؤال عنها — <span class="m">GET</span> <code>/v1/orders/{ref}</code></h3>
+<pre><code>{ "ok": true, "order_id": "HUT-…", "ref": "WEB-1001", "status": "captain_assigned",
+  "status_ar": "قبل الكابتن الطلب وهو في طريقه إلى المطعم",
+  "captain": { "name": "علي", "phone": "07709999999" } }</code></pre>
+
+<h2>5. إشعارات الحالة (Webhook)</h2>
+<p>أعطوا إدارة نحلة رابطاً في خادمكم (<code>https</code> باسم نطاق)، أو ضعوه بأنفسكم:</p>
+<pre><code>POST /v1/webhook
+{ "url": "https://your-site.iq/hut-webhook" }      // "url": null removes it</code></pre>
+<p>مع كلّ تغيّرٍ يصل رابطَكم <span class="m">POST</span> بهذا الجسم:</p>
+<pre><code>{
+  "event": "order.status",
+  "order_id": "HUT-…",
+  "ref": "WEB-1001",
+  "status": "picked_up",
+  "status_ar": "استلم الكابتن الطلب وهو في الطريق إلى الزبون",
+  "captain": { "name": "علي", "phone": "07709999999" },
+  "at": "2026-10-25T12:30:00.000Z"
+}</code></pre>
+<p>ومعه ترويستان للتحقّق من أنّه منّا: <code>X-Hut-Timestamp</code> (بالملّي ثانية) و<code>X-Hut-Signature</code>، وهي <code>sha256=</code> ثمّ HMAC-SHA256 بـ<b>سرّ الإشعارات</b> على <code>timestamp + "." + body</code>، والجسم هو النصّ كما وصلكم حرفاً (قبل أيّ تحويل).</p>
+<ul>
+  <li>ردّوا بـ<code>2xx</code> سريعاً. نعيد المحاولة مرّةً واحدة عند <code>5xx</code> أو انقطاع الاتصال.</li>
+  <li>الحالة نفسها لا تُرسَل مرّتين. وإن فاتكم إشعارٌ فاسألوا بـ<code>GET</code>.</li>
+</ul>
+<h3>التحقّق — Node.js</h3>
+<pre><code>const crypto = require("crypto");
+function fromHut(headers, rawBody, secret) {
+  const ts = headers["x-hut-timestamp"], sig = headers["x-hut-signature"] || "";
+  if (!ts || Math.abs(Date.now() - Number(ts)) &gt; 5 * 60 * 1000) return false;
+  const want = "sha256=" + crypto.createHmac("sha256", secret).update(ts + "." + rawBody).digest("hex");
+  return sig.length === want.length &amp;&amp; crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(want));
+}</code></pre>
+<h3>التحقّق — PHP</h3>
+<pre><code>$raw  = file_get_contents('php://input');
+$ts   = $_SERVER['HTTP_X_HUT_TIMESTAMP'] ?? '';
+$sig  = $_SERVER['HTTP_X_HUT_SIGNATURE'] ?? '';
+$want = 'sha256=' . hash_hmac('sha256', $ts . '.' . $raw, HUT_WEBHOOK_SECRET);
+if (!hash_equals($want, $sig) || abs(round(microtime(true) * 1000) - (int) $ts) &gt; 300000) { http_response_code(401); exit; }
+$e = json_decode($raw, true);   // $e['ref'], $e['status'], $e['captain']['name']
+http_response_code(200);</code></pre>
+
+<h2>6. تعديل الطلب — <span class="m">PUT</span> <code>/v1/orders/{ref}</code></h2>
+<p>قبل أن يستلم الكابتن الطلب عدّلوا ما شئتم: رقم الزبون واسمه، والعنوان والموقع، والأصناف أو التفاصيل، والملاحظة، والمبلغ الذي يُقبض (<code>total</code>). لا حاجة إلى الإلغاء وإعادة الإرسال.</p>
+<p><b>أرسلوا الطلب كاملاً بعد التعديل</b>، بالحقول نفسها في «إرسال طلب»، فيحلّ محلّ القديم. الحقل الذي لا ترسلونه يُحذف من الطلب، مثل الملاحظة أو الموقع. والرقم <code>ref</code> في الرابط لا يتغيّر.</p>
+<ul>
+  <li>يبقى الطلب في مكانه من الدور. وإن كان الكابتن قد قبِله فلا يضيع، ويصله على هاتفه إشعارٌ بما تغيّر.</li>
+  <li>إن تغيّرت المنطقة تُحسب أجرتها من قائمة أسعاركم في نحلة، كالطلب الجديد. أو أرسلوا <code>delivery_fee</code>.</li>
+  <li>بعد استلام الكابتن يرجع <code>409 too_late</code>. والطلب الملغى يرجع <code>409 cancelled</code>، فأرسلوه طلباً جديداً برقمٍ جديد.</li>
+  <li>إن كان نظامكم لا يرسل <span class="m">PUT</span>، فاستعملوا <span class="m">POST</span> <code>/v1/orders/{ref}/update</code> بالجسم نفسه. و<code>"test": true</code> يعاين التعديل بلا حفظ.</li>
+</ul>
+<pre><code>PUT /v1/orders/WEB-1001
+{
+  "customer": { "phone": "07801234567", "name": "أحمد" },
+  "address": "الحرية، شارع ١٤ تموز، قرب المدرسة",
+  "area": "الحرية",
+  "items": [ { "name": "شاورما", "qty": 3, "price": 6000 } ],
+  "total": 21000,
+  "location": { "lat": 35.4655, "lng": 44.4010 }
+}</code></pre>
+<h3>الجواب — <code>200</code></h3>
+<pre><code>{
+  "ok": true,
+  "order_id": "HUT-…",
+  "ref": "WEB-1001",
+  "status": "captain_assigned",
+  "status_ar": "قبل الكابتن الطلب وهو في طريقه إلى المطعم",
+  "changed": ["address", "area", "location", "items", "notes", "total"],
+  "area": "الحرية (توصيل: 2500)",
+  "area_matched": "الحرية",
+  "delivery_fee": 2500,
+  "captain_notified": true
+}</code></pre>
+<p><code>changed</code> يسمّي ما تغيّر فعلاً: <code>customer</code> · <code>address</code> · <code>area</code> · <code>location</code> · <code>items</code> · <code>notes</code> · <code>total</code>. وإن أرسلتم الطلب كما هو يرجع <code>"changed": []</code> و<code>"unchanged": true</code> بلا أيّ تغيير. أمّا <code>captain_notified</code> فيظهر حين يكون للطلب كابتنٌ قبِله.</p>
+<p class="en">Before pickup, send the complete updated order (same body as POST /v1/orders) with PUT /v1/orders/{ref}, or POST /v1/orders/{ref}/update. It replaces the old one in place: the order keeps its queue position and its captain, who is notified of what changed. Omitted optional fields are removed. After pickup: 409 too_late; cancelled order: 409 cancelled.</p>
+
+<h2>7. الإلغاء — <span class="m">POST</span> <code>/v1/orders/{ref}/cancel</code></h2>
+<p>مثل زرّ الإلغاء في لوحة المطعم: يُقبل في كلّ وقتٍ <b>قبل أن يستلم الكابتن الطلب</b>. بعد الاستلام يرجع <code>409 too_late</code>، فاتّصلوا بالدعم.</p>
+<pre><code>POST /v1/orders/WEB-1001/cancel
+{ "reason": "الزبون ألغى" }</code></pre>
+
+<h2>8. الفحص — <span class="m">GET</span> <code>/v1/ping</code></h2>
+<pre><code>{ "ok": true, "restaurant": "اسم مطعمكم", "webhook": "https://…" , "version": "1" }</code></pre>
+
+<h2>9. الأخطاء</h2>
+<p>كلّ خطأٍ بالشكل نفسه، ومعه رسالةٌ بالعربيّة يمكن عرضها لموظّفكم:</p>
+<pre><code>{ "ok": false, "error": { "code": "phone", "message": "customer.phone: …", "message_ar": "…", "field": "customer.phone" } }</code></pre>
+<div class="tbl"><table>
+  <tr><th>الرمز</th><th><code>code</code></th><th>المعنى</th></tr>
+  <tr><td><code>401</code></td><td><code>unauthorized</code></td><td>المفتاح مفقود أو خاطئ أو بُدِّل.</td></tr>
+  <tr><td><code>403</code></td><td><code>disabled</code></td><td>أطفأت الإدارة الربط لمطعمكم.</td></tr>
+  <tr><td><code>404</code></td><td><code>not_found</code></td><td>رقم طلبٍ لا نعرفه، أو مسارٌ خاطئ.</td></tr>
+  <tr><td><code>409</code></td><td><code>restaurant_closed</code></td><td>مطعمكم في «استراحة» أو موقوف في نحلة، فلا تُستقبل الطلبات الآن.</td></tr>
+  <tr><td><code>409</code></td><td><code>too_late</code></td><td>الإلغاء أو التعديل بعد استلام الكابتن، أو بعد انتهاء الطلب.</td></tr>
+  <tr><td><code>409</code></td><td><code>cancelled</code></td><td>تعديل طلبٍ ملغى. أرسلوه طلباً جديداً برقمٍ جديد.</td></tr>
+  <tr><td><code>409</code></td><td><code>in_progress</code></td><td>الرقم نفسه قيد الإنشاء الآن. أعيدوا بعد ثوانٍ.</td></tr>
+  <tr><td><code>422</code></td><td>اسم الحقل</td><td>حقلٌ ناقص أو غير صالح، و<code>field</code> يسمّيه.</td></tr>
+  <tr><td><code>429</code></td><td><code>rate_limited</code></td><td>أكثر من ٦٠ نداءً في الدقيقة.</td></tr>
+  <tr><td><code>500</code></td><td><code>server</code></td><td>عطلٌ مؤقّت. أعيدوا بالرقم نفسه، ولن يتكرّر الطلب.</td></tr>
+</table></div>
+
+<h2>10. قبل التشغيل</h2>
+<ol>
+  <li>جرّبوا بـ<code>"test": true</code> حتى يخرج الطلب كما تريدون، خاصّةً المنطقة وأجرتها.</li>
+  <li>أرسلوا طلباً حقيقيّاً واحداً وأخبروا الإدارة لتتابعه معكم.</li>
+  <li>ضعوا رابط الإشعارات وتأكّدوا أنّ التوقيع يُقبل عندكم.</li>
+</ol>
+<p class="en">Start with <code>"test": true</code> (validates and previews the order exactly as the captain will see it, without creating anything), then send one real order with the delivery company watching.</p>
+
+<footer>من الحوت · توصيل نحلة — للمطاعم المرتبطة بنحلة. المفتاح يُصدَر ويُبدَّل ويُطفأ من إدارة نحلة.</footer>
+</div>
+</body>
+</html>
