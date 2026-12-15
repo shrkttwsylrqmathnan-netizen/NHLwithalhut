@@ -6,7 +6,7 @@
 <title>نحلة — الطابعة</title>
 <!-- 🖨️ [V34.25] نافذة الكاشير في «جسر نحلة للطابعة» — تُعرض داخل البرنامج (محرّك ويندوز المدمج IE11)
      من موقع نحلة، فيتحدّث شكلها مع الموقع كلوحة المطاعم؛ ونسخةٌ منها مدمجة في البرنامج لانقطاع الإنترنت.
-     ES5 وحده، ولا متغيّرات CSS ولا gap (IE11). شكل البطاقات منقولٌ من Restaurant.html (live-order-card).
+     ES5 وحده، ولا متغيّرات CSS ولا gap (IE11). شكل البطاقات منقولٌ من restaurant.html (live-order-card).
      البيانات من البرنامج نفسه: window.external.state() — الوصولات الجديدة وطلبات المطعم الجارية لحظةً بلحظة. -->
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +87,62 @@ body.mini { background: transparent; overflow: hidden; }
 #mini .mx { border: none; background: transparent; color: #94a3b8; font-size: 16px; font-weight: 900; width: 26px; height: 26px; cursor: pointer; }
 .hdr { cursor: move; }
 .off { background: #fef2f2; color: #991b1b; font-weight: 800; font-size: 12px; padding: 6px 12px; text-align: center; }
+/* ═══ 🛍️ [3.0] «طلبات الاتحاد» — هويّة «اتحاد المتاجر»: الأخضر #0B5D4B · الذهبيّ #F2B33D · IBM Plex Sans Arabic · زوايا ١٦ ═══ */
+.ix { font-family: 'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
+.isec { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; margin: 12px 14px 6px; }
+.isec .il { -ms-flex: 1; flex: 1; font-size: 12px; font-weight: 700; color: #4F635C; }
+.itag { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #E3F1EC; color: #0B5D4B; }
+.itag.man { background: #FFF6E0; color: #7A4F00; }
+.ic2 { background: #fff; border: 1px solid #DCE5E1; border-radius: 16px; margin-bottom: 12px; overflow: hidden; }
+.ic2.new { border: 2px solid #0B5D4B; }
+.ic2.gone { opacity: .72; }
+.ih { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; background: #0B5D4B; color: #fff; padding: 9px 12px; }
+.ic2.gone .ih { background: #4F635C; }
+.ih .lg { width: 26px; height: 26px; margin-left: 8px; }
+.ih .bn { -ms-flex: 1; flex: 1; font-weight: 700; font-size: 13px; }
+.ih .no { font-weight: 700; font-size: 15px; direction: ltr; }
+.ih .tm { font-size: 12px; opacity: .85; margin-right: 8px; direction: ltr; }
+.ib { padding: 12px 14px 14px; }
+.ist { font-size: 17px; font-weight: 700; color: #10231E; line-height: 1.4; }
+.ist.wait { color: #7A4F00; }
+.ist.bad { color: #B42318; }
+.isub { font-size: 12px; font-weight: 500; color: #4F635C; margin-top: 2px; }
+.isub.bad { color: #B42318; font-weight: 700; }
+.icu { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; margin-top: 12px; padding-top: 10px; border-top: 1px solid #DCE5E1; }
+.icu .nm2 { -ms-flex: 1; flex: 1; font-weight: 700; font-size: 14px; color: #10231E; min-width: 0; }
+.icu .ph2 { direction: ltr; font-weight: 700; font-size: 13px; color: #0B5D4B; background: #E3F1EC; border-radius: 10px; padding: 3px 9px; }
+.iad { font-size: 13px; color: #4F635C; margin-top: 4px; line-height: 1.6; }
+.iad b { color: #10231E; font-weight: 700; }
+.iit { margin-top: 10px; border-top: 1px dashed #DCE5E1; padding-top: 8px; }
+.irow { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; padding: 4px 0; }
+.iq { min-width: 30px; height: 26px; line-height: 26px; text-align: center; border-radius: 8px; background: #E3F1EC; color: #0B5D4B; font-weight: 700; font-size: 13px; margin-left: 10px; }
+.inm { -ms-flex: 1; flex: 1; font-size: 14px; font-weight: 600; color: #10231E; }
+.ipr { font-size: 13px; color: #4F635C; direction: ltr; }
+.inote { margin-top: 8px; background: #FFF6E0; border-right: 4px solid #F2B33D; border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-weight: 700; color: #3A2A00; }
+.itot { display: -ms-flexbox; display: flex; -ms-flex-align: center; align-items: center; margin-top: 10px; background: #F4F7F5; border-radius: 12px; padding: 9px 12px; }
+.itot .tl { -ms-flex: 1; flex: 1; font-size: 12px; color: #4F635C; }
+.itot .tv { font-weight: 700; font-size: 17px; color: #10231E; direction: ltr; }
+.isteps { display: -ms-flexbox; display: flex; margin-top: 12px; }
+.istep { -ms-flex: 1; flex: 1; text-align: center; font-size: 11px; font-weight: 600; color: #8aa29a; }
+.istep .bar { height: 4px; border-radius: 4px; background: #DCE5E1; margin: 0 2px 5px; }
+.istep.on { color: #0B5D4B; }
+.istep.on .bar { background: #0B5D4B; }
+.istep.now .bar { background: #F2B33D; }
+.istep.now { color: #7A4F00; }
+.iacts { display: -ms-flexbox; display: flex; -ms-flex-wrap: wrap; flex-wrap: wrap; margin-top: 12px; }
+.ibtn2 { border: 1px solid #DCE5E1; background: #fff; color: #10231E; border-radius: 12px; padding: 9px 12px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; margin: 0 0 6px 6px; }
+.ibtn2.pri { background: #0B5D4B; border-color: #0B5D4B; color: #fff; -ms-flex: 1; flex: 1; font-size: 14px; }
+.ibtn2.dan { color: #B42318; border-color: #f3c9c5; }
+.ibtn2.sel { background: #0B5D4B; color: #fff; border-color: #0B5D4B; }
+.ibtn2[disabled] { opacity: .55; cursor: default; }
+.iprep { display: -ms-flexbox; display: flex; width: 100%; margin-bottom: 6px; }
+.iprep .ibtn2 { -ms-flex: 1; flex: 1; padding: 8px 0; margin: 0 0 0 6px; }
+.iprep .ibtn2:last-child { margin-left: 0; }
+.ilab { width: 100%; font-size: 12px; font-weight: 600; color: #4F635C; margin: 0 0 6px; }
+#mini .ic.itt { background: #0B5D4B; color: #fff; font-size: 12px; font-weight: 700; }
+#mini.itt { border-color: #0B5D4B; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="mini" onmousedown="dragMaybe(event)" onclick="if(!window.__dragged) call('expand')">
@@ -105,7 +160,7 @@ body.mini { background: transparent; overflow: hidden; }
 </div>
 <div class="ov" id="ov" onclick="this.style.display='none'"><div class="c">✕ إغلاق</div><img id="ovimg" alt=""></div>
 <script>
-var X = window.external, last = "", VER_PAGE = "2.3";
+var X = window.external, last = "", VER_PAGE = "3.0";
 function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function hm(ms) { var d = new Date(ms); var h = d.getHours(), m = d.getMinutes(); return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 function call(fn, a) { try { return a === undefined ? X[fn]() : X[fn](a); } catch (e) { return ""; } }
@@ -118,6 +173,16 @@ function miniView(d) {
   var nt = d.tickets ? d.tickets.length : 0, no = d.orders ? d.orders.length : 0, act = 0, i;
   for (i = 0; i < no; i++) if (!d.orders[i].done) act++;
   var ic = document.getElementById("mic"), t1 = document.getElementById("mt1"), t2 = document.getElementById("mt2");
+  /* [3.0] طلب اتحادٍ جديد يتقدّم الشريط بلون الاتحاد */
+  var ip = ittPendingCard(d), mini = document.getElementById("mini");
+  mini.className = ip ? "ix itt" : "";
+  if (ip) {
+    ic.className = "ic itt"; ic.innerHTML = "#" + esc(ip.short);
+    t1.innerHTML = "طلبٌ جديد من «اتحاد المتاجر»";
+    t2.className = "t2"; t2.innerHTML = ip.busy ? "جارٍ الطباعة والقبول…" : (d.itt.on && d.itt.auto && !ip.accept ? "طُبع الوصل" : "اضغط لقبوله");
+    return;
+  }
+  if (d.itt && d.itt.cards) for (i = 0; i < d.itt.cards.length; i++) if (!d.itt.cards[i].done && !d.itt.cards[i].gone) act++;
   ic.className = "ic" + (nt ? " hot" : ""); ic.innerHTML = nt ? "🧾" : "🛵";
   t1.innerHTML = nt ? (nt === 1 ? "🔔 وصل توصيل جديد" : "🔔 " + nt + " وصولات توصيل") : (act ? (act === 1 ? "طلبٌ جارٍ واحد" : act + " طلبات جارية") : "سُلّمت الطلبات ✅");
   if (!nt && d.event && d.event.text) { t2.className = "t2 ev"; t2.innerHTML = esc(d.event.text); }
@@ -179,10 +244,89 @@ function ticketCard(t) {
     h += '<div class="acts"><button class="btn send" ' + (t.canSend ? '' : 'disabled') + ' onclick="send(\'' + esc(t.cid) + '\',this)">إرسال إلى نحلة</button><button class="btn no" onclick="dismiss(\'' + esc(t.cid) + '\')">ليس توصيلاً</button></div>';
   return h + '</div></div>';
 }
+/* ═══ 🛍️ [3.0] «طلبات الاتحاد» — بطاقةٌ بهويّة الاتحاد: الطلب كاملاً (الأصناف والزبون والعنوان والملاحظة والمبلغ) وحاله حتى التسليم ═══ */
+var ITT_LOGO = '<svg class="lg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fff"/><g fill="none" stroke="#0B5D4B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(12 12) scale(1.6667)"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 14v6h14v-6"/></g></svg>';
+var ITT_BY = { customer: "ألغاه الزبون", restaurant: "ألغاه المطعم", system_itt_timeout: "لم يُقبل خلال المهلة" };
+var ittPrep = {};   /* اختيار وقت التجهيز لكلّ طلبٍ في الوضع اليدويّ */
+function money(n) { n = Math.round(Number(n) || 0); var s = String(Math.abs(n)), o = ""; while (s.length > 3) { o = "," + s.slice(-3) + o; s = s.slice(0, -3); } return (n < 0 ? "-" : "") + s + o; }
+function ittStage(c) {
+  var st = c.status, hasDrv = !!c.drv;
+  if (c.gone) return 0; if (c.done) return 5;
+  if (st === "picked_up" || st === "في الطريق") return 4;
+  if (hasDrv && (st === "accepted" || st === "heading" || st === "arrived_at_res")) return 3;
+  if (st === "res_pending") return 1;
+  return 2;
+}
+function ittHead(c, itt) {
+  var st = c.status, t = "", sub = "", cls = "";
+  if (c.gone) { t = "أُلغي الطلب"; sub = ITT_BY[c.by] || c.why || ""; cls = "bad"; }
+  else if (c.done) { t = "سُلّم الطلب للزبون"; }
+  else if (st === "res_pending") {
+    if (c.busy) { t = "جارٍ الطباعة والقبول…"; }
+    else if (c.accept && c.accept !== "ok" && c.accept !== "declined") { t = "لم يُقبل تلقائياً — اقبله الآن"; sub = c.accept; cls = "bad"; }
+    else { t = "طلبٌ جديد — بانتظار قبولك"; cls = "wait"; sub = c.age > 0 ? "يُلغى ويُعتذر للزبون بعد ٨ دقائق بلا قبول" : ""; }
+  }
+  else if (st === "res_accepted") { t = c.left >= 0 ? "مقبول — جاهزٌ بعد " + c.left + " د" : "مقبول — قيد التجهيز"; sub = "الكابتن يُطلب قبل الجاهزيّة بعشر دقائق"; }
+  else if (c.drv && st === "arrived_at_res") { t = "الكابتن عند المطعم"; sub = c.ready ? "أُبلغ بالجاهزيّة" : "سلّمه الطلب"; }
+  else if (c.drv && (st === "picked_up" || st === "في الطريق")) { t = "استلمه الكابتن — في الطريق للزبون"; }
+  else if (c.drv) { t = "الكابتن في الطريق إليك"; sub = c.left > 0 ? "الطلب جاهزٌ بعد " + c.left + " د" : ""; }
+  else { t = "نبحث عن كابتن قريب"; sub = c.left > 0 ? "الطلب جاهزٌ بعد " + c.left + " د" : ""; }
+  var pr = c.printed === "ok" ? "طُبع الوصل" : (c.printed === "…" ? "جارٍ الطباعة…" : (c.printed ? "لم يُطبع: " + c.printed : ""));
+  var h = '<div class="ist ' + cls + '">' + esc(t) + '</div>';
+  if (sub) h += '<div class="isub' + (cls === "bad" ? " bad" : "") + '">' + esc(sub) + '</div>';
+  if (pr && !c.gone && !c.done) h += '<div class="isub' + (c.printed !== "ok" && c.printed !== "…" ? " bad" : "") + '">' + esc(pr) + '</div>';
+  return h;
+}
+function ittCard(c, itt) {
+  var pending = c.status === "res_pending" && !c.gone;
+  var h = '<div class="ic2 ix' + (pending ? ' new' : '') + (c.gone ? ' gone' : '') + '">';
+  h += '<div class="ih">' + ITT_LOGO + '<div class="bn">اتحاد المتاجر</div><span class="no">#' + esc(c.short) + '</span><span class="tm">' + esc(c.time) + '</span></div><div class="ib">';
+  h += ittHead(c, itt);
+  h += '<div class="icu"><div class="nm2">' + esc(c.name || "الزبون") + '</div>' + (c.phone ? '<span class="ph2">' + esc(c.phone) + '</span>' : '') + '</div>';
+  h += '<div class="iad"><b>' + esc(c.area || "") + '</b>' + (c.lm ? ' · ' + esc(c.lm) : '') + '</div>';
+  if (c.drv) h += '<div class="iad">الكابتن: <b>' + esc(c.drv) + '</b> <span style="direction:ltr">' + esc(c.drvPhone) + '</span></div>';
+  if (!c.gone) {
+    h += '<div class="iit">';
+    for (var i = 0; c.items && i < c.items.length; i++) h += '<div class="irow"><span class="iq">' + esc(c.items[i].q) + '</span><span class="inm">' + esc(c.items[i].n) + '</span><span class="ipr">' + money(c.items[i].t) + '</span></div>';
+    h += '</div>';
+    if (c.note) h += '<div class="inote">' + esc(c.note) + '</div>';
+    h += '<div class="itot"><span class="tl">يدفع الزبون عند الباب · منها التوصيل ' + money(c.fee - (c.disc || 0)) + '</span><span class="tv">' + money(c.total) + ' د.ع</span></div>';
+  }
+  if (!c.gone && !c.done) {
+    var sg = ittStage(c), L = ["قُبل", "يُجهَّز", "الكابتن", "استلم"];
+    h += '<div class="isteps">';
+    for (var k = 1; k <= 4; k++) h += '<div class="istep ' + (sg > k ? "on" : (sg === k ? "now" : "")) + '"><div class="bar"></div>' + L[k - 1] + '</div>';
+    h += '</div>';
+  }
+  var a = "", id = esc(c.id);
+  if (pending && !c.busy) {
+    var p = ittPrep[c.id] || itt.prep || 20, P = [10, 15, 20, 30, 45];
+    a += '<div class="ilab">وقت التجهيز</div><div class="iprep">';
+    for (var j = 0; j < P.length; j++) a += '<button class="ibtn2' + (P[j] === p ? ' sel' : '') + '" onclick="ittPick(\'' + id + '\',' + P[j] + ')">' + P[j] + ' د</button>';
+    a += '</div><button class="ibtn2 pri" onclick="ittAccept(\'' + id + '\',this)">اقبل الطلب · ' + p + ' د</button>';
+    a += '<button class="ibtn2 dan" onclick="ittDecline(\'' + id + '\',\'busy\',this)">مزدحم</button><button class="ibtn2 dan" onclick="ittDecline(\'' + id + '\',\'item\',this)">صنفٌ نافد</button>';
+  } else if (!c.gone && !c.done && !pending) {
+    var st = c.status;
+    if (c.drv && (st === "accepted" || st === "heading" || st === "arrived_at_res")) a += c.ready ? '<span class="itag">أُبلغ الكابتن بالجاهزيّة</span>' : '<button class="ibtn2 pri" onclick="ready(\'' + id + '\',this)">جاهز — أبلغ الكابتن</button>';
+    a += '<button class="ibtn2" onclick="ittReprint(\'' + id + '\',this)">إعادة الطباعة</button>';
+    /* الإلغاء حيث تسمح به قواعد المطعم (كلوحته): بعد إطلاق الطلب للتوزيع وقبل الاستلام — لا في «يُجهَّز» */
+    if (st === "pending_driver" || st === "manual_pending" || st === "accepted" || st === "arrived_at_res") a += '<button class="ibtn2 dan" onclick="cancelOrder(\'' + id + '\')">إلغاء الطلب</button>';
+  }
+  if (a) h += '<div class="iacts">' + a + '</div>';
+  return h + '</div></div>';
+}
+function ittPick(id, p) { ittPrep[id] = p; last = ""; render(); }
+function ittAccept(id, el) { el.disabled = true; el.innerHTML = "جارٍ القبول…"; X.itt_accept(id, ittPrep[id] || 20); }
+function ittDecline(id, why, el) { if (!confirm(why === "item" ? "الاعتذار للزبون: صنفٌ نافد؟" : "الاعتذار للزبون: المطعم مزدحم؟")) return; el.disabled = true; X.itt_decline(id, why); }
+function ittReprint(id, el) { el.disabled = true; el.innerHTML = "جارٍ الطباعة…"; X.itt_reprint(id); }
+function ittPendingCard(d) { var cs = d.itt && d.itt.cards ? d.itt.cards : [], i; for (i = 0; i < cs.length; i++) if (cs[i].status === "res_pending" && !cs[i].gone) return cs[i]; return null; }
+
 function render() {
   var s = call("state"); if (!s || s === last) return; last = s;
   var d; try { d = JSON.parse(s); } catch (e) { return; }
   document.body.className = d.view === "mini" ? "mini" : "";
+  /* [3.0] طلبات الاتحاد تُعرض ببطاقتها — فلا تتكرّر في «طلباتك الجارية» */
+  if (d.itt && d.orders) { var keep = [], q; for (q = 0; q < d.orders.length; q++) if (d.orders[q].src !== "ittihad") keep.push(d.orders[q]); d.orders = keep; }
   if (d.view === "mini") { miniView(d); return; }
   document.getElementById("nm").innerHTML = esc(d.name || "جسر نحلة للطابعة");
   var m = document.getElementById("mode");
@@ -190,6 +334,11 @@ function render() {
   m.innerHTML = d.mode === "auto" ? "تلقائي" : d.mode === "off" ? "متوقف" : "زرّ يدويّ";
   document.getElementById("net").style.display = d.online === false ? "block" : "none";
   var h = "", i;
+  if (d.itt && d.itt.cards && d.itt.cards.length) {
+    h += '<div class="isec ix"><span class="il">طلبات «اتحاد المتاجر»</span><span class="itag' + (d.itt.on && d.itt.auto ? '' : ' man') + '">' + (d.itt.on ? (d.itt.auto ? "طباعةٌ وقبولٌ تلقائيّ" : "طباعةٌ تلقائيّة · القبول بزرّ") : "القبول بزرّ") + '</span></div><div class="wrap">';
+    for (i = 0; i < d.itt.cards.length; i++) h += ittCard(d.itt.cards[i], d.itt);
+    h += '</div>';
+  }
   if (d.tickets && d.tickets.length) { h += '<div class="sec">🧾 وصولات جديدة من الطابعة</div><div class="wrap">'; for (i = 0; i < d.tickets.length; i++) h += ticketCard(d.tickets[i]); h += '</div>'; }
   if (d.orders && d.orders.length) { h += '<div class="sec">🛵 طلباتك الجارية</div><div class="wrap">'; for (i = 0; i < d.orders.length; i++) h += orderCard(d.orders[i]); h += '</div>'; }
   if (!h) h = '<div class="empty">لا توجد طلبات الآن</div>';
