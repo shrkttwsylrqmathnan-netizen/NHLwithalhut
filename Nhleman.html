@@ -1521,6 +1521,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     <button class="nb" id="nb-posbridge" onclick="goTab('posbridge',this)"><div class="ni">🖨</div> جسر الطابعة<span id="nbPbDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
     <button class="nb" id="nb-insurance" onclick="goTab('insurance',this)"><div class="ni">🛡</div> التأمينات<span id="nbInsDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
     <button class="nb" id="nb-opsblock" onclick="goTab('opsblock',this)"><div class="ni">⛔</div> الإيقاف<span id="nbObDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
+    <button class="nb" id="nb-rating" onclick="goTab('rating',this)"><div class="ni">🏅</div> تقييم الكباتن</button>
     <button class="nb" id="nb-ittihad" onclick="goTab('ittihad',this)"><div class="ni">🏪</div> اتحاد المتاجر<span id="nbIttDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-inline-start:6px"></span></button>
     <div class="sidebar-foot">
       <button class="sidebar-tool dn" id="pwaBtnSb" onclick="pwaOpen()">📲 تثبيت كتطبيق</button>
@@ -1765,6 +1766,17 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     </div>
 
     
+    <div id="pg-rating" class="pg tab-p">
+      <div class="pg-ttl">تقييم الكباتن</div>
+      <div class="arch-alert" style="margin-bottom:12px" id="rateHead">🏅 جاري التحميل…</div>
+      <div class="fbar" id="rateWks" style="margin-bottom:10px"></div>
+      <div class="arch-kpi" style="margin-bottom:12px" id="rateKpi"></div>
+      <div class="srch-w"><span class="si">🔍</span><input type="text" id="rateSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="rateRender()"></div>
+      <div class="fbar" id="rateFbar"></div>
+      <div id="rateList" style="margin-top:8px"></div>
+    </div>
+
+    
     <div id="pg-insurance" class="pg tab-p">
       <div class="pg-ttl">التأمينات</div>
       <div class="arch-alert" style="margin-bottom:12px" id="insHead">🛡️ جاري التحميل…</div>
@@ -1917,6 +1929,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     <div class="bni more-only" id="bn-aiops" onclick="goTab('aiops',this)"><div class="bni-ic">⚡</div><span class="bni-lb">القيادة</span></div>
     <div class="bni more-only" id="bn-clearing" onclick="goTab('clearing',this)"><div class="bni-ic">🧾</div><span class="bni-lb">التصفير</span><div class="bni-dot" id="bnClrDot"></div></div>
     <div class="bni more-only" id="bn-insurance" onclick="goTab('insurance',this)"><div class="bni-ic">🛡</div><span class="bni-lb">التأمين</span></div>
+    <div class="bni more-only" id="bn-rating" onclick="goTab('rating',this)"><div class="bni-ic">🏅</div><span class="bni-lb">التقييم</span></div>
     <div class="bni more-only" id="bn-opsblock" onclick="goTab('opsblock',this)"><div class="bni-ic">⛔</div><span class="bni-lb">الإيقاف</span><div class="bni-dot" id="bnObDot"></div></div>
     <div class="bni more-only" id="bn-posbridge" onclick="goTab('posbridge',this)"><div class="bni-ic">🖨</div><span class="bni-lb">الطابعة</span></div>
     <div class="bni" id="bn-more" onclick="moreOpen()"><div class="bni-ic">☰</div><span class="bni-lb">المزيد</span><div class="bni-dot" id="bnMoreDot"></div></div>
@@ -2053,6 +2066,7 @@ const API = "https://script.google.com/macros/s/AKfycbyiFprfbDKMwOG75eZl-V5_M7Xm
 const TOK = "NAHLA_APP_4E9C71B8A6D3F250E1AC8B37D94F6021";
 
 const TITLES = {
+ rating: "تقييم الكباتن",
  live: "الرصد الميداني",
  orders: "سجل اليوم",
  restaurants: "إدارة المطاعم",
@@ -6459,6 +6473,144 @@ function insStateA(cfgRaw, acc, nowMs) {
 
 const insFmt = n => Number(n || 0).toLocaleString("en-US");
 
+const RATE_T = [ [ "🔴", "الأحمر" ], [ "🥈", "الفضّيّ" ], [ "🥇", "الذهبيّ" ], [ "💎", "الماسيّ" ], [ "⚪", "عابر" ] ];
+
+const RATE_DEF = {
+ on: 0,
+ start: "2027-01-01",
+ bonus: [ 0, 300, 600, 1200 ],
+ s: [ 25, 4, 20 ],
+ g: [ 65, 6, 45 ],
+ dm: [ 90, 6, 60 ],
+ pk: [ 15, 4 ],
+ occ: [ 10, 2 ],
+ acc: [ 0, 0, 0 ],
+ acc_min_off: 5,
+ acc_drop: 0,
+ drop: 1
+};
+
+let rateCfg = null, rateWeeks = [], rateWk = "", rateRows = [], rateF = -1, rateDone = {}, rateBusy = false;
+
+const rateAdd = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+
+const rateSat = d => rateAdd(d, -((new Date(Date.parse(d + "T00:00:00Z")).getUTCDay() + 1) % 7));
+
+const rateArr = (v, d) => Array.isArray(v) ? v.map(Number) : v && typeof v === "object" ? Object.keys(v).sort((a, b) => a - b).map(k => Number(v[k])) : d.slice();
+
+function rateC(r) {
+ r = r || {};
+ const c = {};
+ Object.keys(RATE_DEF).forEach(k => {
+  c[k] = Array.isArray(RATE_DEF[k]) ? rateArr(r[k], RATE_DEF[k]) : r[k] != null ? r[k] : RATE_DEF[k];
+ });
+ c.on = Number(c.on) || 0;
+ return c;
+}
+
+function rateWkKey(day, c) {
+ const a = rateSat(day);
+ if (day < c.start) return a;
+ const f = rateAdd(c.start, (6 - new Date(Date.parse(c.start + "T00:00:00Z")).getUTCDay() + 7) % 7);
+ return a < f ? f : a;
+}
+
+const rateRoot = (c, wk) => c.on === 2 && rateAdd(wk, 6) >= c.start ? "sal" : "sal_dry";
+
+function rateTier(r, c) {
+ if (r.n < c.occ[0] || r.d < c.occ[1]) return 4;
+ const ok = i => !(c.acc[i] > 0) || r.acc == null || r.acc >= c.acc[i];
+ let t = 0;
+ [ c.s, c.g, c.dm ].forEach((q, i) => {
+  if (r.n >= q[0] && r.d >= q[1] && r.h >= q[2] && ok(i)) t = i + 1;
+ });
+ if (t === 0 && r.pk >= c.pk[0] && r.d >= c.pk[1] && ok(0)) t = 1;
+ if (t >= 1 && c.acc_drop > 0 && r.acc != null && r.acc < c.acc_drop) t -= 1;
+ return Math.max(0, t - r.nos * c.drop);
+}
+
+function rateName(p) {
+ try {
+  if (gD && gD.drivers) {
+   const r = gD.drivers.find(d => nP(d[D.PHONE]) === p);
+   if (r && r[D.NAME]) return String(r[D.NAME]);
+  }
+ } catch (_) {}
+ return "";
+}
+
+window.rateStart = async function() {
+ if (rateBusy) return;
+ rateBusy = true;
+ try {
+  const [cS, d1, d2] = await Promise.all([ db.ref("sal_cfg").once("value"), db.ref("sal_dry/wk_done").once("value"), db.ref("sal/wk_done").once("value") ]);
+  rateCfg = rateC(cS.val());
+  rateDone = Object.assign({}, d1.val() || {}, d2.val() || {});
+  if (!rateCfg.on) {
+   document.getElementById("rateHead").innerText = "🏅 التقييم غير مفعّل في هذه الشركة بعد.";
+   [ "rateWks", "rateKpi", "rateFbar", "rateList" ].forEach(id => document.getElementById(id).innerHTML = "");
+   rateRows = [];
+   return;
+  }
+  const today = new Date(Date.now() - 36e5).toISOString().slice(0, 10), cur = rateWkKey(today, rateCfg);
+  rateWeeks = [ cur ].concat(Object.keys(rateDone).filter(k => k !== cur).sort().reverse().slice(0, 6));
+  if (!rateWk || rateWeeks.indexOf(rateWk) < 0) rateWk = rateWeeks.find(k => rateDone[k]) || cur;
+  await rateLoad(rateWk);
+ } catch (e) {
+  document.getElementById("rateHead").innerText = "تعذّر التحميل — " + (e && e.message || e);
+ } finally {
+  rateBusy = false;
+ }
+};
+
+window.rateLoad = async function(wk) {
+ rateWk = wk;
+ const c = rateCfg || rateC(null), root = rateRoot(c, wk), done = !!rateDone[wk];
+ document.getElementById("rateWks").innerHTML = rateWeeks.map(k => `<button class="fp${k === wk ? " on" : ""}" onclick="rateLoad('${k}')">${rateDone[k] ? "أسبوع " + k.slice(8, 10) + "-" + k.slice(5, 7) : "هذا الأسبوع (حتى الآن)"}</button>`).join("");
+ document.getElementById("rateList").innerHTML = '<div style="padding:14px;color:var(--ink2)">جاري التحميل…</div>';
+ const all = (await db.ref(root + "/wk/" + wk).once("value")).val() || {};
+ rateRows = Object.keys(all).map(p => {
+  const w = all[p] || {}, off = (+w.c || 0) + (+w.r || 0) + (+w.e || 0);
+  const r = {
+   p: p,
+   n: +w.n || 0,
+   d: Object.keys(w.d || {}).length,
+   h: Math.round((+w.h || 0) * 10) / 10,
+   pk: +w.pk || 0,
+   nos: +w.nos || 0,
+   acc: off >= c.acc_min_off ? (+w.c || 0) / off : null
+  };
+  r.t = w.t != null ? +w.t : rateTier(r, c);
+  r.bonus = w.bonus != null ? +w.bonus : r.t === 4 ? 0 : c.bonus[r.t] * r.n;
+  r.name = rateName(p);
+  return r;
+ });
+ const end = rateAdd(wk, 6), live = root === "sal";
+ document.getElementById("rateHead").innerHTML = "🏅 " + (done ? "نتيجة أسبوع " : "الأسبوع الجاري حتى الآن · ") + wk.slice(8, 10) + "-" + wk.slice(5, 7) + " ← " + end.slice(8, 10) + "-" + end.slice(5, 7) + (live ? "" : " · تجربةٌ بلا مال حتى " + c.start) + (done ? "" : " · يُحسم السبت 07:15") + '<br><span style="font-weight:400">الكابتن يرى درجته وحدها بلا أرقام — الأرقام هنا للإدارة.</span>';
+ rateF = -1;
+ rateRender();
+};
+
+window.rateSetF = function(t) {
+ rateF = t;
+ rateRender();
+};
+
+window.rateRender = function() {
+ const cnt = [ 0, 0, 0, 0, 0 ];
+ let bon = 0;
+ rateRows.forEach(r => {
+  cnt[r.t]++;
+  bon += r.bonus;
+ });
+ const tile = (i, cls) => `<div class="ak ${cls}"><div class="ak-ic">${RATE_T[i][0]}</div><div class="ak-n">${cnt[i]}</div><div class="ak-l">${RATE_T[i][1]}</div></div>`;
+ document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + `<div class="ak"><div class="ak-ic">💵</div><div class="ak-n">${Math.round(bon).toLocaleString("en")}</div><div class="ak-l">مكافآت الأسبوع (د.ع)</div></div>`;
+ document.getElementById("rateFbar").innerHTML = `<button class="fp${rateF < 0 ? " on" : ""}" onclick="rateSetF(-1)">الكلّ ${rateRows.length}</button>` + [ 3, 2, 1, 0, 4 ].map(i => `<button class="fp${rateF === i ? " on" : ""}" onclick="rateSetF(${i})">${RATE_T[i][0]} ${RATE_T[i][1]} ${cnt[i]}</button>`).join("");
+ const q = (document.getElementById("rateSch").value || "").trim();
+ const L = rateRows.filter(r => (rateF < 0 || r.t === rateF) && (!q || r.name.indexOf(q) > -1 || r.p.indexOf(q.replace(/^0/, "")) > -1)).sort((a, b) => (b.t === 4 ? -1 : b.t) - (a.t === 4 ? -1 : a.t) || b.n - a.n);
+ document.getElementById("rateList").innerHTML = L.length ? L.slice(0, 400).map(r => `<div style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line2)">\n    <b style="min-width:120px">${RATE_T[r.t][0]} ${esc(r.name || "—")}</b><span style="color:var(--ink2);direction:ltr">0${r.p}</span>\n    <span>${r.n} طلباً</span><span>${r.d} أيّام</span><span>${r.h} ساعة</span><span>مساءً ${r.pk}</span>${r.nos ? `<span style="color:var(--bad-dp,#b00)">غياب ${r.nos}</span>` : ""}${r.acc != null ? `<span>قبول ${Math.round(r.acc * 100)}%</span>` : ""}${r.bonus ? `<span>💵 ${Math.round(r.bonus).toLocaleString("en")}</span>` : ""}\n  </div>`).join("") : '<div style="padding:14px;color:var(--ink2)">لا أحد.</div>';
+};
+
 const insDK = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10);
 
 function insName(p) {
@@ -8372,6 +8524,7 @@ window.goTab = function(name) {
     if (name === "restaurants" && gD) filtEnt("RES");
     if (name === "drivers" && gD) filtEnt("DRV");
     if (name === "insurance") insStart();
+    if (name === "rating") rateStart();
     if (name === "posbridge") pbStart();
     if (name === "advisor") advStart();
     if (name === "opsblock") obStart();
@@ -11154,7 +11307,7 @@ function admUiBusy() {
  return !!document.querySelector(".xs-bg.open,.mbg.open");
 }
 
-const MORE_TABS = [ [ "live", "🗺", "الميدان" ], [ "orders", "📊", "التقارير" ], [ "restaurants", "🍽", "المطاعم" ], [ "drivers", "🛵", "الأسطول" ], [ "advisor", "🐳", "مستشارك", "bnAdvDot" ], [ "staff", "🧑‍💼", "الموظفين", "bnStaffDot" ], [ "aiops", "⚡", "القيادة" ], [ "audit", "📋", "السجلّ" ], [ "clearing", "🧾", "التصفير", "bnClrDot", "nbClrDot" ], [ "posbridge", "🖨", "الطابعة", "", "nbPbDot" ], [ "insurance", "🛡", "التأمين", "", "nbInsDot" ], [ "ittihad", "🏪", "الاتحاد", "", "nbIttDot" ], [ "opsblock", "⛔", "الإيقاف", "bnObDot", "nbObDot" ] ];
+const MORE_TABS = [ [ "live", "🗺", "الميدان" ], [ "orders", "📊", "التقارير" ], [ "restaurants", "🍽", "المطاعم" ], [ "drivers", "🛵", "الأسطول" ], [ "advisor", "🐳", "مستشارك", "bnAdvDot" ], [ "staff", "🧑‍💼", "الموظفين", "bnStaffDot" ], [ "aiops", "⚡", "القيادة" ], [ "audit", "📋", "السجلّ" ], [ "clearing", "🧾", "التصفير", "bnClrDot", "nbClrDot" ], [ "posbridge", "🖨", "الطابعة", "", "nbPbDot" ], [ "insurance", "🛡", "التأمين", "", "nbInsDot" ], [ "rating", "🏅", "التقييم" ], [ "ittihad", "🏪", "الاتحاد", "", "nbIttDot" ], [ "opsblock", "⛔", "الإيقاف", "bnObDot", "nbObDot" ] ];
 
 const MAIN_TABS = {
  live: 1,

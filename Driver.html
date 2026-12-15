@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.76-Nahla";
+const CURRENT_APP_VERSION = "34.77-Nahla";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -926,6 +926,7 @@ window.__SND = {
       <div class="set-h" id="salOweL" style="margin:6px 0 4px;font-weight:700">—</div>
       <div class="goal-bar"><div class="goal-fill" id="salOweBar" style="width:0%"></div></div>
       <div class="set-h" id="salLine" style="margin-top:8px;line-height:1.8">—</div>
+      <div class="set-h" id="salPrev" style="margin-top:6px;font-weight:700;display:none"></div>
     </div>
 
     <div class="goal" onclick="openSettings()">
@@ -1147,6 +1148,7 @@ window.__SND = {
     <div class="set">
       <div class="set-l">🏅 تقييمك هذا الأسبوع</div>
       <div class="set-h" id="salWkTxt" style="line-height:1.9;font-weight:700"></div>
+      <div class="set-h" id="salPrevTxt" style="line-height:1.9;display:none"></div>
       <div class="goal-bar" style="margin:8px 0 4px"><div class="goal-fill" id="salWkBar" style="width:0%"></div></div>
       <div class="set-h" id="salWkTip" style="line-height:1.9"></div>
     </div>
@@ -4543,6 +4545,55 @@ function listenInsurance() {
 
 let _salCfg = null, _salAcct = null, _salWk = null, _salBound = false, _salAcctBound = false, _salWkBound = {}, _salCodeExp = 0, _salCodeTimer = null, _salWarned = "";
 
+let _salPrev = {
+ key: "",
+ t: null,
+ at: 0
+};
+
+function salPrevLoad(st) {
+ try {
+  const c = st.c, wk = salWkKey(st.today, c), pw = salWkKey(salAdd(wk, -1), c), pr = c.on === 2 && salAdd(pw, 6) >= c.start ? "sal" : "sal_dry", key = pr + "/" + pw;
+  if (_salPrev.key === key && (_salPrev.t != null || Date.now() - _salPrev.at < 30 * 6e4)) return;
+  _salPrev = {
+   key: key,
+   t: _salPrev.key === key ? _salPrev.t : null,
+   at: Date.now()
+  };
+  get(ref(db, pr + "/wk/" + pw + "/" + drv.phone + "/t")).then(sn => {
+   const v = sn.val();
+   if (_salPrev.key !== key || v == null) return;
+   _salPrev.t = +v;
+   paintSal();
+   if (_salPrev.t >= 0 && _salPrev.t <= 3) {
+    let seen = "";
+    try {
+     seen = localStorage.getItem("salPrevSeen") || "";
+    } catch (_) {}
+    if (seen !== key) {
+     try {
+      localStorage.setItem("salPrevSeen", key);
+     } catch (_) {}
+     toast("🏅 تقييمك للأسبوع الماضي: " + SAL_T[_salPrev.t].i + " " + SAL_T[_salPrev.t].n, "ok");
+    }
+   }
+  }).catch(() => {});
+ } catch (_) {}
+}
+
+function salPrevStr() {
+ const t = _salPrev.t;
+ return t != null && t >= 0 && t <= 3 ? "الأسبوع الماضي: " + SAL_T[t].i + " " + SAL_T[t].n : "";
+}
+
+function salPrevPaint(id) {
+ const e = document.getElementById(id);
+ if (!e) return;
+ const s = salPrevStr();
+ e.innerText = s;
+ e.style.display = s ? "" : "none";
+}
+
 const SAL_DEF = {
  on: 0,
  start: "2027-01-01",
@@ -4734,6 +4785,8 @@ function paintSal() {
   }
   card.style.display = "";
   salBind(st);
+  salPrevLoad(st);
+  salPrevPaint("salPrev");
   const r = salRec(), t = salTier(r, c);
   document.getElementById("salTierB").innerText = SAL_T[t].i + " " + SAL_T[t].n;
   const bar = document.getElementById("salOweBar"), ol = document.getElementById("salOweL");
@@ -4794,6 +4847,7 @@ window.openSal = async function() {
  document.getElementById("salWkTxt").innerText = "تقييمك حتى الآن: " + SAL_T[t].i + " " + SAL_T[t].n + " — " + g.where;
  document.getElementById("salWkBar").style.width = Math.round(g.ratio * 100) + "%";
  document.getElementById("salWkTip").innerText = g.tip;
+ salPrevPaint("salPrevTxt");
  document.getElementById("salOv").classList.remove("dn");
  if (!money) return;
  document.getElementById("salCap").innerText = salN(c.cap);
