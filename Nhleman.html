@@ -313,6 +313,16 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 
 .fp.fu{color:#0B5D4B;}.fp.fu.on{background:#0B5D4B;color:#fff;}
 .oc.oc-itt{border:2px solid #0B5D4B;}
+
+.ec.ec-un{border:2px solid #0B5D4B;}
+.ec .itt-band{margin:-16px -16px 10px;padding:8px 12px;border-radius:calc(var(--r5) - 2px) calc(var(--r5) - 2px) 0 0;}
+.un-o{font-size:.7rem;font-weight:800;color:var(--ink3);margin-top:-5px;}
+.un-l{font-size:.72rem;font-weight:700;color:#0B3F33;line-height:1.75;margin-bottom:7px;}
+.un-sec{margin-bottom:16px;}
+.un-sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;background:#0B5D4B;color:#fff;font-weight:900;font-size:.82rem;border-radius:12px;padding:9px 13px;margin-bottom:10px;}
+.un-sec>summary::-webkit-details-marker{display:none;}
+.un-sec>summary b{background:#F2B33D;color:#3A2A00;border-radius:999px;padding:1px 10px;font-size:.72rem;}
+.un-sec>summary i{font-style:normal;font-weight:700;font-size:.7rem;opacity:.85;margin-inline-start:auto;}
 .itt-band{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-13px -13px 10px;padding:7px 12px;background:#0B5D4B;color:#fff;font-size:.74rem;font-weight:800;border-radius:var(--r5) var(--r5) 0 0;}
 .itt-band .z{background:#F2B33D;color:#3A2A00;border-radius:999px;padding:1px 9px;font-size:.64rem;font-weight:900;}
 .itt-box{margin-top:9px;border-radius:12px;background:#E3F1EC;color:#0B3F33;padding:8px 10px;font-size:.74rem;font-weight:700;line-height:1.7;}
@@ -1656,6 +1666,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
         <button class="fp" onclick="setSF('RES','deleted',this)" title="المحذوفة — ✓ يعيد تفعيلها">🗑 محذوف <span class="fc" id="br-deleted">0</span></button>
         <button class="fp fr" onclick="setSF('RES','unsigned',this)" title="المطاعم المفعّلة وفي الاستراحة بلا عقدٍ موقّع — الأكثر طلباً أوّلاً">✍️ غير موقّع <span class="fc" id="br-unsigned">…</span></button>
       </div>
+      <div id="unBox"></div>   
       <div class="eg" id="resList"></div>
     </div>
     
@@ -3065,14 +3076,14 @@ function setupFB() {
   _admRawIdx = null;
   if (_map) _paintMapDeb();
   const itW = o => o[O.STATUS] === "res_pending" || o[O.STATUS] === "res_accepted";
-  const np = active.filter(o => !itW(o) && (!o[O.DRV] || [ "pending_driver", "system_routing", "manual_pending" ].includes(o[O.DRV]))).length;
+  const np = active.filter(o => !itW(o) && !unHeld(o[O.ID]) && (!o[O.DRV] || [ "pending_driver", "system_routing", "manual_pending" ].includes(o[O.DRV]))).length;
   const _sndNow = np > pendCnt;
   if (_sndNow) document.getElementById("snd").play().catch(() => {});
   try {
    admNewOrders(active, _sndNow);
   } catch (_) {}
   const hasE = active.some(o => {
-   if (itW(o)) return false;
+   if (itW(o) || unHeld(o[O.ID])) return false;
    const hd = o[O.DRV] && ![ "pending_driver", "system_routing", "manual_pending" ].includes(o[O.DRV]);
    return !hd && o[O.TIME] && (now - new Date(o[O.TIME]).getTime()) / 6e4 >= 3;
   });
@@ -3915,7 +3926,7 @@ function filtEnt(type) {
    return;
   }
   const pj = ej(phone);
-  const html = `<div id="${cid}" class="ec ec-${status}" data-hq="${esc(q.n)}">\n      ${extra}\n      <div class="ec-top">\n        <div class="ec-av">${type === "DRV" && drvPhoto[n] ? `<img src="${esc(drvPhoto[n])}" alt="" loading="lazy" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">` : type === "RES" ? "🍽" : "🛵"}</div>\n        <span class="sp ${spC}">${esc(spL)}</span>\n      </div>\n      <div class="ec-n">${asHl(name, q)}</div>\n      <div class="ec-ph">${asHl(phone, q)}</div>\n      ${type === "RES" ? `<div class="ec-ph" id="hold-${n}" style="display:none;color:#7A4F00;font-weight:800"></div>` : ""}\n      ${type === "RES" ? `<div class="ec-ph ec-sg" id="sg-${n}" style="display:none"></div>` : ""}\n      ${type === "DRV" ? `<div class="ec-ph sh-click" style="color:#8A5300;font-weight:700" title="تعديل الشفت — ساعة البدء والمدّة" onclick="opShift('${pj}')">🕐 ${drvShift[n] ? esc(drvShift[n]) : "بلا موعد — اضغط للتحديد"}</div>` : ""}\n      <div class="ls">\n        <div class="lm"><div class="lv b ls-ord">${orders.toLocaleString("ar-EG")}</div><div class="ll ls-oll">${type === "DRV" ? admOrdLbl(l) : "طلبات منجزة"}</div>${type === "DRV" ? `<div class="ll ls-lw" style="opacity:.75">${esc(admLwTxt(l))}</div>` : ""}</div>\n        <div class="lm"><div class="lv r ls-debt">${debt.toLocaleString("ar-EG")} د.ع</div><div class="ll">عمولة مستحقة</div></div>\n      </div>\n      <div class="ec-acts">\n        <div style="display:flex;gap:4px">\n          <button class="ea ea-a" title="تفعيل"   onclick="doAct('ACCEPT','${type}','${pj}',this)">✓</button>\n          <button class="ea ea-p" title="استراحة" onclick="doAct('PAUSE','${type}','${pj}',this)">⏸</button>\n          <button class="ea ea-b" title="حظر"      onclick="doAct('BAN','${type}','${pj}',this)">🚫</button>\n          ${type === "DRV" ? `<button class="ea" title="${ldrSet.has(n) ? "إلغاء صفة الليدر" : "جعله ليدر"}" style="background:${ldrSet.has(n) ? "#7c3aed" : "#e2e8f0"};color:${ldrSet.has(n) ? "#fff" : "#64748b"}" onclick="toggleLeader('${pj}',${ldrSet.has(n) ? "false" : "true"},this)">&#128081;</button>${ldrSet.has(n) ? `<button class="ea" title="مدّة نافذة هذا الليدر" style="background:#ede9fe;color:#7c3aed" onclick="pickLeaderHours('${pj}')">⏱</button>` : ""}` : ""}\n          ${type === "RES" ? `<button class="ea ea-pref" title="كباتن المطعم الثابتون" style="background:${prefCount[n] ? "#8A5300" : "#e2e8f0"};color:${prefCount[n] ? "#fff" : "#64748b"}" onclick="opPref('${pj}')">&#127869;</button>` : ""}\n          <button class="ea ea-d" title="حذف"      onclick="doAct('DEL','${type}','${pj}',this)">🗑</button>\n          <button class="ea ea-e" title="تعديل"   onclick="opEdit('${type}','${pj}')">✏️</button>\n        </div>\n        <div style="display:flex;gap:4px">\n          <button class="ea ea-money" title="تصفير"  onclick="rstDebt('${type}','${pj}',this)">💵</button>\n          ${type === "DRV" ? `<button class="ea" title="فتح الشفت — يبدأ شفتاً جديداً اليوم" style="background:#f59e0b;color:#fff" onclick="rstShift('${pj}',this)">🔓</button><button class="ea" title="تعديل الشفت — ساعة البدء والمدّة" style="background:var(--sky);color:#fff" onclick="opShift('${pj}')">🕐</button><button class="ea" title="${_lastLocs && _lastLocs[n] && _lastLocs[n].vehicle === "car" ? "كابتن سيارة — اضغط لإعادته دراجة" : "اجعله كابتن سيارة (تصله طلبات السيارة، والطلبات العاديّة كغيره)"}" style="background:${_lastLocs && _lastLocs[n] && _lastLocs[n].vehicle === "car" ? "#0ea5e9" : "#cbd5e1"};color:#fff" onclick="setVehicle('${pj}',this)">🚗</button>` : ``}\n          <button class="ea ea-c" title="اتصال"   onclick="window.open('tel:${pj}')">📞</button>\n        </div>\n      </div>\n    </div>`;
+  const html = `<div id="${cid}" class="ec ec-${status}" data-hq="${esc(q.n)}">\n      ${extra}\n      <div class="ec-top">\n        <div class="ec-av">${type === "DRV" && drvPhoto[n] ? `<img src="${esc(drvPhoto[n])}" alt="" loading="lazy" style="width:100%;height:100%;border-radius:inherit;object-fit:cover">` : type === "RES" ? "🍽" : "🛵"}</div>\n        <span class="sp ${spC}">${esc(spL)}</span>\n      </div>\n      <div class="ec-n">${asHl(name, q)}</div>\n      <div class="ec-ph">${asHl(phone, q)}</div>\n      ${type === "RES" ? `<div class="ec-ph" id="hold-${n}" style="display:none;color:#7A4F00;font-weight:800"></div>` : ""}\n      ${type === "RES" ? `<div class="ec-ph ec-sg" id="sg-${n}" style="display:none"></div><div class="un-l" id="unc-${n}" style="display:none"></div>` : ""}\n      ${type === "DRV" ? `<div class="ec-ph sh-click" style="color:#8A5300;font-weight:700" title="تعديل الشفت — ساعة البدء والمدّة" onclick="opShift('${pj}')">🕐 ${drvShift[n] ? esc(drvShift[n]) : "بلا موعد — اضغط للتحديد"}</div>` : ""}\n      <div class="ls">\n        <div class="lm"><div class="lv b ls-ord">${orders.toLocaleString("ar-EG")}</div><div class="ll ls-oll">${type === "DRV" ? admOrdLbl(l) : "طلبات منجزة"}</div>${type === "DRV" ? `<div class="ll ls-lw" style="opacity:.75">${esc(admLwTxt(l))}</div>` : ""}</div>\n        <div class="lm"><div class="lv r ls-debt">${debt.toLocaleString("ar-EG")} د.ع</div><div class="ll">عمولة مستحقة</div></div>\n      </div>\n      <div class="ec-acts">\n        <div style="display:flex;gap:4px">\n          <button class="ea ea-a" title="تفعيل"   onclick="doAct('ACCEPT','${type}','${pj}',this)">✓</button>\n          <button class="ea ea-p" title="استراحة" onclick="doAct('PAUSE','${type}','${pj}',this)">⏸</button>\n          <button class="ea ea-b" title="حظر"      onclick="doAct('BAN','${type}','${pj}',this)">🚫</button>\n          ${type === "DRV" ? `<button class="ea" title="${ldrSet.has(n) ? "إلغاء صفة الليدر" : "جعله ليدر"}" style="background:${ldrSet.has(n) ? "#7c3aed" : "#e2e8f0"};color:${ldrSet.has(n) ? "#fff" : "#64748b"}" onclick="toggleLeader('${pj}',${ldrSet.has(n) ? "false" : "true"},this)">&#128081;</button>${ldrSet.has(n) ? `<button class="ea" title="مدّة نافذة هذا الليدر" style="background:#ede9fe;color:#7c3aed" onclick="pickLeaderHours('${pj}')">⏱</button>` : ""}` : ""}\n          ${type === "RES" ? `<button class="ea ea-pref" title="كباتن المطعم الثابتون" style="background:${prefCount[n] ? "#8A5300" : "#e2e8f0"};color:${prefCount[n] ? "#fff" : "#64748b"}" onclick="opPref('${pj}')">&#127869;</button>` : ""}\n          <button class="ea ea-d" title="حذف"      onclick="doAct('DEL','${type}','${pj}',this)">🗑</button>\n          <button class="ea ea-e" title="تعديل"   onclick="opEdit('${type}','${pj}')">✏️</button>\n        </div>\n        <div style="display:flex;gap:4px">\n          <button class="ea ea-money" title="تصفير"  onclick="rstDebt('${type}','${pj}',this)">💵</button>\n          ${type === "DRV" ? `<button class="ea" title="فتح الشفت — يبدأ شفتاً جديداً اليوم" style="background:#f59e0b;color:#fff" onclick="rstShift('${pj}',this)">🔓</button><button class="ea" title="تعديل الشفت — ساعة البدء والمدّة" style="background:var(--sky);color:#fff" onclick="opShift('${pj}')">🕐</button><button class="ea" title="${_lastLocs && _lastLocs[n] && _lastLocs[n].vehicle === "car" ? "كابتن سيارة — اضغط لإعادته دراجة" : "اجعله كابتن سيارة (تصله طلبات السيارة، والطلبات العاديّة كغيره)"}" style="background:${_lastLocs && _lastLocs[n] && _lastLocs[n].vehicle === "car" ? "#0ea5e9" : "#cbd5e1"};color:#fff" onclick="setVehicle('${pj}',this)">🚗</button>` : ``}\n          <button class="ea ea-c" title="اتصال"   onclick="window.open('tel:${pj}')">📞</button>\n        </div>\n      </div>\n    </div>`;
   cont.insertAdjacentHTML("beforeend", html);
  });
  rendered.forEach(id => {
@@ -3944,6 +3955,107 @@ function filtEnt(type) {
   holdPaintCards();
   ctLoad();
   ctPaintCards();
+  unLoad();
+  unPaint();
+ }
+}
+
+const UN_SELF = "nahla";
+
+let _unMap = null, _unAt = 0, _unBusy = false, _unHtml = "";
+
+const unOf = n => {
+ const r = _unMap && _unMap[n];
+ return r && !r.off ? r : null;
+};
+
+function unName(co) {
+ const m = _unMap || {};
+ for (const k in m) {
+  const x = m[k] && m[k].nm && m[k].nm[co];
+  if (x) return String(x);
+ }
+ return "شركةٌ من الفريق";
+}
+
+function unHeld(id) {
+ try {
+  const o = admRaw(id) || {}, c = o.coop;
+  return o.src !== "coop" && c && typeof c === "object" && [ "sending", "sent", "on" ].includes(c.state) ? c : null;
+ } catch (_) {
+  return null;
+ }
+}
+
+function unLoad() {
+ if (_unBusy || _unMap && Date.now() - _unAt < 6e5) return;
+ _unBusy = true;
+ db.ref("union_res").once("value").then(s => {
+  _unMap = s.val() || {};
+  _unAt = Date.now();
+  unPaint();
+  if (Object.keys(_unMap).length) {
+   _radHtml = "";
+   renderRadar();
+  }
+ }).catch(e => {
+  console.warn("union_res:", e && e.message);
+  if (!_unMap) _unMap = {};
+  _unAt = Date.now();
+ }).finally(() => {
+  _unBusy = false;
+ });
+}
+
+function unToday() {
+ const m = {}, seen = new Set, today = (new Date).toISOString().split("T")[0], at = n => m[n] || (m[n] = {
+  live: 0,
+  done: 0
+ });
+ liveOrd.forEach(o => {
+  const n = nP(o[O.RESPH] || "");
+  if (_unMap[n]) at(n).live++;
+ });
+ [].concat(archOrd, compByDay[today] || []).forEach(o => {
+  const k = String(o[O.ID] || "");
+  if (k) {
+   if (seen.has(k)) return;
+   seen.add(k);
+  }
+  const n = nP(o[O.RESPH] || "");
+  if (_unMap[n] && o[O.STATUS] !== "deleted") at(n).done++;
+ });
+ return m;
+}
+
+function unPaint() {
+ const box = document.getElementById("unBox");
+ if (!box || !_unMap) return;
+ document.querySelectorAll("[id^='unc-']").forEach(el => {
+  const n = el.id.slice(4), r = unOf(n), card = document.getElementById("card-RES-" + n);
+  if (card) card.classList.toggle("ec-un", !!r);
+  el.style.display = r ? "" : "none";
+  el.textContent = r ? "مطعم الاتحاد · " + (r.own === UN_SELF ? "حسابه وعمولته عندنا" : "حسابه وعمولته عند " + unName(r.own)) : "";
+ });
+ const q = asQ((document.getElementById("sRes") || {}).value || "");
+ const all = Object.keys(_unMap).filter(n => unOf(n)), list = all.filter(n => !q.on || asScore(q, [ _unMap[n].n || "", _unMap[n].a || "" ], [ n ]));
+ let html = "";
+ if (list.length) {
+  const td = unToday();
+  list.sort((a, b) => ((td[b] || {}).done || 0) - ((td[a] || {}).done || 0) || String(_unMap[a].n || "").localeCompare(String(_unMap[b].n || ""), "ar"));
+  html = '<details class="un-sec" open><summary>مطاعم الاتحاد <b>' + list.length + '</b><i>تتقاسم الشركات طلباتها بالتساوي</i></summary><div class="eg">' + list.map(n => {
+   const r = _unMap[n], me = r.own === UN_SELF, t = td[n] || {
+    live: 0,
+    done: 0
+   }, cos = Object.keys(r.cos || {}).filter(c => r.cos[c]);
+   return '<div class="ec ec-un" id="un-' + esc(n) + '"><div class="itt-band"><span>مطعم الاتحاد</span><span class="z">' + (me ? "حسابه عندنا" : esc(unName(r.own))) + "</span></div>" + '<div class="ec-n">' + asHl(r.n || "مطعم", q) + '</div><div class="un-l">' + (r.a ? esc(r.a) + "<br>" : "") + (me ? "نستلم عمولته ونرسلها لحساب الحوت" : "عمولته عند " + esc(unName(r.own)) + "، ونصيبنا من حساب الحوت") + "<br>تتقاسمه " + cos.length + " شركات</div>" + '<div class="ls" style="margin-bottom:0"><div class="lm"><div class="lv b">' + t.done.toLocaleString("ar-EG") + '</div><div class="ll">' + (me ? "طلباته المكتملة اليوم" : "حملنا منه اليوم") + "</div></div>" + '<div class="lm"><div class="lv">' + t.live.toLocaleString("ar-EG") + '</div><div class="ll">جارٍ الآن</div></div></div></div>';
+  }).join("") + "</div></details>";
+ }
+ if (_unHtml !== html) {
+  const d = box.querySelector("details"), shut = d && !d.open;
+  box.innerHTML = html;
+  _unHtml = html;
+  if (shut && box.querySelector("details")) box.querySelector("details").open = false;
  }
 }
 
@@ -8350,6 +8462,8 @@ const rfOrdN = n => n === 2 ? "طلبان" : n >= 11 ? n + " طلباً" : n + "
 function rfStage(o) {
  const st = String(o[O.STATUS] || "").toLowerCase().trim(), dp = o[O.DRV];
  if (st === "res_pending" || st === "res_accepted") return "itw";
+ const _uh = unHeld(o[O.ID]);
+ if (_uh) return _uh.st === "picked_up" ? "road" : _uh.st === "arrived_at_res" ? "atres" : _uh.st === "accepted" || _uh.st === "heading" ? "head" : "ring";
  if (!dp || RF_NO.includes(dp)) return "nodrv";
  if (st === "pending_driver" || st === "manual_pending") return "ring";
  if (st === "picked_up" || st === "في الطريق" || st === "heading") return "road";
@@ -8358,6 +8472,11 @@ function rfStage(o) {
 }
 
 function rfLate(o, k, now) {
+ const _uh = unHeld(o[O.ID]);
+ if (_uh) {
+  const m = (now - (+_uh.s_at || +_uh.sent_at || now)) / 6e4;
+  return k === "lr" ? _uh.st === "arrived_at_res" && m > 10 : k === "ld" ? _uh.st === "picked_up" && m > 20 : false;
+ }
  const st = o[O.STATUS], t = o[O.TIME];
  if (!t) return false;
  const m = (now - new Date(t).getTime()) / 6e4;
@@ -8738,7 +8857,10 @@ function admCard(o, now, dbl, emg) {
  const itt = o[O.ITT];
  const oCr = o[O.CREATED] || o[O.TIME];
  const hD = dp && !RF_NO.includes(dp);
- const dn = hD ? dN(dp) : "جاري البحث...";
+ const raw = admRaw(oId) || {}, uh = hD ? null : unHeld(oId), un = raw.un && typeof raw.un === "object" ? raw.un : null, uc = uh && uh.cap && typeof uh.cap === "object" ? uh.cap : null;
+ if ((un || uh) && !_unMap) unLoad();
+ const unB = un ? `<div class="un-o">مطعم اتحاد</div>` : "";
+ const dn = hD ? dN(dp) : uc ? String(uc.n || "كابتن") + " · " + unName(uh.to) : uh ? "كباتن " + unName(uh.to) : "جاري البحث...";
  const dMins = oCr ? Math.max(0, Math.floor((now - new Date(oCr).getTime()) / 6e4)) : 0;
  const tF = oCr ? admHM(oCr) : "---";
  const dblN = hD ? (dbl.get(nP(dp)) || []).length : 0;
@@ -8755,6 +8877,11 @@ function admCard(o, now, dbl, emg) {
   clsCls = "oh";
   sbCls = "stb-b";
   sbTxt = "🏪 اتحاد — قبله المطعم ويُجهَّز";
+ } else if (uh) {
+  const s = uh.st;
+  clsCls = s === "picked_up" ? "oa" : s === "arrived_at_res" ? "oar" : "oh";
+  sbCls = s === "picked_up" ? "stb-g" : s === "arrived_at_res" ? "stb-o" : "stb-b";
+  sbTxt = s === "picked_up" ? "🟢 بالطريق" : s === "arrived_at_res" ? "🟠 في المطعم" : s === "accepted" || s === "heading" ? "🔵 متوجه" : "🔵 عند كباتن " + esc(unName(uh.to));
  } else if (!hD || st === "pending_driver" || st === "manual_pending") {
   if (hD && (st === "manual_pending" || st === "pending_driver")) {
    clsCls = "or";
@@ -8780,13 +8907,13 @@ function admCard(o, now, dbl, emg) {
  }
  const jOId = ej(oId), jDP = ej(dp), jRN = ej(rN), jPU = ej(pU || "");
  const itW = st === "res_pending" || st === "res_accepted";
- const delH = dMins > 3 && !hD && !itW ? `<div class="dl-pill">⚠️ ${dMins} دق</div>` : "";
- const rejH = !hD && lastOff ? `<div class="rj-tag">✖ رفضه: ${esc(dN(lastOff))}</div>` : "";
+ const delH = dMins > 3 && !uh && !hD && !itW ? `<div class="dl-pill">⚠️ ${dMins} دق</div>` : "";
+ const rejH = !hD && !uh && lastOff ? `<div class="rj-tag">✖ رفضه: ${esc(dN(lastOff))}</div>` : "";
  const dblB = dblN > 1 ? `<button class="dbl-b" onclick="rfFocusDriver('${jDP}')" title="اعرض طلبات هذا الكابتن">🔁 ${rfOrdN(dblN)}</button>` : "";
  const sovB = isSov ? `<span class="stb stb-v" style="font-size:.6rem">👑</span>` : "";
  const evH = hD && !emg ? admEvChip(admDoneEv(String(oId), o)) : "";
  const av = hD ? admDrvAv(dp) : "";
- return `<div id="oc-${esc(oId)}" class="oc ${clsCls}${itt ? " oc-itt" : ""}">${itt ? `<div class="itt-band"><span>🏪 اتحاد المتاجر</span><span class="z">عمولة صفر</span></div>` : ""}${delH}\n    <div class="oc-head" style="${delH ? "margin-top:24px" : ""}">\n      <div><div class="oc-id">#${esc(oId)} ${dblB}${sovB}</div><div class="oc-tm">⏰ ${tF}${!delH && dMins > 0 ? ` · ${dMins} د` : ""}</div></div>\n    </div>\n    <div class="oc-acts oc-acts-row">\n      <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="stb oc-sb ${sbCls}" style="flex-shrink:0">${sbTxt}</span>${isReady ? `<span class="rdy-badge" style="font-size:.58rem;flex-shrink:0">✔ جاهز</span>` : ""}</div>\n      <div style="display:flex;align-items:center;gap:4px;margin-top:5px">\n        ${hD ? `<button class="ob b-map" onclick="trackOrder('${jOId}','${jDP}','${jRN}',this)" title="تتبّع المسار">📍</button>` : ""}\n        <button class="ob b-tl" onclick="openTimeline('${jOId}')" title="مسار الطلب الزمني">📜</button>\n        ${jPU ? `<button class="ob b-img" onclick="opImg('${jPU}')" title="صورة">🖼</button>` : ""}\n        <button class="ob b-ok" onclick="forceComplete('${jOId}',this)" title="إكمال">✓</button>\n        <button class="ob b-del" onclick="delOrder('${jOId}',this)" title="إلغاء">✕</button>\n      </div>\n    </div>\n    <div class="oc-body">\n      <div class="oc-row"><div class="oc-res">🍽 ${esc(rN)}</div><div class="oc-pr">${esc(oP || 0)} د.ع</div></div>\n      <div class="oc-dr">\n        <div class="oc-dn">${av ? `<i class="ocd-av">${av}</i>` : ""}<span>${av ? "" : "🛵 "}${esc(dn)}</span></div>\n        <div class="oc-dc">\n          ${hD ? `<button class="cb-sm" onclick="window.open('tel:${jDP}')" title="اتصال">📞</button>` : ""}\n          ${hD && !isSov ? `<button class="ob b-del" style="width:auto;padding:0 8px;font-size:.68rem;font-weight:800;height:28px" onclick="wdOrder('${jOId}','${jDP}',this)">↩ سحب</button>` : ""}\n          ${itW ? "" : `<button class="asg-b" onclick="openAssign('${jOId}')">${hD ? "🔄 تعيين" : "👑 تعيين"}</button>`}\n        </div>\n      </div>\n      ${oA && oA !== "غير محدد" ? `<div class="oc-ar">📍 ${esc(oA)}${rejH}</div>` : ""}\n      ${evH}\n      ${itt ? `<div class="itt-box">${ittBoxIn(itt, st, o[O.RESPH])}</div>` : ""}\n    </div>\n  </div>`;
+ return `<div id="oc-${esc(oId)}" class="oc ${clsCls}${itt ? " oc-itt" : ""}">${itt ? `<div class="itt-band"><span>🏪 اتحاد المتاجر</span><span class="z">عمولة صفر</span></div>` : ""}${delH}\n    <div class="oc-head" style="${delH ? "margin-top:24px" : ""}">\n      <div><div class="oc-id">#${esc(oId)} ${dblB}${sovB}</div><div class="oc-tm">⏰ ${tF}${!delH && dMins > 0 ? ` · ${dMins} د` : ""}</div></div>\n    </div>\n    <div class="oc-acts oc-acts-row">\n      <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap"><span class="stb oc-sb ${sbCls}" style="flex-shrink:0">${sbTxt}</span>${isReady ? `<span class="rdy-badge" style="font-size:.58rem;flex-shrink:0">✔ جاهز</span>` : ""}</div>\n      <div style="display:flex;align-items:center;gap:4px;margin-top:5px">\n        ${hD ? `<button class="ob b-map" onclick="trackOrder('${jOId}','${jDP}','${jRN}',this)" title="تتبّع المسار">📍</button>` : ""}\n        <button class="ob b-tl" onclick="openTimeline('${jOId}')" title="مسار الطلب الزمني">📜</button>\n        ${jPU ? `<button class="ob b-img" onclick="opImg('${jPU}')" title="صورة">🖼</button>` : ""}\n        ${uh ? "" : `<button class="ob b-ok" onclick="forceComplete('${jOId}',this)" title="إكمال">✓</button>`}\n        <button class="ob b-del" onclick="delOrder('${jOId}',this)" title="إلغاء">✕</button>\n      </div>\n    </div>\n    <div class="oc-body">\n      <div class="oc-row"><div class="oc-res">🍽 ${esc(rN)}</div><div class="oc-pr">${esc(oP || 0)} د.ع</div></div>${unB}\n      <div class="oc-dr">\n        <div class="oc-dn">${av ? `<i class="ocd-av">${av}</i>` : ""}<span>${av ? "" : "🛵 "}${esc(dn)}</span></div>\n        <div class="oc-dc">\n          ${hD ? `<button class="cb-sm" onclick="window.open('tel:${jDP}')" title="اتصال">📞</button>` : ""}\n          ${hD && !isSov ? `<button class="ob b-del" style="width:auto;padding:0 8px;font-size:.68rem;font-weight:800;height:28px" onclick="wdOrder('${jOId}','${jDP}',this)">↩ سحب</button>` : ""}\n          ${uc && uc.ph ? `<button class="cb-sm" onclick="window.open('tel:${ej(uc.ph)}')" title="اتصال">📞</button>` : ""}\n          ${uh ? "" : `${itW ? "" : `<button class="asg-b" onclick="openAssign('${jOId}')">${hD ? "🔄 تعيين" : "👑 تعيين"}</button>`}`}\n        </div>\n      </div>\n      ${oA && oA !== "غير محدد" ? `<div class="oc-ar">📍 ${esc(oA)}${rejH}</div>` : ""}\n      ${evH}\n      ${itt ? `<div class="itt-box">${ittBoxIn(itt, st, o[O.RESPH])}</div>` : ""}\n    </div>\n  </div>`;
 }
 
 async function trackOrder(oId, dp, rn, btn) {

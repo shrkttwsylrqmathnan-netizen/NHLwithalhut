@@ -3426,7 +3426,8 @@ window.openTimeline = async function(oId) {
   assign: e => [ "أُسند يدوياً", "👤 " + (e.staff || "ليدر") + (e.to ? " ← " + dN(e.to) : "") ],
   staff_done: e => [ "أتمّه الليدر", "👤 " + (e.staff || "ليدر") ],
   coop_sent: e => [ "🤝 أُرسل لكباتن " + COOP_CO_N(e.to || _co && _co.to), "لم يكن لنا كابتنٌ حرّ قريبٌ من المطعم" ],
-  coop_in: e => [ "🤝 وصلنا من " + COOP_CO_N(e.from) + " — يحمله كباتننا", "" ],
+  union_sent: e => [ "🤝 أُرسل لكباتن " + COOP_CO_N(e.to || _co && _co.to), "مطعم الاتحاد — الدور لهم" ],
+  coop_in: e => [ e.un || o.un && o.un.h ? "🤝 مطعم اتحاد — يحمله كباتننا" : "🤝 وصلنا من " + COOP_CO_N(e.from) + " — يحمله كباتننا", "" ],
   coop_accepted: e => [ "🤝 قبله كابتنٌ من " + COOP_CO_N(e.by), _coCap() ],
   coop_heading: e => [ "🤝 كابتن الفريق متوجّه للمطعم", _coCap() ],
   coop_arrived_at_: e => [ "🤝 وصل كابتن الفريق المطعم", _coCap() ],
@@ -4004,7 +4005,7 @@ function renderRadar() {
   const guestB = (() => {
    try {
     const r = rawOrders[oId] || {};
-    return r.src === "coop" && r.coop && r.coop.from ? `<span class="stb stb-v" style="font-size:.6rem">🤝 من ${esc(COOP_CO_N(r.coop.from))}</span>` : "";
+    return r.src === "coop" && r.coop && r.coop.from ? `<span class="stb stb-v" style="font-size:.6rem">${r.un ? "مطعم اتحاد" : "🤝 من " + esc(COOP_CO_N(r.coop.from))}</span>` : "";
    } catch (_) {
     return "";
    }
