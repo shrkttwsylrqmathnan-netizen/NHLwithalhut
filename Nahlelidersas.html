@@ -1102,6 +1102,36 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 .chat-fab.adv-fab{bottom:calc(86px + env(safe-area-inset-bottom));
   background:linear-gradient(145deg,#0e7490,#134e5e);box-shadow:0 8px 24px rgba(14,116,144,.38),inset 0 1px 0 rgba(255,255,255,.2);}
 body.adv-on #fbSt{bottom:calc(154px + env(safe-area-inset-bottom));}   
+
+#ittCenter{position:fixed;inset:0;background:rgba(8,15,30,.62);display:none;z-index:100;max-width:100vw;overflow-x:hidden;}
+#ittCenter.open{display:flex;justify-content:center;align-items:stretch;}
+@media (min-width:700px){#ittCenter.open{padding:20px;}}
+@supports (height:100dvh){#ittCenter.open{height:100dvh;}}
+#ittCenter.open~.ai-esc-bar{display:none !important;}
+.chat-fab.itt-fab{bottom:calc(154px + env(safe-area-inset-bottom));background:#0a5c4a;box-shadow:0 8px 24px rgba(10,92,74,.38);}
+.chat-fab.itt-fab.esc{background:#d92d20;box-shadow:0 8px 24px rgba(217,45,32,.45);}
+body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
+.cc-hd.itt-hd{background:#0a5c4a;}
+.ih-thread{display:none;flex:1;min-height:0;flex-direction:column;}
+.cc-panel.thread .ih-thread{display:flex;}
+.ih-thread .ct-msgs{flex:1;min-height:0;}
+.ih-thread .ct-bar{flex-shrink:0;}
+.ih-ctx{background:#fbfcfe;border-bottom:1px solid #e7ecf4;padding:10px 12px;flex-shrink:0;max-height:38vh;overflow-y:auto;}
+.ih-ctx:empty{display:none;}
+.ih-sum{font-size:.74rem;font-weight:800;color:#b42318;background:#fef3f2;border:1px solid #fecdca;border-radius:10px;padding:7px 10px;margin-bottom:8px;line-height:1.6;}
+.ih-ord{background:#fff;border:1px solid #e7ecf4;border-radius:12px;padding:9px 11px;margin-bottom:8px;}
+.ih-ot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:.82rem;color:#0f172a;}
+.ih-ot b{font-weight:900;}
+.ih-ot span{font-size:.68rem;font-weight:800;color:#8896ab;}
+.ih-os{font-size:.72rem;font-weight:800;color:#475569;margin-top:4px;}
+.ih-ob,.ih-act{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.ih-act{margin-top:0;}
+.ih-ob button,.ih-act button,.ih-act a,.ih-btn{font-family:inherit;font-size:.74rem;font-weight:900;border-radius:10px;border:1px solid #d5dde9;background:#f8fafc;color:#0f172a;
+  padding:8px 12px;cursor:pointer;text-decoration:none;min-height:38px;display:inline-flex;align-items:center;gap:5px;}
+.ih-act .ih-done{background:#0a5c4a;border-color:#0a5c4a;color:#fff;margin-inline-start:auto;}
+.ih-btn{margin-top:10px;}
+.cc-av.ih-av{background:#e6f2ee;}
+.ih-ph{font-size:.66rem;font-weight:800;color:#8896ab;margin-top:1px;}
 .adv-hd{background:linear-gradient(120deg,#062a33 0%,#0b4f5f 55%,#0e7490 120%);}
 .av-meter{font-size:.62rem;font-weight:900;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
   border-radius:999px;padding:4px 10px;white-space:nowrap;max-width:46vw;overflow:hidden;text-overflow:ellipsis;}
@@ -1390,6 +1420,36 @@ body.adv-on #fbSt{bottom:calc(154px + env(safe-area-inset-bottom));}
     <div id="emgBar" style="display:none;margin:8px 10px 0;padding:11px 14px;border-radius:12px;background:#fff4e5;border:1px solid #f6c77d;color:#8a4b00;font-weight:800;font-size:.86rem;line-height:1.6">🆘 وضع الطوارئ مفعّل: التوزيع وإنهاء الطلبات آليّان الآن. لا تعيين ولا إنهاء من اللوحة — تابعوا المحادثات والتأمين واتّصلوا بكباتن المساء.</div>
     <div id="greenBar" style="display:none;margin:8px 10px 0"></div>
     <div id="radar" class="og"></div>
+  </div>
+</div>
+
+<button class="chat-fab itt-fab" id="ittFab" onclick="ihOpenCenter()" style="display:none" title="🛒 زبائن الاتحاد" aria-label="زبائن الاتحاد">🛒<span class="cf-bdg" id="ittFabBdg">0</span></button>
+<div id="ittCenter" onclick="if(event.target.id==='ittCenter')ihCloseCenter()">
+  <div class="cc-panel" id="ihPanel">
+    <div class="cc-hd itt-hd">
+      <button class="cc-x cc-back" onclick="ihBackToList()" title="عودة للقائمة (Esc)">→</button>
+      <div style="flex:1;min-width:0">
+        <div class="cc-hd-t" id="ihTitle">🛒 زبائن الاتحاد</div>
+        <div class="cc-hd-s" id="ihSub">زبائن «اتحاد المتاجر» عن طلباتٍ نوصلها نحن</div>
+      </div>
+      <button class="cc-x" onclick="ihReload()" title="تحديث">⟳</button>
+      <button class="cc-x" onclick="ihCloseCenter()" title="إغلاق">✕</button>
+    </div>
+    <div class="cc-tools" id="ihTools">
+      <div class="cc-fil" id="ihFil">
+        <button class="cc-f on" data-if="wait" onclick="ihSetFilter('wait')">🔔 تنتظر ردّاً<span class="n" id="ihfWait">0</span></button>
+        <button class="cc-f"    data-if="all"  onclick="ihSetFilter('all')">الكلّ<span class="n" id="ihfAll">0</span></button>
+      </div>
+    </div>
+    <div class="cc-body" id="ihList"><div class="cc-empty">لا زبون ينتظر ردّاً الآن ✅</div></div>
+    <div class="ih-thread">
+      <div class="ih-ctx" id="ihCtx"></div>
+      <div class="ct-msgs" id="ihMsgs"></div>
+      <div class="ct-bar" id="ihBar">
+        <textarea class="ct-in" id="ihInput" rows="1" maxlength="800" placeholder="اكتب ردّك للزبون..." oninput="ihComposeSave(this.value);this.style.height='auto';this.style.height=Math.min(this.scrollHeight,96)+'px'" onkeydown="ihKeydown(event)"></textarea>
+        <button class="ct-send" id="ihSendBtn" onclick="ihSend()" title="إرسال (Enter)">➤</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -2544,6 +2604,11 @@ function attachDataListeners() {
   startAdvisorCenter();
  } catch (e) {
   console.warn("🐳 advisor boot:", e && e.message);
+ }
+ try {
+  startIttHelp();
+ } catch (e) {
+  console.warn("🛒 itt help boot:", e && e.message);
  }
  listen("active_orders", snap => {
   const obj = snap.val();
@@ -4884,6 +4949,15 @@ function _navApply() {
   _uiCloseCenter();
   return;
  }
+ if (_ihActive) {
+  _ihUiBackToList();
+  return;
+ }
+ const ihc = document.getElementById("ittCenter");
+ if (ihc && ihc.classList.contains("open")) {
+  _ihUiCloseCenter();
+  return;
+ }
 }
 
 window.addEventListener("popstate", () => {
@@ -6906,6 +6980,496 @@ function _avListen(path, cb) {
   setTimeout(() => _avListen(path, cb), wait);
  });
 }
+
+const IH_HUB = "https://ittihadlink-941542380637.europe-west1.run.app";
+
+const IH_CO = "nahla";
+
+let _ihStarted = false, _ihBooted = false, _ihAlerts = {}, _ihRows = [], _ihLoadedAt = 0, _ihLoading = false, _ihErr = "", _ihFilter = "wait", _ihActive = null, _ihThread = null, _ihListSig = "", _ihCompose = {}, _ihBusy = false, _ihSeq = 0, _ihDeb = null, _ihHealAt = 0;
+
+function _ihCo() {
+ return IH_CO;
+}
+
+async function ihCall(data, _retry) {
+ try {
+  const co = _ihCo();
+  if (co === undefined) return {
+   ok: false,
+   msg: "«اتحاد المتاجر» غير مربوط بهذه الشركة"
+  };
+  const u = auth.currentUser;
+  if (!u) return {
+   ok: false,
+   msg: "لم تكتمل المصادقة بعد — أعد المحاولة بعد ثوانٍ"
+  };
+  const tok = await u.getIdToken();
+  const ctrl = new AbortController, tm = setTimeout(() => ctrl.abort(), 3e4);
+  let r;
+  try {
+   r = await fetch(IH_HUB, {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json",
+     "Authorization": "Bearer " + tok
+    },
+    body: JSON.stringify(co ? {
+     co: co,
+     fn: "admin",
+     data: data
+    } : {
+     data: data
+    }),
+    signal: ctrl.signal
+   });
+  } finally {
+   clearTimeout(tm);
+  }
+  let j = null;
+  try {
+   j = await r.json();
+  } catch (_) {}
+  if (j && j.error) {
+   const st = String(j.error.status || "");
+   if (st === "UNAUTHENTICATED" && !_retry) {
+    try {
+     if (await healAuth()) return ihCall(data, true);
+    } catch (_) {}
+   }
+   return {
+    ok: false,
+    msg: String(j.error.message || "رفض الخادم الطلب")
+   };
+  }
+  if (!r.ok) return {
+   ok: false,
+   msg: "تعذّر الوصول إلى الخادم (" + r.status + ")"
+  };
+  const res = j && (j.result || j.data);
+  return res && typeof res === "object" ? Object.assign({}, res, {
+   ok: true
+  }) : {
+   ok: false,
+   msg: "ردٌّ فارغ من الخادم"
+  };
+ } catch (e) {
+  const to = e && e.name === "AbortError";
+  return {
+   ok: false,
+   msg: to ? "انتهت المهلة — أعد المحاولة" : "تعذّر الاتصال بالخادم"
+  };
+ }
+}
+
+function _ihUnread(sid) {
+ const a = _ihAlerts["itt_help_" + sid];
+ return !!(a && a.read !== true);
+}
+
+function _ihMarkRead(sid) {
+ if (!_ihUnread(sid)) return;
+ db.ref("system_alerts/itt_help_" + sid + "/read").set(true).catch(() => {});
+}
+
+function _ihIsOpen() {
+ const c = document.getElementById("ittCenter");
+ return !!(c && c.classList.contains("open"));
+}
+
+function _ihOnAlerts(snap) {
+ const v = snap.val() || {}, prev = _ihAlerts;
+ _ihAlerts = v;
+ let un = 0;
+ Object.keys(v).forEach(k => {
+  if (v[k] && v[k].read !== true) un++;
+ });
+ const b = document.getElementById("ittFabBdg");
+ if (b) {
+  b.textContent = un;
+  b.classList.toggle("on", un > 0);
+ }
+ const fab = document.getElementById("ittFab");
+ if (fab) fab.classList.toggle("esc", un > 0);
+ const fresh = Object.keys(v).filter(k => v[k] && v[k].read !== true && (!prev[k] || prev[k].read === true || prev[k].ts !== v[k].ts));
+ if (_ihBooted && fresh.length) {
+  const mine = _ihActive ? "itt_help_" + _ihActive : "";
+  const viewing = !!mine && fresh.length === 1 && fresh[0] === mine && document.hasFocus();
+  if (!viewing) {
+   const tx = String((v[fresh[0]] || {}).message || "").replace(/^💬\s*/, "");
+   try {
+    _ccBeep();
+   } catch (_) {}
+   toast("🛒 " + tx.slice(0, 70));
+   try {
+    _ccNotify("🛒 زبون الاتحاد", tx, "hut-itt", () => {
+     try {
+      ihOpenCenter();
+     } catch (_) {}
+    });
+   } catch (_) {}
+  }
+  if (_ihIsOpen()) {
+   clearTimeout(_ihDeb);
+   _ihDeb = setTimeout(() => {
+    ihLoad();
+    if (_ihActive && fresh.indexOf("itt_help_" + _ihActive) > -1) {
+     ihLoadThread(_ihActive, true);
+     _ihMarkRead(_ihActive);
+    }
+   }, 700);
+  }
+ }
+ _ihBooted = true;
+ _ihListSig = "";
+ ihRenderList();
+}
+
+function _ihListenAlerts() {
+ const ref = db.ref("system_alerts").orderByKey().startAt("itt_help_").endAt("itt_help_"), ent = {
+  ref: ref,
+  cb: _ihOnAlerts
+ };
+ fbL.push(ent);
+ ref.on("value", _ihOnAlerts, async err => {
+  console.warn("🛒 رُفضت قراءة إشعارات زبائن الاتحاد:", err && err.message);
+  fbL = fbL.filter(l => l !== ent);
+  let wait = 12e4;
+  if (Date.now() - _ihHealAt > 6e5) {
+   _ihHealAt = Date.now();
+   try {
+    if (await healAuth()) wait = 1500;
+   } catch (_) {}
+  }
+  setTimeout(_ihListenAlerts, wait);
+ });
+}
+
+function startIttHelp() {
+ if (_ihStarted) return;
+ _ihStarted = true;
+ if (_ihCo() === undefined) return;
+ const fab = document.getElementById("ittFab");
+ if (fab) {
+  fab.style.display = canDo("message") ? "flex" : "none";
+  document.body.classList.toggle("itt-on", fab.style.display === "flex");
+ }
+ _ihListenAlerts();
+}
+
+async function ihLoad() {
+ if (_ihLoading) return;
+ _ihLoading = true;
+ _ihListSig = "";
+ ihRenderList();
+ const r = await ihCall({
+  op: "help_list"
+ });
+ _ihLoading = false;
+ if (r.ok) {
+  _ihErr = "";
+  _ihRows = Array.isArray(r.rows) ? r.rows : [];
+  _ihLoadedAt = Date.now();
+ } else _ihErr = r.msg || "تعذّر التحميل";
+ _ihListSig = "";
+ ihRenderList();
+ if (_ihActive) _ihRenderHead();
+}
+
+window.ihReload = function() {
+ if (_ihActive) ihLoadThread(_ihActive, true);
+ ihLoad();
+};
+
+function _ihSyncFil() {
+ document.querySelectorAll("#ihFil .cc-f").forEach(b => b.classList.toggle("on", b.dataset.if === _ihFilter));
+}
+
+window.ihSetFilter = function(f) {
+ _ihFilter = f === "all" ? "all" : "wait";
+ _ihSyncFil();
+ _ihListSig = "";
+ ihRenderList();
+};
+
+function _ihPhone(c) {
+ const s = String(c || "");
+ return /^7\d{9}$/.test(s) ? "0" + s : s;
+}
+
+function ihRenderList() {
+ const el = document.getElementById("ihList");
+ if (!el) return;
+ const rows = _ihRows.map(r => Object.assign({}, r, {
+  un: _ihUnread(r.sid)
+ }));
+ const wait = rows.filter(r => r.esc || r.un);
+ const cw = document.getElementById("ihfWait"), ca = document.getElementById("ihfAll");
+ if (cw) cw.textContent = wait.length;
+ if (ca) ca.textContent = rows.length;
+ const list = _ihFilter === "wait" ? wait : rows;
+ let h = "";
+ if (_ihErr) h = `<div class="cc-empty">⚠️ ${esc(_ihErr)}<br><button class="ih-btn" onclick="ihReload()">أعد المحاولة</button></div>`; else if (!list.length) {
+  h = _ihLoading && !_ihLoadedAt ? '<div class="cc-empty">⏳ جارٍ التحميل…</div>' : _ihFilter === "wait" ? '<div class="cc-empty">لا زبون ينتظر ردّاً الآن ✅<br>حين يحتاج زبونُ «اتحاد المتاجر» زميلاً تظهر محادثته هنا</div>' : '<div class="cc-empty">لا محادثات بعد.<br>حين يكتب زبونٌ من «اتحاد المتاجر» عن طلبٍ نوصله تظهر محادثته هنا 🛒</div>';
+ } else {
+  const now = Date.now();
+  list.forEach(r => {
+   const who = r.last_from === "cust" ? "الزبون: " : r.last_from === "leader" ? "↩ " : "";
+   const held = Number(r.human_at) > 0 && now - Number(r.human_at) < 12e5;
+   h += `<div class="cc-conv${r.esc ? " cc-esc" : ""}" onclick="ihOpenThread('${ej(r.sid)}')">\n        <div class="cc-av ih-av">🛒</div>\n        <div style="min-width:0">\n          <div class="cc-nm">${esc(r.store || "زبون الاتحاد")}</div>\n          ${r.cust ? `<div class="ih-ph">${esc(_ihPhone(r.cust))}</div>` : ""}\n          <div class="cc-lm">${who}${esc(r.last_txt || "...")}</div>\n          ${held ? `<span class="cc-st me">✅ مع ${esc(r.human_by || "زميل")}</span>` : ""}\n          ${r.esc ? _escCard(Number(r.esc_at) || Number(r.last_at) || now, r.esc_sum, "أحالها رفيقك في العمل") : ""}\n        </div>\n        <div class="cc-meta"><div class="cc-tm">${r.last_at ? fmtHM(Number(r.last_at)) : ""}</div>${r.un ? '<div class="cc-ub">!</div>' : ""}</div>\n      </div>`;
+  });
+ }
+ if (h === _ihListSig) return;
+ _ihListSig = h;
+ el.innerHTML = h;
+}
+
+window.ihOpenCenter = function() {
+ const c = document.getElementById("ittCenter");
+ if (!c || c.classList.contains("open")) return;
+ c.classList.add("open");
+ _navPush("itt");
+ _ihSyncFil();
+ _ihListSig = "";
+ ihRenderList();
+ if (Date.now() - _ihLoadedAt > 2e4) ihLoad();
+};
+
+window.ihCloseCenter = function() {
+ if (_ihActive) {
+  _navBack();
+  setTimeout(() => _navBack(), 80);
+ } else _navBack();
+};
+
+window.ihBackToList = function() {
+ _navBack();
+};
+
+function _ihUiBackToList() {
+ _ihActive = null;
+ _ihThread = null;
+ _ihSeq++;
+ const pn = document.getElementById("ihPanel");
+ if (pn) pn.classList.remove("thread");
+ const t = document.getElementById("ihTitle");
+ if (t) t.textContent = "🛒 زبائن الاتحاد";
+ const s = document.getElementById("ihSub");
+ if (s) s.textContent = "زبائن «اتحاد المتاجر» عن طلباتٍ نوصلها نحن";
+ [ "ihCtx", "ihMsgs" ].forEach(id => {
+  const e = document.getElementById(id);
+  if (e) e.innerHTML = "";
+ });
+ _ihListSig = "";
+ ihRenderList();
+}
+
+function _ihUiCloseCenter() {
+ const c = document.getElementById("ittCenter");
+ if (c) c.classList.remove("open");
+ if (_ihActive) _ihUiBackToList();
+}
+
+function _ihRow(sid) {
+ return _ihRows.find(r => r.sid === sid) || null;
+}
+
+function _ihRenderHead() {
+ if (!_ihActive) return;
+ const r = _ihRow(_ihActive) || {}, ch = _ihThread && _ihThread.ch || {};
+ const store = ch.store || r.store || "", cust = ch.cust || r.cust || "";
+ const t = document.getElementById("ihTitle");
+ if (t) t.textContent = "🛒 " + (store || "زبون الاتحاد");
+ const s = document.getElementById("ihSub");
+ if (s) s.textContent = "زبون الاتحاد" + (cust ? " · " + _ihPhone(cust) : "");
+}
+
+window.ihOpenThread = function(sid) {
+ sid = String(sid || "").replace(/[^A-Za-z0-9]/g, "");
+ if (!sid || _ihActive === sid) return;
+ if (!_ihActive) _navPush("ittthread");
+ _ihActive = sid;
+ _ihThread = null;
+ document.getElementById("ihPanel").classList.add("thread");
+ _ihRenderHead();
+ const m = document.getElementById("ihMsgs");
+ if (m) m.innerHTML = '<div class="cc-empty" style="padding:30px">⏳ جارٍ تحميل الرسائل…</div>';
+ const c = document.getElementById("ihCtx");
+ if (c) c.innerHTML = "";
+ const inp = document.getElementById("ihInput");
+ if (inp) {
+  inp.value = _ihCompose[sid] || "";
+  inp.style.height = "auto";
+ }
+ const bar = document.getElementById("ihBar");
+ if (bar) bar.style.display = canDo("message") ? "" : "none";
+ _ihMarkRead(sid);
+ ihLoadThread(sid, true);
+};
+
+async function ihLoadThread(sid, toBottom) {
+ const seq = ++_ihSeq;
+ const r = await ihCall({
+  op: "help_get",
+  sid: sid
+ });
+ if (seq !== _ihSeq || _ihActive !== sid) return;
+ if (!r.ok) {
+  if (!_ihThread) {
+   const m = document.getElementById("ihMsgs");
+   if (m) m.innerHTML = `<div class="cc-empty" style="padding:30px">⚠️ ${esc(r.msg || "تعذّر التحميل")}<br><button class="ih-btn" onclick="ihReload()">أعد المحاولة</button></div>`;
+  } else toast(r.msg || "تعذّر التحديث", "e");
+  return;
+ }
+ _ihThread = {
+  msgs: Array.isArray(r.msgs) ? r.msgs : [],
+  ch: r.ch || {},
+  orders: Array.isArray(r.orders) ? r.orders : []
+ };
+ _ihRenderHead();
+ ihRenderCtx();
+ ihRenderThread(toBottom);
+}
+
+function _ihBubble(m) {
+ const t = fmtHM(Number(m.ts) || Date.now());
+ if (m.from === "leader") {
+  const byMe = !!m.human && !!m.by && !!EMP_NAME && String(m.by) === String(EMP_NAME);
+  const nm = m.human ? m.by || "الإدارة" : m.name || "ليدر";
+  return `<div class="cbb cbb-me${byMe ? "" : " cbb-peer"}"><div class="cbb-nm">👤 ${esc(nm)}${byMe ? " (أنت)" : ""}</div><div>${esc(m.text)}</div><div class="cbb-tm">${esc(t)}</div></div>`;
+ }
+ const who = m.from === "res" ? "🍽 " + (m.name || "المطعم") : "🛒 الزبون";
+ return `<div class="cbb cbb-dr"><div class="cbb-nm">${esc(who)}</div><div>${esc(m.text)}</div><div class="cbb-tm">${esc(t)}</div></div>`;
+}
+
+function ihRenderThread(toBottom) {
+ const box = document.getElementById("ihMsgs");
+ if (!box || !_ihThread) return;
+ const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+ let h = "", lastDay = "";
+ (_ihThread.msgs || []).forEach(m => {
+  if (!m || !m.text) return;
+  const d = new Date(Number(m.ts) || Date.now()), dk = d.toDateString();
+  if (dk !== lastDay) {
+   lastDay = dk;
+   let lb = "";
+   try {
+    lb = _FMT_DAY.format(d);
+   } catch (_) {}
+   h += `<div class="ct-day"><span>${esc(lb)}</span></div>`;
+  }
+  h += _ihBubble(m);
+ });
+ box.innerHTML = h || '<div class="cc-empty" style="padding:30px">لا رسائل في هذه المحادثة بعد</div>';
+ if (toBottom || atBottom) box.scrollTop = box.scrollHeight;
+}
+
+function ihRenderCtx() {
+ const el = document.getElementById("ihCtx");
+ if (!el || !_ihThread) return;
+ const ch = _ihThread.ch || {};
+ let h = "";
+ if (ch.esc && ch.esc_sum) h += `<div class="ih-sum">🐋 أحالها رفيقك في العمل: ${esc(String(ch.esc_sum).slice(0, 200))}</div>`;
+ (_ihThread.orders || []).forEach(o => {
+  const live = rawOrders && rawOrders[o.oid] || null;
+  let dp = nP(live && live.driverPhone || o.cap && o.cap.p || "");
+  if (!/^7\d{9}$/.test(dp)) dp = "";
+  let capNm = "";
+  if (dp) {
+   try {
+    capNm = String((drvLocs[dp] || {}).name || "");
+   } catch (_) {}
+   capNm = capNm || String(o.cap && o.cap.n || "الكابتن");
+  }
+  let st = "";
+  try {
+   st = live ? statusLabel(live.status) : o.fin === "c" ? "تمّ التوصيل" : o.fin === "x" ? "ملغى" : "";
+  } catch (_) {}
+  h += `<div class="ih-ord">\n      <div class="ih-ot"><b>📦 ${esc(o.store || "طلب")}</b>${Number(o.total) > 0 ? `<span>${Number(o.total).toLocaleString("en-US")} د.ع</span>` : ""}${Number(o.at) > 0 ? `<span>${esc(fmtHM(Number(o.at)))}</span>` : ""}<span>…${esc(String(o.oid).slice(-6))}</span></div>\n      ${st || capNm ? `<div class="ih-os">${esc(st || "")}${st && capNm ? " · " : ""}${capNm ? "🛵 " + esc(capNm) : ""}</div>` : ""}\n      <div class="ih-ob">\n        ${o.res ? `<button onclick="avOpenForRes('${ej(o.res)}','${ej(o.oid)}')">🍽 محادثة المطعم</button>` : ""}\n        ${dp ? `<button onclick="openCaptainChat('${ej(dp)}')">🛵 محادثة الكابتن</button>` : ""}\n      </div>\n    </div>`;
+ });
+ const cu = String(ch.cust || "");
+ h += `<div class="ih-act">${/^7\d{9}$/.test(cu) ? `<a href="tel:0${esc(cu)}">📞 اتّصل بالزبون</a>` : ""}${canDo("message") ? '<button class="ih-done" onclick="ihClose()">✅ انتهت — أغلق المتابعة</button>' : ""}</div>`;
+ el.innerHTML = h;
+}
+
+window.ihComposeSave = function(v) {
+ if (_ihActive) _ihCompose[_ihActive] = v;
+};
+
+window.ihKeydown = function(e) {
+ const touch = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+ if (e.key === "Enter" && !e.shiftKey && !touch) {
+  e.preventDefault();
+  ihSend();
+  return;
+ }
+ if (e.key === "Escape") {
+  e.preventDefault();
+  ihBackToList();
+ }
+};
+
+window.ihSend = async function() {
+ const inp = document.getElementById("ihInput"), sid = _ihActive;
+ const t = String(inp && inp.value || "").trim();
+ if (!sid || !t || _ihBusy) return;
+ if (!canDo("message")) return toast("لا صلاحيّة للمراسلة", "e");
+ _ihBusy = true;
+ const btn = document.getElementById("ihSendBtn");
+ if (btn) btn.disabled = true;
+ const r = await ihCall({
+  op: "help_reply",
+  sid: sid,
+  text: t.slice(0, 800),
+  by: String(EMP_NAME || "").slice(0, 40)
+ });
+ _ihBusy = false;
+ if (btn) btn.disabled = false;
+ if (!r.ok) return toast(r.msg || "تعذّر الإرسال", "e");
+ delete _ihCompose[sid];
+ if (_ihActive === sid) {
+  if (inp) {
+   inp.value = "";
+   inp.style.height = "auto";
+  }
+  if (_ihThread) {
+   _ihThread.msgs = Array.isArray(r.msgs) ? r.msgs : _ihThread.msgs;
+   ihRenderThread(true);
+  }
+ }
+ _ihMarkRead(sid);
+ const row = _ihRow(sid);
+ if (row) {
+  row.human_at = Date.now();
+  row.human_by = String(EMP_NAME || "");
+  row.last_from = "leader";
+  row.last_txt = t.slice(0, 80);
+  row.last_at = Date.now();
+  _ihListSig = "";
+ }
+ toast("وصل ردّك للزبون ✓");
+};
+
+window.ihClose = async function() {
+ const sid = _ihActive;
+ if (!sid || _ihBusy) return;
+ _ihBusy = true;
+ const r = await ihCall({
+  op: "help_close",
+  sid: sid
+ });
+ _ihBusy = false;
+ if (!r.ok) return toast(r.msg || "تعذّر الإغلاق", "e");
+ _ihMarkRead(sid);
+ const row = _ihRow(sid);
+ if (row) {
+  row.esc = false;
+  row.human_at = 0;
+  row.human_by = "";
+ }
+ toast("أُغلقت المتابعة ✅");
+ if (_ihActive === sid) ihBackToList();
+ ihLoad();
+};
 
 function startAdvisorCenter() {
  if (_avStarted) return;
