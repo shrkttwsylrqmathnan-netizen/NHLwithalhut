@@ -799,6 +799,13 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
   "عمولة الاتحاد": "کۆمیسیۆنی یەکێتی",
   "صفر": "سفر",
   "الزبون وهميّ؟ أبلغنا": "کڕیارەکە ساختەیە؟ پێمان بڵێ",
+  "الزبون يضيف لطلبه": "کڕیار شت بۆ داواکارییەکەی زیاد دەکات",
+  "أضفتها ✓": "زیادم کرد ✓",
+  "ما أگدر": "ناتوانم",
+  "🛒 زبون الاتحاد كتب لكم عن طلبه": "🛒 کڕیاری یەکێتی دەربارەی داواکارییەکەی بۆتان نووسی",
+  "تمام ✓": "باشە ✓",
+  "ما متوفّر": "بەردەست نییە",
+  "اكتب جواب": "وەڵام بنووسە",
   "🛒 طلب جديد من «اتحاد المتاجر» — اقبله من قائمة الطلبات": "🛒 داواکاریی نوێ لە «یەکێتیی دوکانەکان» — لە لیستی داواکارییەکان وەریبگرە",
   "نحمّل متجرك…": "دوکانەکەت بار دەکەین…",
   "يقرأ الذكاء منيوك…": "زیرەکی مینیوەکەت دەخوێنێتەوە…",
@@ -3358,6 +3365,27 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
         .itt-mini summary::-webkit-details-marker { display: none; }
         .itt-mini ul { margin: 6px 0 0; padding-inline-start: 18px; color: var(--ink); font-weight: 500; }
         
+        .itt-add { margin-top: 10px; border: 2px solid var(--itg); border-radius: 16px; padding: 12px; background: #fff; font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        .itt-add-t { display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--itg); font-size: .98rem; }
+        .itt-add-t svg { width: 18px; height: 18px; }
+        .itt-add-t span { margin-inline-start: auto; font-size: .8rem; font-weight: 700; color: #B42318; background: #FDECEA; border-radius: 999px; padding: 2px 10px; }
+        .itt-add ul { margin: 8px 0 0; padding-inline-start: 18px; color: var(--ink); font-weight: 600; }
+        .itt-add li b { font-weight: 700; color: var(--itg); }
+        .itt-add-m { margin-top: 6px; font-size: .84rem; font-weight: 600; color: #4F635C; }
+        .itt-add-b { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-top: 4px; }
+        .itt-add-b .itt-no { margin-top: 10px; min-height: 52px; }
+        .itt-added { margin-top: 8px; border-radius: 12px; background: var(--itg-soft); color: var(--itg); padding: 8px 10px; font-size: .84rem; font-weight: 700; }
+        
+        .itt-relay { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 10px; right: 10px; z-index: 2600; max-width: 560px; margin: 0 auto; padding: 12px 14px; border-radius: 16px;
+                     background: #fff; border: 2px solid var(--itg); box-shadow: 0 12px 30px rgba(11, 61, 51, .28); font-family: 'IBM Plex Sans Arabic', sans-serif; }
+        .itt-relay[hidden] { display: none; }
+        .itt-relay b { display: block; font-weight: 800; font-size: .95rem; color: var(--itg); }
+        .itt-relay .q { display: block; margin-top: 4px; font-weight: 700; font-size: .95rem; line-height: 1.5; color: var(--ink); }
+        .itt-relay .bt { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 10px; }
+        .itt-relay .bt button { min-height: 44px; border-radius: 12px; border: 1px solid var(--itg-line); background: #fff; color: var(--itg); font-family: inherit; font-weight: 700; font-size: .88rem; }
+        .itt-relay .bt button.ok { background: var(--itg); border-color: var(--itg); color: #fff; }
+        .itt-relay .bt button.no { color: #B42318; border-color: #F1C9C4; }
+        
         #ittAsk { position: fixed; inset-inline: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2700; max-width: 520px; margin: 0 auto;
                   background: #FFFFFF; border-radius: 22px; border: 2px solid var(--itg); box-shadow: 0 14px 40px rgba(11, 61, 51, .28); padding: 14px; font-family: 'IBM Plex Sans Arabic', sans-serif; animation: iaUp .28s ease;
                   max-height: calc(100vh - 90px); overflow-y: auto; }
@@ -4310,6 +4338,10 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
     </div>
 
     
+    <div id="ittRelayBar" class="itt-relay" role="alert" hidden>
+        <b>🛒 زبون الاتحاد كتب لكم عن طلبه</b><span class="q" id="ittRelayTxt" data-noku></span>
+        <div class="bt"><button type="button" class="ok" data-r="ok">تمام ✓</button><button type="button" class="no" data-r="no">ما متوفّر</button><button type="button" data-r="w">اكتب جواب</button></div>
+    </div>
     <div id="advAskBar" class="adv-askbar" role="alert" hidden>
         <span class="ic" aria-hidden="true">🏪</span>
         <div class="tx"><b>فريق الدعم يسألكم — كابتن ينتظر</b><span id="advAskTxt"></span><small>اضغط هنا للردّ</small></div>
@@ -8879,6 +8911,7 @@ if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
    lastActiveHtml = "";
    renderActiveOrdersUI();
    ittRingSync(list);
+   ittAddSync(list);
   },
   logo(u) {
    ittApplyLogo(u);
@@ -9039,7 +9072,7 @@ function ittCardHtml(o) {
  const ago = Math.max(0, Math.round((now - (Number(it.at) || now)) / 6e4));
  if (o.status === "res_accepted") {
   const rel = Number(it.rel_at) || 0;
-  return '<div class="itt-in acc" id="order-' + id + '"><div class="itt-top"><span class="itt-badge"><i data-lucide="check-circle-2"></i>قبلته — يُجهَّز (اتحاد)</span><span class="itt-cd">' + (rel > now ? "الكابتن بعد ~" + ittN(Math.ceil((rel - now) / 6e4)) + " د" : "نرسل الكابتن الآن") + "</span></div>" + '<div class="itt-meta">إلى ' + ittEsc(area) + src + " · جاهز خلال ~" + ittN(it.prep || 0) + " د</div>" + ittItems(it) + ittMoney(it) + ittPrintRow(id) + "</div>";
+  return '<div class="itt-in acc" id="order-' + id + '"><div class="itt-top"><span class="itt-badge"><i data-lucide="check-circle-2"></i>قبلته — يُجهَّز (اتحاد)</span><span class="itt-cd">' + (rel > now ? "الكابتن بعد ~" + ittN(Math.ceil((rel - now) / 6e4)) + " د" : "نرسل الكابتن الآن") + "</span></div>" + '<div class="itt-meta">إلى ' + ittEsc(area) + src + " · جاهز خلال ~" + ittN(it.prep || 0) + " د</div>" + ittAddHtml(o) + ittItems(it) + ittMoney(it) + ittPrintRow(id) + "</div>";
  }
  const left = Math.max(0, Math.ceil(((Number(it.cancel_at) || now) - now) / 6e4));
  const late = now >= (Number(it.warn_at) || Infinity);
@@ -9047,9 +9080,83 @@ function ittCardHtml(o) {
  return '<div class="itt-in" id="order-' + id + '"><div class="itt-top"><span class="itt-badge"><i data-lucide="store"></i>طلب جديد من الاتحاد</span><span class="itt-cd ' + (late ? "late" : "") + '">' + (left > 0 ? "باقي " + ittN(left) + " د للردّ" : "يُلغى الآن") + "</span></div>" + '<div class="itt-meta">' + (ago ? "قبل " + ittN(ago) + " د" : "الآن") + " · إلى " + ittEsc(area) + src + "</div>" + ittItems(it) + ittMoney(it) + '<div class="itt-pl">يكون جاهزاً خلال</div><div class="itt-preps">' + ITT_PREPS.map(m => '<button type="button" class="' + (m === p ? "on" : "") + '" onclick="ittPrep(\'' + id + "'," + m + ')">' + ittN(m) + " د</button>").join("") + "</div>" + '<button type="button" class="itt-ok" onclick="ittAccept(\'' + id + '\', this)"><i data-lucide="check"></i>اقبل الطلب · جاهز خلال ' + ittN(p) + " د</button>" + '<button type="button" class="itt-no" onclick="ittDeclineOpen(\'' + id + "')\">اعتذر (مغلق · صنف غير متوفّر)</button>" + '<div class="itt-why" id="ittWhy-' + id + '" hidden><span class="lbl">سبب الاعتذار — يصل للزبون:</span>' + '<button type="button" onclick="ittDecline(\'' + id + "','closed')\">مغلق الآن</button><button type=\"button\" onclick=\"ittDecline('" + id + "','busy')\">مزدحم جدّاً</button>" + (it.items || []).map(x => '<button type="button" data-noku onclick="ittDecline(\'' + id + "','item','" + jss(x.n) + "')\">غير متوفّر: " + ittEsc(x.n) + "</button>").join("") + '<button type="button" onclick="ittDecline(\'' + id + "','other')\">سبب آخر</button></div>" + '<small class="itt-hint">بعد القبول نرسل الكابتن قبل جاهزيّته بدقائق. وإن لم تردّ خلال ' + ittN(Math.round(((Number(it.cancel_at) || 0) - (Number(it.at) || 0)) / 6e4) || 8) + " دقائق يُلغى ونعتذر للزبون.</small></div>";
 }
 
+const ITT_ADD_MS = 8 * 6e4, ITT_ADD_ST = [ "res_accepted", "pending_driver", "manual_pending", "new", "accepted", "heading", "arrived_at_res" ];
+
+let ittAddSeen = new Set;
+
+function ittAddLive(o) {
+ const a = o && o.itt && o.itt.add;
+ return a && a.k && ITT_ADD_ST.indexOf(String(o.status || "").toLowerCase().trim()) > -1 && Date.now() - (Number(a.at) || 0) < ITT_ADD_MS ? a : null;
+}
+
+function ittAddHtml(o) {
+ const a = ittAddLive(o), id = sid(o.id), d = o.itt && o.itt.added;
+ let h = "";
+ if (a) {
+  const left = Math.max(1, Math.ceil(((Number(a.at) || 0) + ITT_ADD_MS - Date.now()) / 6e4));
+  h += '<div class="itt-add" id="ittAdd-' + id + '"><div class="itt-add-t"><i data-lucide="plus-circle"></i>الزبون يضيف لطلبه<span>باقي ' + ittN(left) + " د</span></div>" + "<ul data-noku>" + (a.items || []).map(x => "<li>" + ittN(x.q) + " × " + ittEsc(x.n) + " · <b>" + ittN((Number(x.pr) || 0) * (Number(x.q) || 1)) + "</b></li>").join("") + "</ul>" + '<div class="itt-add-m">+' + ittN(a.sub) + " د.ع على ثمن الطلب · نفس الكابتن يجيبها ويستلم المبلغ الجديد</div>" + '<div class="itt-add-b"><button type="button" class="itt-ok" onclick="ittAddReply(\'' + id + "','" + jss(a.k) + '\',true)">أضفتها ✓</button><button type="button" class="itt-no" onclick="ittAddReply(\'' + id + "','" + jss(a.k) + "',false)\">ما أگدر</button></div></div>";
+ }
+ if (d && d.txt) h += '<div class="itt-added" data-noku>➕ أضاف الزبون وقبلتها: ' + ittEsc(d.txt) + "</div>";
+ return h;
+}
+
+window.ittAddReply = async function(id, k, ok) {
+ const w = document.getElementById("ittAdd-" + id);
+ if (w) w.querySelectorAll("button").forEach(b => {
+  b.disabled = true;
+ });
+ try {
+  const r = await ittCall("ittihadRes", {
+   op: "add_reply",
+   id: id,
+   k: k,
+   ok: ok
+  });
+  showToastMsg(ok ? "أضفناها ✓ — الكابتن يستلم من الزبون " + ittN(r && r.total) + " د.ع" : "أبلغنا الزبون إنّكم ما تگدرون تضيفونها — طلبه الأصليّ ماشي.", 6e3);
+  try {
+   resTrack(ok ? "itt_add_ok" : "itt_add_x", {});
+  } catch (_) {}
+ } catch (e) {
+  showToastMsg(ittErr(e), 6e3);
+ }
+ lastActiveHtml = "";
+ renderActiveOrdersUI();
+};
+
+let ittAddT = null;
+
+function ittAddSync(list) {
+ const live = (list || []).filter(o => o.src === "ittihad" && ittAddLive(o));
+ const fresh = live.filter(o => !ittAddSeen.has(String(o.itt.add.k)));
+ fresh.forEach(o => ittAddSeen.add(String(o.itt.add.k)));
+ if (fresh.length) {
+  try {
+   playIttAlarm();
+  } catch (_) {}
+  if (navigator.vibrate) {
+   try {
+    navigator.vibrate([ 300, 120, 300 ]);
+   } catch (_) {}
+  }
+  showToastMsg("➕ زبون الاتحاد يضيف لطلبه — اقبلها أو اعتذر من بطاقة الطلب", 8e3);
+  try {
+   switchListTab("live");
+  } catch (_) {}
+ }
+ if (live.length && !ittAddT) ittAddT = setInterval(() => {
+  lastActiveHtml = "";
+  renderActiveOrdersUI();
+  ittAddSync(liveActiveOrders);
+ }, 2e4);
+ if (!live.length && ittAddT) {
+  clearInterval(ittAddT);
+  ittAddT = null;
+ }
+}
+
 function ittMiniHtml(o) {
  const it = o.itt || {};
- return '<details class="itt-mini"><summary><i data-lucide="store" style="width:15px;height:15px"></i>من الاتحاد · الزبون يدفع ' + ittN(it.total) + " د.ع · عمولة صفر</summary><ul data-noku>" + (it.items || []).map(x => "<li>" + ittN(x.q) + " × " + ittEsc(x.n) + "</li>").join("") + "</ul>" + (it.note ? "<div data-noku>ملاحظة: " + ittEsc(it.note) + "</div>" : "") + ittPrintRow(sid(o.id), true) + '<button type="button" class="rep" onclick="ittReport(\'' + sid(o.id) + "')\">الزبون وهميّ؟ أبلغنا</button></details>";
+ return ittAddHtml(o) + '<details class="itt-mini"><summary><i data-lucide="store" style="width:15px;height:15px"></i>من الاتحاد · الزبون يدفع ' + ittN(it.total) + " د.ع · عمولة صفر</summary><ul data-noku>" + (it.items || []).map(x => "<li>" + ittN(x.q) + " × " + ittEsc(x.n) + "</li>").join("") + "</ul>" + (it.note ? "<div data-noku>ملاحظة: " + ittEsc(it.note) + "</div>" : "") + ittPrintRow(sid(o.id), true) + '<button type="button" class="rep" onclick="ittReport(\'' + sid(o.id) + "')\">الزبون وهميّ؟ أبلغنا</button></details>";
 }
 
 const ittCanPrint = () => !window.NahlaRes && typeof window.print === "function";
@@ -12781,6 +12888,9 @@ function rebuildOrderLists() {
   ittRingSync(newLiveOrders);
  } catch (_) {}
  try {
+  ittAddSync(newLiveOrders);
+ } catch (_) {}
+ try {
   p10ReleaseSync(newLiveOrders);
  } catch (_) {}
  try {
@@ -14374,6 +14484,39 @@ function advAskStop() {
  }
 }
 
+let ittRelayAt = 0, ittRelayDone = 0, ittRelayEnd = null;
+
+const ITT_RELAY_TXT = {
+ ok: "تمام ✓ — وصلتنا ملاحظتك ونجهّز طلبك مثل ما طلبت",
+ no: "نعتذر — هذا الشي ما متوفّر عندنا هسه"
+};
+
+function ittRelaySync() {
+ const bar = advEl("ittRelayBar");
+ if (!bar) return;
+ const r = advMeta && advMeta.itt_relay, at = Number(r && r.at) || 0, left = at ? 30 * 6e4 - (advNow() - at) : 0;
+ const ask = advMeta && advMeta.ask, askOn = !!(ask && ask.text && 15 * 6e4 - (advNow() - (Number(ask.at) || 0)) > 0);
+ const show = !!(r && left > 0) && at !== ittRelayDone && !advOpen && !askOn;
+ bar.hidden = !show;
+ if (ittRelayEnd) {
+  clearTimeout(ittRelayEnd);
+  ittRelayEnd = null;
+ }
+ if (!show) return;
+ const t = advEl("ittRelayTxt");
+ if (t) t.textContent = (r.q ? "«" + String(r.q).slice(0, 180) + "»" : "") + (r.area ? " · " + String(r.area).slice(0, 40) : "");
+ ittRelayEnd = setTimeout(ittRelaySync, left + 1e3);
+ if (at !== ittRelayAt) {
+  ittRelayAt = at;
+  playAskChime();
+  if (navigator.vibrate) {
+   try {
+    navigator.vibrate([ 120, 60, 120 ]);
+   } catch (_) {}
+  }
+ }
+}
+
 function advAskSync() {
  const bar = advEl("advAskBar");
  if (!bar) return;
@@ -14460,6 +14603,7 @@ function advOnMeta(prevUnread) {
  }
  advMetaSeen = true;
  advAskSync();
+ ittRelaySync();
  if (!advOpen) return;
  advMarkRead();
  advRenderHead();
@@ -16336,6 +16480,24 @@ function advInit() {
  if (askBar) askBar.addEventListener("click", () => {
   advAskStop();
   openAdvisor();
+ });
+ const irBar = advEl("ittRelayBar");
+ if (irBar) irBar.addEventListener("click", e => {
+  const b = e.target.closest("[data-r]"), k = b ? b.dataset.r : "w";
+  ittRelayDone = Number(advMeta && advMeta.itt_relay && advMeta.itt_relay.at) || 0;
+  irBar.hidden = true;
+  if (k === "w") {
+   openAdvisor();
+   return;
+  }
+  if (!ITT_RELAY_TXT[k]) return;
+  advQueueMsg({
+   text: ITT_RELAY_TXT[k]
+  }, "text", null);
+  showToastMsg("وصل جوابك للزبون ✓", 4e3);
+  try {
+   resTrack("itt_relay_" + k, {});
+  } catch (_) {}
  });
  const view = advEl("advisorView");
  if (view) view.addEventListener("click", advOnClick);

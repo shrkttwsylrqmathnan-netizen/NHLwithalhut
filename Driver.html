@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.78-Nahla";
+const CURRENT_APP_VERSION = "34.79-NahlaAdd";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -7493,6 +7493,7 @@ function listenOrders() {
  };
  const _ordersSnap = s => {
   const fb = s.val() || {}, myId = nP(drv.phone);
+  let _ittChg = false, _ittMsg = "";
   _ordLastFb = fb;
   const rm = [];
   for (let i = active.length - 1; i >= 0; i--) {
@@ -7519,7 +7520,32 @@ function listenOrders() {
    if (fp && fp !== myId && f.status !== "pending_driver" && f.status !== "manual_pending") rm.push({
     id: mo.id,
     m: "سُحب الطلب لكابتن آخر."
-   });
+   }); else if (f.src === "ittihad") {
+    const np = parseFloat(f.price);
+    if (Number.isFinite(np) && np > 0 && np !== Number(mo.price)) {
+     const up = np > Number(mo.price);
+     mo.price = np;
+     if (f.details) mo.details = String(f.details);
+     _ittChg = true;
+     if (up) _ittMsg = "➕ الزبون أضاف للطلب — شوف التفاصيل؛ استلم منه المبلغ الجديد";
+    }
+   }
+  }
+  if (_ittChg) {
+   try {
+    localStorage.setItem("nahla_orders", JSON.stringify(active));
+   } catch (_) {}
+   try {
+    renderOrders();
+   } catch (_) {}
+   if (_ittMsg) {
+    try {
+     toast(_ittMsg);
+    } catch (_) {}
+    try {
+     if (navigator.vibrate) navigator.vibrate([ 200, 100, 200 ]);
+    } catch (_) {}
+   }
   }
   if (rm.length) removeOrdersBatch(rm);
   {
