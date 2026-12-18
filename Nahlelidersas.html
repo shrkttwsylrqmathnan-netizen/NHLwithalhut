@@ -1103,6 +1103,27 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
   background:linear-gradient(145deg,#0e7490,#134e5e);box-shadow:0 8px 24px rgba(14,116,144,.38),inset 0 1px 0 rgba(255,255,255,.2);}
 body.adv-on #fbSt{bottom:calc(154px + env(safe-area-inset-bottom));}   
 
+#cxSheet{position:fixed;inset:0;background:rgba(8,15,30,.62);display:none;z-index:300;max-width:100vw;overflow-x:hidden;}
+#cxSheet.open{display:flex;justify-content:center;align-items:stretch;}
+@media (min-width:700px){#cxSheet.open{padding:20px;}}
+@supports (height:100dvh){#cxSheet.open{height:100dvh;}}
+#cxSheet.open~.ai-esc-bar{display:none !important;}
+.cx-panel{width:100%;height:100%;background:#f6f8fc;display:flex;flex-direction:column;overflow:hidden;}
+@media (min-width:700px){.cx-panel{width:min(640px,100%);border-radius:18px;box-shadow:0 24px 60px rgba(8,15,30,.35);}}
+.cc-hd.cx-hd{background:#334155;}
+.cx-ctx{background:#fbfcfe;border-bottom:1px solid #e7ecf4;padding:9px 12px;flex-shrink:0;font-size:.72rem;font-weight:800;color:#475569;line-height:1.7;}
+.cx-ctx b{color:#0f172a;font-weight:900;}
+.cx-ctx:empty{display:none;}
+.cx-act{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px;}
+.cx-act button,.cx-act a{font-family:inherit;font-size:.74rem;font-weight:900;border-radius:10px;border:1px solid #d5dde9;background:#f8fafc;color:#0f172a;
+  padding:8px 12px;cursor:pointer;text-decoration:none;min-height:38px;display:inline-flex;align-items:center;gap:5px;}
+.cx-panel .ct-msgs{flex:1;min-height:0;}
+.cx-panel .ct-bar{flex-shrink:0;}
+.cx-panel .cbb-me .cbb-nm{color:inherit;opacity:.85;}
+.cx-note{font-size:.7rem;font-weight:800;color:#8896ab;text-align:center;padding:14px 18px;line-height:1.8;}
+.chat-fab.cx-fab{bottom:calc(210px + env(safe-area-inset-bottom));background:#d92d20;box-shadow:0 8px 24px rgba(217,45,32,.45);}
+.ob.cx-new{box-shadow:0 0 0 2px #d92d20;}
+
 #ittCenter{position:fixed;inset:0;background:rgba(8,15,30,.62);display:none;z-index:100;max-width:100vw;overflow-x:hidden;}
 #ittCenter.open{display:flex;justify-content:center;align-items:stretch;}
 @media (min-width:700px){#ittCenter.open{padding:20px;}}
@@ -1449,6 +1470,26 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
         <textarea class="ct-in" id="ihInput" rows="1" maxlength="800" placeholder="اكتب ردّك للزبون..." oninput="ihComposeSave(this.value);this.style.height='auto';this.style.height=Math.min(this.scrollHeight,96)+'px'" onkeydown="ihKeydown(event)"></textarea>
         <button class="ct-send" id="ihSendBtn" onclick="ihSend()" title="إرسال (Enter)">➤</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<button class="chat-fab cx-fab" id="cxFab" onclick="cxOpenNext()" style="display:none" title="🤝 جوابٌ من مطعم أو كابتن الشركة الأخرى" aria-label="جواب من الشركة الأخرى">🤝<span class="cf-bdg on" id="cxFabBdg">0</span></button>
+<div id="cxSheet" onclick="if(event.target.id==='cxSheet')cxClose()">
+  <div class="cx-panel">
+    <div class="cc-hd cx-hd">
+      <button class="cc-x" onclick="cxClose()" title="عودة (Esc)">→</button>
+      <div style="flex:1;min-width:0">
+        <div class="cc-hd-t" id="cxTitle">🤝</div>
+        <div class="cc-hd-s" id="cxSub"></div>
+      </div>
+      <button class="cc-x" onclick="cxReload()" title="تحديث">⟳</button>
+    </div>
+    <div class="cx-ctx" id="cxCtx"></div>
+    <div class="ct-msgs" id="cxMsgs"></div>
+    <div class="ct-bar">
+      <textarea class="ct-in" id="cxInput" rows="1" maxlength="500" placeholder="اكتب رسالتك..." oninput="cxDraft(this.value);this.style.height='auto';this.style.height=Math.min(this.scrollHeight,96)+'px'" onkeydown="cxKeydown(event)"></textarea>
+      <button class="ct-send" id="cxSendBtn" onclick="cxSend()" title="إرسال (Enter)">➤</button>
     </div>
   </div>
 </div>
@@ -2604,6 +2645,11 @@ function attachDataListeners() {
   startAdvisorCenter();
  } catch (e) {
   console.warn("🐳 advisor boot:", e && e.message);
+ }
+ try {
+  startCoopChat();
+ } catch (e) {
+  console.warn("🤝 coop chat boot:", e && e.message);
  }
  try {
   startIttHelp();
@@ -4075,8 +4121,8 @@ function renderRadar() {
     return "";
    }
   })();
-  const trackBtn = hD ? `<button class="ob" style="width:auto;padding:0 8px;background:var(--blue-l);color:var(--blue-d);font-size:.68rem;font-weight:800;border:1px solid #c8dbfb;" onclick="trackDriver('${jDP}','${jRN}')">📍 مسار</button>` : coopO && coopLoc(coopO) ? `<button class="ob" style="width:auto;padding:0 8px;background:var(--blue-l);color:var(--blue-d);font-size:.68rem;font-weight:800;border:1px solid #c8dbfb;" onclick="coopTrack('${jOId}')">📍 مسار</button>` : "";
-  const msgBtn = hD && canDo("message") ? `<button class="ob b-msg" onclick="msgCaptain('${jDP}','${ej(dn)}','','${jOId}')" title="رسالة مباشرة">💬</button>` : "";
+  const trackBtn = hD ? `<button class="ob" style="width:auto;padding:0 8px;background:var(--blue-l);color:var(--blue-d);font-size:.68rem;font-weight:800;border:1px solid #c8dbfb;" onclick="trackDriver('${jDP}','${jRN}')">📍 مسار</button>` : coopO && (coopLoc(coopO) || coopO.state === "on") ? `<button class="ob" style="width:auto;padding:0 8px;background:var(--blue-l);color:var(--blue-d);font-size:.68rem;font-weight:800;border:1px solid #c8dbfb;" onclick="coopTrack('${jOId}')">📍 مسار</button>` : "";
+  const msgBtn = hD && canDo("message") ? `<button class="ob b-msg" onclick="msgCaptain('${jDP}','${ej(dn)}','','${jOId}')" title="رسالة مباشرة">💬</button>` : coopO && coopO.state === "on" && canDo("message") ? `<button class="ob b-msg${cxDot(oId)}" onclick="cxOpen('${jOId}')" title="محادثة كابتن الطلب — تصله في تطبيقه ويعود جوابه">💬</button>` : "";
   const wdBtn = hD && canDo("withdraw") ? `<button class="ob b-del" style="width:auto;padding:0 8px;font-size:.68rem;font-weight:800;height:32px" onclick="wdOrder('${jOId}','${jDP}',this)">${isSov ? "👑↩ سحب سيادي" : "↩ سحب"}</button>` : "";
   const okBtn = canDo("complete") && !window._emerg && !coopO ? `<button class="ob b-ok" onclick="forceComplete('${jOId}',this)" title="إكمال">✓</button>` : "";
   let evH = hD && !window._emerg ? evChip(doneEv(String(oId))) : "";
@@ -4097,6 +4143,9 @@ function renderRadar() {
   try {
    const rp = _ccResPhone(oId);
    if (rp && canDo("message")) advBtn = `<button class="ob b-adv" onclick="avOpenForRes('${ej(rp)}','${jOId}')" title="محادثة المطعم في مستشارك">🐳</button>`;
+  } catch (_) {}
+  try {
+   if (cxGuest(oId) && canDo("message")) advBtn = `<button class="ob b-adv${cxDot(oId)}" onclick="cxOpen('${jOId}')" title="محادثة مطعم الطلب — تصله في لوحته ويعود جوابه">🍽</button>`;
   } catch (_) {}
   let ittHead = "", ittBox = "";
   if (itt) {
@@ -4904,6 +4953,10 @@ function _navBack() {
 }
 
 function _navApply() {
+ if (_cxId) {
+  _cxUiClose();
+  return;
+ }
  const lb = document.getElementById("imgLb");
  if (lb && lb.classList.contains("open")) {
   lb.classList.remove("open", "zoom");
@@ -7470,6 +7523,429 @@ window.ihClose = async function() {
  if (_ihActive === sid) ihBackToList();
  ihLoad();
 };
+
+let _cxStarted = false, _cxBooted = false, _cxAlerts = {}, _cxId = null, _cxTh = null, _cxBusy = false, _cxSeq = 0, _cxDrafts = {}, _cxHealAt = 0, _cxFollow = null;
+
+function cxGuest(id) {
+ try {
+  const r = rawOrders[id] || {};
+  return !!(r.src === "coop" && r.coop && r.coop.from);
+ } catch (_) {
+  return false;
+ }
+}
+
+function cxHeld(id) {
+ try {
+  const c = (rawOrders[id] || {}).coop;
+  return c && c.to && c.state === "on" ? c : null;
+ } catch (_) {
+  return null;
+ }
+}
+
+function cxDot(id) {
+ return _cxAlerts[id] && _cxAlerts[id].read !== true ? " cx-new" : "";
+}
+
+function _cxUnread() {
+ return Object.keys(_cxAlerts).filter(id => _cxAlerts[id] && _cxAlerts[id].read !== true).sort((a, b) => _cxAlerts[b].ts - _cxAlerts[a].ts);
+}
+
+function _cxBadge() {
+ const n = _cxUnread().length, f = document.getElementById("cxFab"), b = document.getElementById("cxFabBdg");
+ if (b) b.textContent = n;
+ if (f) {
+  f.style.display = n && canDo("message") ? "flex" : "none";
+  if (!document.getElementById("ittFab")) f.style.bottom = "calc(154px + env(safe-area-inset-bottom))";
+ }
+}
+
+function _cxMarkRead(id) {
+ const a = _cxAlerts[id];
+ if (a && a.read !== true) {
+  a.read = true;
+  try {
+   db.ref("system_alerts/coop_chat_" + id + "/read").set(true).catch(() => {});
+  } catch (_) {}
+ }
+ _cxBadge();
+}
+
+function _cxIsOpen() {
+ const c = document.getElementById("cxSheet");
+ return !!(c && c.classList.contains("open"));
+}
+
+function _cxOnAlerts(snap) {
+ const v = snap.val() || {}, prev = _cxAlerts, nx = {}, fresh = [];
+ Object.keys(v).forEach(k => {
+  const a = v[k];
+  if (!a || a.coop !== true) return;
+  const id = String(a.orderId || k.replace(/^coop_chat_/, ""));
+  nx[id] = {
+   ts: Number(a.ts) || 0,
+   read: a.read === true,
+   kind: a.kind === "cap" ? "cap" : "res",
+   message: String(a.message || "")
+  };
+  if (!nx[id].read && (!prev[id] || prev[id].read === true || prev[id].ts !== nx[id].ts)) fresh.push(id);
+ });
+ _cxAlerts = nx;
+ if (_cxBooted) fresh.forEach(id => {
+  if (_cxId === id && _cxIsOpen()) {
+   cxLoad(true);
+   if (document.hasFocus()) return;
+  }
+  try {
+   _ccBeep();
+  } catch (_) {}
+  toast("🤝 " + nx[id].message.slice(0, 80) + " — #" + id.slice(-6));
+  try {
+   _ccNotify("🤝 جوابٌ من الشركة الأخرى", nx[id].message, "hut-cx-" + id, () => {
+    try {
+     window.focus();
+     cxOpen(id);
+    } catch (_) {}
+   });
+  } catch (_) {}
+ });
+ _cxBooted = true;
+ _cxBadge();
+}
+
+function _cxListen() {
+ const ref = db.ref("system_alerts").orderByKey().startAt("coop_chat_").endAt("coop_chat_"), ent = {
+  ref: ref,
+  cb: _cxOnAlerts
+ };
+ fbL.push(ent);
+ ref.on("value", _cxOnAlerts, async err => {
+  console.warn("🤝 رُفضت قراءة إشعارات جسر الشركات:", err && err.message);
+  fbL = fbL.filter(l => l !== ent);
+  let wait = 12e4;
+  if (Date.now() - _cxHealAt > 6e5) {
+   _cxHealAt = Date.now();
+   try {
+    if (await healAuth()) wait = 1500;
+   } catch (_) {}
+  }
+  setTimeout(_cxListen, wait);
+ });
+}
+
+function startCoopChat() {
+ if (_cxStarted) return;
+ _cxStarted = true;
+ const av0 = window.avOpenForRes;
+ if (typeof av0 === "function") window.avOpenForRes = function(phone, oid) {
+  try {
+   if (oid && cxGuest(oid)) return cxOpen(oid);
+  } catch (_) {}
+  return av0.apply(this, arguments);
+ };
+ const tr0 = window.coopTrack;
+ window.coopTrack = function(oId) {
+  cxTrack(oId, tr0);
+ };
+ _cxListen();
+}
+
+function _cxHead() {
+ const id = _cxId;
+ if (!id) return;
+ const r = rawOrders[id] || {}, th = _cxTh || {}, kind = th.kind || (cxGuest(id) ? "res" : "cap"), held = cxHeld(id);
+ const t = document.getElementById("cxTitle"), s = document.getElementById("cxSub"), c = document.getElementById("cxCtx"), inp = document.getElementById("cxInput");
+ const tail = "#" + String(id).slice(-6), area = String(r.area || "").replace(/\s*\(.*\)\s*$/, "");
+ if (kind === "res") {
+  const rn = String(th.to || r.restaurant || "المطعم").replace(/\s*🤝\s*$/, "");
+  if (t) t.textContent = "🍽 " + rn;
+  if (s) s.textContent = "مطعم الطلب " + tail + (area ? " · " + area : "");
+  if (c) c.innerHTML = "رسالتك تصل المطعم في لوحته (محادثة «مستشارك») باسم <b>ليدر الكابتن</b>، وجوابه يرجع إلى هنا." + (r.resPhone ? `<div class="cx-act"><a href="tel:0${esc(nP(r.resPhone))}">📞 اتّصل بالمطعم</a></div>` : "");
+  if (inp) inp.placeholder = "اكتب للمطعم...";
+ } else {
+  const cap = held && held.cap || {}, cn = String(th.to || cap.n || "الكابتن");
+  const stg = held ? {
+   accepted: "متوجّه للمطعم",
+   heading: "متوجّه للمطعم",
+   arrived_at_res: "عند المطعم",
+   picked_up: "استلم — في الطريق للزبون"
+  }[held.st] || "" : "";
+  if (t) t.textContent = "🛵 " + cn;
+  if (s) s.textContent = "كابتن الطلب " + tail + (area ? " · " + area : "") + (stg ? " · " + stg : "");
+  if (c) c.innerHTML = "رسالتك تصل الكابتن في دعم تطبيقه باسم <b>ليدر المطعم</b>، وجوابه يرجع إلى هنا." + `<div class="cx-act">${held ? `<button onclick="coopTrack('${ej(id)}')">📍 موقعه الآن</button>` : ""}${/^07\d{9}$/.test(String(cap.ph || "")) ? `<a href="tel:${esc(cap.ph)}">📞 اتّصل به</a>` : ""}</div>`;
+  if (inp) inp.placeholder = "اكتب للكابتن...";
+ }
+}
+
+function _cxRender(toBottom) {
+ const box = document.getElementById("cxMsgs");
+ if (!box) return;
+ const th = _cxTh, atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+ if (!th) {
+  box.innerHTML = '<div class="cx-note">⏳ جارٍ التحميل...</div>';
+  return;
+ }
+ if (th.err) {
+  box.innerHTML = `<div class="cx-note">⚠️ ${esc(th.err)}<div class="cx-act" style="justify-content:center"><button onclick="cxReload()">⟳ أعد المحاولة</button></div></div>`;
+  return;
+ }
+ const who = th.kind === "res" ? "🍽 المطعم" : "🛵 الكابتن";
+ let h = "", lastDay = "";
+ (th.msgs || []).forEach(m => {
+  if (!m || !m.t) return;
+  const d = new Date(Number(m.at) || Date.now()), dk = d.toDateString();
+  if (dk !== lastDay) {
+   lastDay = dk;
+   h += `<div class="ct-day"><span>${esc(_FMT_DAY.format(d))}</span></div>`;
+  }
+  const tm = fmtHM(Number(m.at) || Date.now());
+  if (m.f === "us") {
+   const me = !!EMP_NAME && String(m.n) === String(EMP_NAME);
+   h += `<div class="cbb cbb-me${me ? "" : " cbb-peer"}"><div class="cbb-nm">👤 ${esc(m.n || "ليدر")}${me ? " (أنت)" : ""}</div><div>${esc(m.t)}</div><div class="cbb-tm">${esc(tm)}</div></div>`;
+  } else h += `<div class="cbb cbb-dr"><div class="cbb-nm">${esc(who)}${m.n && m.n !== "المطعم" && m.n !== "الكابتن" ? " · " + esc(m.n) : ""}</div><div>${esc(m.t)}</div><div class="cbb-tm">${esc(tm)}</div></div>`;
+ });
+ if (!h) h = `<div class="cx-note">${th.kind === "res" ? "لا رسائل بعد — اكتب للمطعم ما تحتاجه عن هذا الطلب." : "لا رسائل بعد — اكتب للكابتن ما تحتاجه عن هذا الطلب."}</div>`;
+ if (th.live === false) h += '<div class="cx-note">انتهى هذا الطلب — الرسائل للقراءة.</div>';
+ box.innerHTML = h;
+ if (toBottom || atBottom) box.scrollTop = box.scrollHeight;
+}
+
+async function cxLoad(quiet) {
+ const id = _cxId;
+ if (!id) return;
+ const seq = ++_cxSeq;
+ if (!quiet) {
+  _cxTh = null;
+  _cxRender();
+ }
+ const r = await avCall("COOP_THREAD", {
+  id: id
+ });
+ if (seq !== _cxSeq || _cxId !== id) return;
+ if (r && r.ok) {
+  _cxTh = r;
+  _cxMarkRead(id);
+ } else if (!quiet || !_cxTh) _cxTh = {
+  err: r && r.msg || "تعذّر التحميل",
+  kind: cxGuest(id) ? "res" : "cap"
+ };
+ _cxHead();
+ _cxRender(true);
+}
+
+window.cxOpen = function(id) {
+ id = String(id || "");
+ if (!id) return;
+ if (!canDo("message")) return toast("لا صلاحيّة مراسلة", "e");
+ const c = document.getElementById("cxSheet");
+ if (!c) return;
+ const was = _cxIsOpen();
+ _cxId = id;
+ _cxTh = null;
+ const inp = document.getElementById("cxInput");
+ if (inp) {
+  inp.value = _cxDrafts[id] || "";
+  inp.style.height = "auto";
+ }
+ c.classList.add("open");
+ if (!was) _navPush("cx");
+ _cxHead();
+ _cxRender();
+ cxLoad();
+};
+
+window.cxOpenNext = function() {
+ const u = _cxUnread();
+ if (u.length) cxOpen(u[0]);
+};
+
+function _cxUiClose() {
+ const c = document.getElementById("cxSheet");
+ if (c) c.classList.remove("open");
+ _cxId = null;
+ _cxTh = null;
+ _cxSeq++;
+}
+
+window.cxClose = function() {
+ if (_cxIsOpen()) _navBack();
+};
+
+window.cxReload = function() {
+ cxLoad(!!(_cxTh && !_cxTh.err));
+};
+
+window.cxDraft = function(v) {
+ if (_cxId) _cxDrafts[_cxId] = String(v || "");
+};
+
+window.cxKeydown = function(e) {
+ if (e.key === "Enter" && !e.shiftKey) {
+  e.preventDefault();
+  cxSend();
+ }
+};
+
+window.cxSend = async function() {
+ const id = _cxId, inp = document.getElementById("cxInput"), btn = document.getElementById("cxSendBtn");
+ if (!id || !inp || _cxBusy) return;
+ const text = String(inp.value || "").replace(/\s+/g, " ").trim();
+ if (!text) return;
+ _cxBusy = true;
+ if (btn) btn.disabled = true;
+ const r = await avCall("COOP_SEND", {
+  id: id,
+  text: text
+ });
+ _cxBusy = false;
+ if (btn) btn.disabled = false;
+ if (!r || !r.ok) return toast(r && r.msg || "تعذّر الإرسال", "e");
+ if (_cxId !== id) return;
+ inp.value = "";
+ inp.style.height = "auto";
+ delete _cxDrafts[id];
+ _cxSeq++;
+ _cxTh = r;
+ _cxHead();
+ _cxRender(true);
+ toast(r.kind === "res" ? "✅ وصلت المطعم — جوابه يظهر هنا" : "✅ وصلت الكابتن — جوابه يظهر هنا");
+};
+
+function _cxMark(oId, L, name, first, live) {
+ if (!mapInstance || !window.L) throw 0;
+ const age = Math.max(0, Math.round((Date.now() - (Number(L.at) || 0)) / 6e4));
+ const html = esc(name || "كابتن الفريق") + (age > 2 ? " · قبل " + age + " د" : " · الآن") + (live ? `<br><a href="#" onclick="cxTrackStop();return false" style="font-weight:800">⏹ أوقف المتابعة</a>` : "");
+ if (_coopMk && !first) {
+  _coopMk.setLatLng([ L.lat, L.lng ]);
+  try {
+   _coopMk.setPopupContent(html);
+  } catch (_) {}
+  return;
+ }
+ if (_coopMk) mapInstance.removeLayer(_coopMk);
+ _coopMk = window.L.marker([ L.lat, L.lng ], {
+  icon: window.L.divIcon({
+   className: "custom-div-icon",
+   html: '<div style="font-size:26px">🤝</div>',
+   iconSize: [ 30, 30 ],
+   iconAnchor: [ 15, 15 ]
+  })
+ }).addTo(mapInstance).bindPopup(html).openPopup();
+ Object.keys(mapMarkers).forEach(k => mapMarkers[k].setOpacity(.3));
+ mapInstance.flyTo([ L.lat, L.lng ], 17, {
+  duration: 1.2
+ });
+ try {
+  document.getElementById("liveMapContainer").scrollIntoView({
+   behavior: "smooth",
+   block: "center"
+  });
+ } catch (_) {
+  window.scrollTo({
+   top: 0,
+   behavior: "smooth"
+  });
+ }
+}
+
+window.cxTrackStop = function(quiet) {
+ if (_cxFollow) {
+  clearTimeout(_cxFollow.tm);
+  _cxFollow = null;
+  if (!quiet) toast("⏹ توقّفت متابعة الكابتن");
+  try {
+   if (_coopMk) _coopMk.closePopup();
+  } catch (_) {}
+ }
+ try {
+  Object.keys(mapMarkers).forEach(k => mapMarkers[k].setOpacity(1));
+ } catch (_) {}
+};
+
+async function _cxMapReady() {
+ try {
+  if (!isMapOpen) toggleMap();
+ } catch (_) {}
+ for (let i = 0; i < 20 && !mapInstance; i++) await new Promise(r => setTimeout(r, 200));
+ if (mapInstance) {
+  try {
+   mapInstance.invalidateSize();
+  } catch (_) {}
+ }
+ return !!(mapInstance && window.L);
+}
+
+async function cxTrack(oId, fallback) {
+ cxTrackStop(true);
+ const held = cxHeld(oId);
+ if (!held) {
+  if (typeof fallback === "function") fallback(oId);
+  return;
+ }
+ toast("📍 أسأل شركة الكابتن عن موقعه الآن...");
+ const name = held.cap && held.cap.n || "كابتن الفريق";
+ const r = await avCall("COOP_PEEK", {
+  id: oId
+ });
+ let loc = r && r.ok && r.loc ? r.loc : null;
+ const live = !!loc;
+ if (!loc) {
+  if (r && r.ok && r.st && [ "accepted", "heading", "arrived_at_res", "picked_up" ].indexOf(r.st) < 0) return toast("انتهى الطلب عند الشركة الأخرى (" + statusLabel(r.st) + ")");
+  const L0 = coopLoc(held);
+  if (!L0) return toast("📍 لا موقع للكابتن الآن — جرّب بعد دقيقة", "e");
+  loc = {
+   lat: L0.lat,
+   lng: L0.lng,
+   at: Date.now() - L0.age * 6e4
+  };
+ }
+ if (_cxIsOpen()) cxClose();
+ let ok = false;
+ try {
+  if (await _cxMapReady()) {
+   _cxMark(oId, loc, name, true, live);
+   ok = true;
+  }
+ } catch (_) {}
+ if (!ok) {
+  window.open("https://www.google.com/maps?q=" + loc.lat + "," + loc.lng, "_blank");
+  return;
+ }
+ if (!live) return;
+ const f = _cxFollow = {
+  id: oId,
+  n: 0,
+  tm: null
+ };
+ const tick = async () => {
+  if (_cxFollow !== f) return;
+  if (document.hidden || !isMapOpen || !cxHeld(oId) || !mapInstance) {
+   cxTrackStop(true);
+   return;
+  }
+  f.n++;
+  const x = await avCall("COOP_PEEK", {
+   id: oId
+  });
+  if (_cxFollow !== f) return;
+  if (x && x.ok && x.loc) {
+   try {
+    _cxMark(oId, x.loc, name, false, true);
+   } catch (_) {}
+  }
+  if (f.n >= 15 || x && x.ok && !x.loc) {
+   _cxFollow = null;
+   try {
+    Object.keys(mapMarkers).forEach(k => mapMarkers[k].setOpacity(1));
+   } catch (_) {}
+   toast("📍 توقّفت المتابعة الحيّة — اضغط «مسار» لتجديدها");
+   return;
+  }
+  f.tm = setTimeout(tick, 2e4);
+ };
+ f.tm = setTimeout(tick, 2e4);
+}
 
 function startAdvisorCenter() {
  if (_avStarted) return;
