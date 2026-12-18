@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.77-Nahla";
+const CURRENT_APP_VERSION = "34.78-Nahla";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -2052,6 +2052,16 @@ function vpnActive() {
 const MIN_DIST_M = 500, FALLBACK_MINS = 15, MIN_PICKUP_SECS = 120, RETRIES = 3;
 
 const AT_RES_BLOCK_M = 150, AT_RES_BLOCK_MINS = 10;
+
+const DEST_BLOCK_M = 1e3;
+
+function custPin_(f) {
+ const la = Number(f && f.cust_lat), ln = Number(f && f.cust_lng);
+ return f && f.src === "ittihad" && isFinite(la) && isFinite(ln) && la && ln ? {
+  custLat: la,
+  custLng: ln
+ } : {};
+}
 
 const FINISH_GUARD_ON = false;
 
@@ -7327,6 +7337,7 @@ function _offerScan(fb, myId, pump) {
   payType: f.payType || "المطعم يدفع",
   is_sovereign: f.is_sovereign || false,
   itt: f.src === "ittihad",
+  ...custPin_(f),
   kind: f.kind || "",
   sup: f.sup || null,
   dropLat: f.dropLat,
@@ -7546,6 +7557,7 @@ function listenOrders() {
      is_sovereign: f.is_sovereign || false,
      readyForPickup: f.ready_for_pickup === true,
      itt: f.src === "ittihad",
+     ...custPin_(f),
      kind: f.kind || "",
      sup: f.sup || null,
      dropLat: f.dropLat,
@@ -7894,6 +7906,8 @@ function finalizeAccept() {
   is_sovereign: curOrder.is_sovereign || false,
   readyForPickup: false,
   itt: !!curOrder.itt,
+  custLat: curOrder.custLat,
+  custLng: curOrder.custLng,
   kind: curOrder.kind || "",
   sup: curOrder.sup || null,
   dropLat: curOrder.dropLat,
@@ -9205,6 +9219,21 @@ window.orderAction = function(id, act, btn) {
     });
    } catch (_) {}
    return;
+  }
+  if (o.itt && o.custLat && o.custLng && drv?.currentLat && drv?.currentLng && locFresh()) {
+   const dz = dist(drv.currentLat, drv.currentLng, o.custLat, o.custLng);
+   if (dz < 9999 && dz > DEST_BLOCK_M + slack) {
+    btn.innerHTML = orig;
+    btn.disabled = false;
+    toast("📍 أنت بعيد عن عنوان الزبون.<br>سلّم الطلب للزبون أولاً، ثم أكّد التسليم.<br><small>الزبون استلم بمكانٍ ثاني؟ راسل الليدر.</small>", "bad");
+    try {
+     track("finish_blocked_far_dest", {
+      d: Math.round(dz),
+      m: mins
+     });
+    } catch (_) {}
+    return;
+   }
   }
   if (suspicious) logEarly(id, dm, mins);
   (async () => {
