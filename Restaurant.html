@@ -161,6 +161,15 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
   S.alive = 0;
   save();
  });
+ setInterval(function() {
+  if (!readyDone) return;
+  var d0 = S.day;
+  fresh();
+  if (S.day !== d0 || !S.sentN) {
+   save();
+   later(1e3);
+  }
+ }, 18e5);
  function scr() {
   var s = "main";
   try {
@@ -9092,6 +9101,7 @@ function ittAddLive(o) {
 function ittAddHtml(o) {
  const a = ittAddLive(o), id = sid(o.id), d = o.itt && o.itt.added;
  let h = "";
+ if (o.itt && Number(o.itt.auto) > 0 && [ "picked_up", "في الطريق", "on_the_way" ].indexOf(String(o.status || "").toLowerCase()) < 0) h += '<div class="itt-add" style="background:#FFF4E5;border-color:#F5C27A"><div class="itt-add-t" style="color:#8A4B00">📣 قبلناه نيابةً عنك — ما وصلنا ردّك</div><div style="font-size:.85rem;color:#6B4A1A;margin-top:4px;line-height:1.6">الكابتن جاي يستلمه — جهّزه هسه.</div></div>';
  if (a) {
   const left = Math.max(1, Math.ceil(((Number(a.at) || 0) + ITT_ADD_MS - Date.now()) / 6e4));
   h += '<div class="itt-add" id="ittAdd-' + id + '"><div class="itt-add-t"><i data-lucide="plus-circle"></i>الزبون يضيف لطلبه<span>باقي ' + ittN(left) + " د</span></div>" + "<ul data-noku>" + (a.items || []).map(x => "<li>" + ittN(x.q) + " × " + ittEsc(x.n) + " · <b>" + ittN((Number(x.pr) || 0) * (Number(x.q) || 1)) + "</b></li>").join("") + "</ul>" + '<div class="itt-add-m">+' + ittN(a.sub) + " د.ع على ثمن الطلب · نفس الكابتن يجيبها ويستلم المبلغ الجديد</div>" + '<div class="itt-add-b"><button type="button" class="itt-ok" onclick="ittAddReply(\'' + id + "','" + jss(a.k) + '\',true)">أضفتها ✓</button><button type="button" class="itt-no" onclick="ittAddReply(\'' + id + "','" + jss(a.k) + "',false)\">ما أگدر</button></div></div>";

@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.80-NahlaRcpt";
+const CURRENT_APP_VERSION = "34.81-NahlaAuto";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -7337,6 +7337,7 @@ function _offerScan(fb, myId, pump) {
   payType: f.payType || "المطعم يدفع",
   is_sovereign: f.is_sovereign || false,
   itt: f.src === "ittihad",
+  ittAuto: !!(f.itt && Number(f.itt.auto) > 0),
   ...custPin_(f),
   kind: f.kind || "",
   sup: f.sup || null,
@@ -7521,6 +7522,10 @@ function listenOrders() {
     id: mo.id,
     m: "سُحب الطلب لكابتن آخر."
    }); else if (f.src === "ittihad") {
+    if (f.itt && Number(f.itt.auto) > 0 && !mo.ittAuto) {
+     mo.ittAuto = true;
+     _ittChg = true;
+    }
     const np = parseFloat(f.price);
     if (Number.isFinite(np) && np > 0 && np !== Number(mo.price)) {
      const up = np > Number(mo.price);
@@ -7583,6 +7588,7 @@ function listenOrders() {
      is_sovereign: f.is_sovereign || false,
      readyForPickup: f.ready_for_pickup === true,
      itt: f.src === "ittihad",
+     ittAuto: !!(f.itt && Number(f.itt.auto) > 0),
      ...custPin_(f),
      kind: f.kind || "",
      sup: f.sup || null,
@@ -7932,6 +7938,7 @@ function finalizeAccept() {
   is_sovereign: curOrder.is_sovereign || false,
   readyForPickup: false,
   itt: !!curOrder.itt,
+  ittAuto: !!curOrder.ittAuto,
   custLat: curOrder.custLat,
   custLng: curOrder.custLng,
   kind: curOrder.kind || "",
@@ -8635,7 +8642,7 @@ function renderOrders() {
   } else {
    stops = `<div class="done-ln">${ICO.ok}<span>تمّ الاستلام من ${esc(o.resName)}</span>${rpn ? `<button class="dl-b" onclick="openLink('tel:${rpn}')">${ICO.call}اتصال</button>` : ""}</div>\n        <div class="stn-cur rp dn2">\n          <div class="stn-r"><div class="stn-k">المحطّة الحاليّة · التسليم</div><span class="chip">2 من 2</span></div>\n          ${custHd}${locBox}\n          ${pinLL ? nvBtn_(pinLL) : `<div class="mini">${centerB}</div>`}\n          ${ctel || swa || photo ? `<div class="tb3">\n            ${ctel ? `<button class="tbb" onclick="openLink('tel:${ctel}')">${ICO.call}<span>اتصال بالزبون</span></button>` : ""}\n            ${swa ? `<button class="tbb g" onclick="${swa}">${ICO.wa}<span>رسالة الزبون</span></button>` : ""}\n            ${photo}</div>` : ""}\n        </div>`;
   }
-  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
+  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
  });
  if (lastHtml !== html) {
   box.innerHTML = html;
@@ -8674,6 +8681,26 @@ window.ittRefused = async function(id, btn) {
    try {
     openChat();
    } catch (_) {}
+   return;
+  }
+  toast("⚠️ " + (d && d.msg || "تعذّر الإرسال — أعد المحاولة."), "bad");
+ } catch (e) {
+  toast("⚠️ تعذّر الإرسال — تأكّد من الشبكة وأعد المحاولة.", "bad");
+ }
+ btn.disabled = false;
+ btn.innerHTML = orig;
+};
+
+window.ittClosed = async function(id, btn) {
+ if (!confirm("وصلت المطعم ولگيته مغلق أو ما يستقبل الطلب؟\nيُلغى الطلب ويوصل للزبون اعتذار ومتاجر بديلة — بموقعك الحاليّ عند المطعم.")) return;
+ const orig = btn.innerHTML;
+ btn.disabled = true;
+ btn.textContent = "يُرسل…";
+ try {
+  const d = await drvAction("ITT_CLOSED", id, "", 12e3);
+  if (d && d.success) {
+   btn.textContent = "✓ أُلغي الطلب";
+   toast("✅ أُلغي الطلب ووصل الزبون اعتذار — شكراً لك.");
    return;
   }
   toast("⚠️ " + (d && d.msg || "تعذّر الإرسال — أعد المحاولة."), "bad");
