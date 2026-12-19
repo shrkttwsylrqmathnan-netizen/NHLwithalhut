@@ -18,7 +18,7 @@ try {
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <script>
-const ADMIN_APP_VERSION = "7.0-Nahla";
+const ADMIN_APP_VERSION = "7.1-Nahla";
 
 try {
  if (localStorage.getItem("hut_adm_version") !== ADMIN_APP_VERSION) {
@@ -101,6 +101,8 @@ try {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
 <style>
 :root{
   
@@ -611,6 +613,143 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
   z-index:20000;display:none;
   align-items:center;justify-content:center;padding:16px;}
 .mbg.open{display:flex;animation:mfade .25s;}
+
+:root{
+  --sky:#8A5300;--sky-d:#6B4000;--sky-l:#FFF8E1;--sky-m:#FFFBF0;
+  --ink:#1f1f1f;--ink2:#444746;--ink3:#5e5e5e;--ink4:#8e918f;--blk:#111111;
+  --base:#ffffff;--base2:#f7f7f7;--base3:#f1f1f1;
+  --line:#e3e3e3;--line2:#eef0f3;
+  --jade:#1e8e3e;--jade-l:#e6f4ea;--fire:#FFB300;--fire-d:#B26A00;--fire-l:#FFF8E1;
+  --rose:#d93025;--rose-l:#fce8e6;--amber:#e08600;--amber-l:#fef7e0;--violet:#8430ce;--violet-l:#f3e8fd;
+  
+  --gpill:#FFECB3;--gpill-ink:#4A2C00;--gaccent:#FFB300;--grad:16px;
+  
+  --gaccent-ink:#4A2C00;--gaccent-t:#8A5300;--gline:#FDE68A;
+  --sh-xs:0 1px 2px rgba(0,0,0,.05);--sh-sm:0 1px 3px rgba(0,0,0,.08);
+  --sh-md:0 2px 10px rgba(0,0,0,.09);--sh-lg:0 8px 28px rgba(0,0,0,.14);
+  --sh-sky:none;--sh-jade:none;--sh-fire:none;
+}
+body{background:var(--base2);}
+.material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle;line-height:1;}
+
+.g-th .sidebar{background:var(--base);border-left:1px solid var(--line);}
+.g-th .sidebar-logo{background:var(--gaccent);box-shadow:none;border-radius:14px;}
+.g-th .sidebar-sec{color:var(--ink4);font-weight:800;}
+.g-th .nb{color:var(--ink2);border:none;border-radius:999px;margin:2px 8px;padding:9px 14px;width:calc(100% - 16px);font-weight:700;}
+.g-th .nb:hover{background:var(--base3);color:var(--ink);}
+.g-th .nb.on{background:var(--gpill);color:var(--gpill-ink);border:none;}
+.g-th .nb .ni{background:transparent;color:var(--ink3);width:26px;height:26px;}
+.g-th .nb.on .ni{background:transparent;color:var(--gaccent-t);}
+.g-th .nb .badge{background:var(--rose);}
+.g-th .nb.on .badge{background:rgba(138,83,0,.16);color:var(--gpill-ink);}
+.g-th .sidebar-tool{border-radius:999px;}
+.g-th .sidebar-out{border-radius:999px;}
+
+.g-th .dh-cl{color:var(--gaccent-t);border:1px solid var(--line);box-shadow:none;background:var(--base);}
+
+.g-th .kc,.g-th .ec,.g-th .ak,.g-th .oc,.g-th .tb-wrap,.g-th .tb-box,.g-th .mcard{border:1px solid var(--line);box-shadow:none;}
+.g-th .kc::before,.g-th .ec::before,.g-th .ak::before{display:none;}
+.g-th .kc:hover,.g-th .ec:hover,.g-th .ak:hover,.g-th .oc:hover{transform:none;box-shadow:var(--sh-xs);}
+.g-th .kc{border-radius:var(--grad);}
+.g-th .mcard{border-radius:24px;}
+
+.g-th .fc{border-radius:12px;background:var(--base3);}
+.g-th .fc:focus{background:#fff;border-color:var(--gaccent-t);box-shadow:0 0 0 3px var(--sky-l);}
+
+@media(max-width:768px){
+  .g-th .bnav{background:var(--base);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -2px 14px rgba(0,0,0,.05);}
+  .g-th .bni-ic{color:var(--ink4);border-radius:999px;transition:background .15s,color .15s;}
+  .g-th .bni.on .bni-ic{background:var(--gpill);color:var(--gaccent-t);box-shadow:none;transform:none;}
+  .g-th .bni.on .bni-lb{color:var(--ink);}
+  .g-th .bni-lb{color:var(--ink4);}
+}
+
+.g-th .auth-btn{background:var(--gaccent);color:var(--gaccent-ink);box-shadow:none;border-radius:999px;}
+.g-th .auth-btn:hover{opacity:.93;transform:none;}
+.g-th .auth-bio{background:var(--gaccent);color:var(--gaccent-ink);border-radius:999px;}
+.g-th .auth-mark{background:var(--gaccent);border-radius:20px;box-shadow:none;}
+.g-th .auth-box{border-radius:24px;}
+
+.g-th .nb .ni .material-symbols-rounded{font-size:21px;}
+.g-th .bni-ic .material-symbols-rounded{font-size:24px;}
+.g-th .sidebar-logo .material-symbols-rounded{font-size:23px;color:var(--gaccent-ink);}
+.g-th .auth-mark .material-symbols-rounded{font-size:30px;color:var(--gaccent-ink);}
+.g-th .more-it .mi-ic.material-symbols-rounded{font-size:22px;line-height:1;}
+
+.g-th .mob-bar .pill .material-symbols-rounded{font-size:18px;vertical-align:-3px;color:var(--gaccent-t);}
+.g-th .mst .material-symbols-rounded{font-size:15px;vertical-align:-3px;}
+.g-th .mb-pill .material-symbols-rounded{font-size:14px;vertical-align:-2px;}
+.g-th .fab-bc .material-symbols-rounded{font-size:22px;}
+.g-th .map-fab .material-symbols-rounded{font-size:18px;}
+
+.g-th .fp.on{background:var(--gaccent);color:var(--gaccent-ink);border-color:transparent;box-shadow:none;}
+.g-th .fp.fr.on{background:var(--rose);}
+.g-th .fp.fa.on{background:var(--amber);}
+.g-th .fp.fo.on{background:var(--fire);}
+.g-th .fp.fg.on{background:var(--jade);}
+.g-th .fp.fv.on{background:var(--violet);}
+.g-th .fp:hover{background:var(--sky-l);color:var(--gaccent-t);}
+.g-th .rfx-more.on{background:var(--gaccent);color:var(--gaccent-ink);border-color:transparent;}
+.g-th .al-b .material-symbols-rounded{font-size:17px;vertical-align:-3px;}
+.g-th .rf-empty-btn,.g-th .xs-cancel.xs-ok{background:var(--gaccent);color:var(--gaccent-ink);}
+
+.g-th .gem-back .material-symbols-rounded,.g-th .gem-new .material-symbols-rounded{font-size:23px;}
+.g-th .gem-logo-ic{font-size:18px;vertical-align:-3px;}
+.g-th .gem-greet-ic .material-symbols-rounded{font-size:46px;color:var(--gaccent-t);}
+.g-th .gem-mic .material-symbols-rounded,.g-th .gem-send .material-symbols-rounded{font-size:22px;}
+.g-th .gem-chip .material-symbols-rounded{font-size:19px;color:var(--gaccent-t);}
+
+.g-th .more-grid{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;}
+.g-th .more-it{flex-direction:row;justify-content:flex-start;align-items:center;gap:14px;
+  padding:13px 14px;border-radius:14px;border-color:transparent;background:transparent;
+  font-size:.9rem;font-weight:800;color:var(--ink);text-align:start;}
+.g-th .more-it .mi-ic.material-symbols-rounded{font-size:23px;color:var(--ink2);width:26px;text-align:center;flex-shrink:0;}
+.g-th .more-it:hover{background:var(--base2);}
+.g-th .more-it.on{background:var(--gpill);color:var(--gpill-ink);border-color:transparent;}
+.g-th .more-it.on .mi-ic.material-symbols-rounded{color:var(--gaccent-t);}
+.g-th .more-it .mi-dot{top:50%;transform:translateY(-50%);left:14px;}
+.g-th .xs-cancel .material-symbols-rounded{font-size:18px;vertical-align:-4px;margin-inline-end:3px;}
+
+.g-th .si.material-symbols-rounded{font-size:18px;}
+.g-th .ak-ic .material-symbols-rounded{font-size:19px;}
+.g-th .kc-ic .material-symbols-rounded{font-size:26px;}
+.g-th .st-ic .material-symbols-rounded{font-size:23px;}
+.g-th .pg-ttl .material-symbols-rounded{font-size:21px;vertical-align:-4px;color:var(--gaccent-t);margin-inline-end:2px;}
+.g-th .rt .material-symbols-rounded,.g-th .chart-tt .material-symbols-rounded,.g-th .staff-hero-t .material-symbols-rounded{font-size:19px;vertical-align:-4px;color:var(--ink2);margin-inline-end:2px;}
+.g-th .abt .material-symbols-rounded,.g-th .adv-b .material-symbols-rounded,.g-th .shifts-btn .material-symbols-rounded{font-size:18px;vertical-align:-4px;margin-inline-end:3px;}
+.g-th .ticker-w .material-symbols-rounded{font-size:18px;vertical-align:-4px;}
+
+.brief{position:relative;z-index:2;margin:10px 10px 4px;background:var(--base);border:1px solid var(--line);border-radius:18px;padding:13px 14px 7px;box-shadow:0 1px 3px rgba(138,83,0,.06);}
+.brief-h{display:flex;align-items:center;gap:10px;}
+.brief-av{width:36px;height:36px;border-radius:50%;background:var(--sky-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brief-av .material-symbols-rounded{color:var(--gaccent-t,var(--sky));font-size:21px;}
+.brief-hi{flex:1;font-weight:900;font-size:1rem;color:var(--ink);}
+.brief-ic{width:32px;height:32px;border:none;background:var(--base2);border-radius:50%;color:var(--ink3);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brief-ic .material-symbols-rounded{font-size:18px;}
+.brief-ic:active{background:var(--line);}
+.brief-body{margin-top:4px;}
+.brief-line{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line2);}
+.brief-line:first-child{border-top:none;}
+.brief-line .bl-ic{font-size:21px;flex-shrink:0;}
+.brief-tx{flex:1;font-size:.87rem;font-weight:700;color:var(--ink2);line-height:1.55;}
+.brief-tx b{color:var(--ink);font-weight:900;}
+.brief-go{border:none;background:var(--sky-l);color:var(--gaccent-t,var(--sky));border-radius:999px;padding:6px 13px;font-weight:800;font-size:.75rem;cursor:pointer;white-space:nowrap;font-family:'Cairo',sans-serif;flex-shrink:0;}
+.brief-go:active{background:var(--sky-m,var(--sky-l));}
+
+.appc{display:flex;align-items:center;gap:11px;margin:10px;padding:12px 13px;border-radius:18px;background:var(--gpill,#FFECB3);border:1px solid var(--gline,#FDE68A);}
+.appc.upd{background:#fff6e6;border-color:#f3d48a;}
+.appc-ic{width:40px;height:40px;border-radius:12px;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.appc-ic .material-symbols-rounded{font-size:23px;color:var(--gaccent-t,#8A5300);}
+.appc.upd .appc-ic .material-symbols-rounded{color:#b4690e;}
+.appc-tx{flex:1;min-width:0;}
+.appc-t{font-size:.92rem;font-weight:900;color:var(--gpill-ink,#4A2C00);}
+.appc.upd .appc-t{color:#7a4a08;}
+.appc-s{font-size:.76rem;font-weight:700;color:var(--ink2);margin-top:1px;line-height:1.5;}
+.appc-go{border:none;background:var(--gaccent,#FFB300);color:var(--gaccent-ink,#4A2C00);border-radius:999px;padding:8px 16px;font-weight:900;font-size:.82rem;cursor:pointer;white-space:nowrap;font-family:'Cairo',sans-serif;flex-shrink:0;}
+.appc.upd .appc-go{background:#b4690e;}
+.appc-go:active{opacity:.85;}
+.appc-x{border:none;background:transparent;color:var(--mut,#8a93a5);cursor:pointer;padding:2px;display:flex;flex-shrink:0;}
+.appc-x .material-symbols-rounded{font-size:19px;}
 @keyframes mfade{from{opacity:0}to{opacity:1}}
 .mcard{background:var(--base);border-radius:24px;
   width:100%;max-width:470px;padding:26px 20px;
@@ -708,6 +847,10 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
   box-shadow:var(--sh-fire);cursor:pointer;z-index:1000;border:none;
   transition:all .18s;font-size:19px;}
 .fab-bc:active{transform:scale(.87);}
+
+.viewtog-fab{position:fixed;top:auto;bottom:calc(var(--nav) + 18px);right:16px;width:46px;height:46px;border-radius:50%;background:var(--base);color:var(--sky-d);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.16);cursor:pointer;z-index:999;border:1px solid var(--line);transition:transform .18s;}
+.viewtog-fab:active{transform:scale(.9);}
+@media(min-width:769px){.viewtog-fab{bottom:18px;right:calc(var(--sb) + 18px);}}
 .rt{font-size:.9rem;font-weight:900;color:var(--ink);
   display:flex;align-items:center;gap:6px;margin-bottom:11px;}
 .rt-dot{width:7px;height:7px;border-radius:50%;background:var(--fire);
@@ -1147,9 +1290,71 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
 .as-chip b{color:var(--sky);margin-inline-start:6px;}
 .as-chip.as-clr{color:var(--ink3);background:var(--base3);border-color:transparent;}
 @media(max-width:768px){.as-w .as-in{height:46px;font-size:16px;}}   
+
+#pg-mgr.on{position:fixed!important;inset:0!important;z-index:9500;display:flex!important;flex-direction:column;background:var(--base);}
+.gem-top{display:flex;align-items:center;justify-content:space-between;padding:max(14px,env(safe-area-inset-top)) 16px 10px;flex-shrink:0;}
+.gem-back,.gem-new{width:38px;height:38px;border-radius:50%;border:none;background:var(--base2);color:var(--ink);font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gem-logo{font-size:.92rem;font-weight:900;color:var(--gaccent-t,var(--sky));}   
+.gem-scroll{flex:1;overflow-y:auto;padding:4px 16px 10px;display:flex;flex-direction:column;}
+.gem-greet{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px 14px;gap:14px;}
+.gem-greet-ic{font-size:2.4rem;}
+.gem-greet-t{font-size:1.4rem;font-weight:900;color:var(--gaccent-t,var(--sky));line-height:1.5;}   
+.gem-greet-s{font-size:.84rem;font-weight:700;color:var(--ink3);margin-top:-6px;}
+.gem-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px;max-width:460px;}
+.gem-chip{border:1px solid var(--line);background:var(--base2);border-radius:16px;padding:10px 15px;font-size:.8rem;font-weight:800;color:var(--ink);cursor:pointer;font-family:'Cairo',sans-serif;display:flex;align-items:center;gap:7px;transition:border-color .15s var(--ease),background .15s var(--ease);}
+.gem-chip:hover{border-color:var(--sky);background:var(--sky-l);}
+.gem-msgs{display:flex;flex-direction:column;gap:14px;padding:8px 0 4px;}
+.gem-msg{max-width:84%;font-size:.88rem;line-height:1.85;word-break:break-word;}
+.gem-msg.u{align-self:flex-end;background:var(--base2);color:var(--ink);border-radius:16px 16px 4px 16px;padding:10px 15px;font-weight:700;}
+.gem-msg.a{align-self:stretch;max-width:100%;color:var(--ink);font-weight:600;padding:2px;display:flex;gap:8px;align-items:flex-start;}
+.gem-a-ic{width:22px;height:22px;border-radius:50%;background:var(--gaccent,var(--fire));flex-shrink:0;margin-top:3px;}
+.gem-msg.a .gem-a-txt{flex:1;}
+.gem-msg.a.think .gem-a-txt{color:var(--ink4);}
+.gem-msg.a.err .gem-a-txt{color:var(--rose);}
+.gem-mini{display:flex;flex-direction:column;gap:9px;background:var(--base2);border:1px solid var(--line);border-radius:14px;padding:13px;margin-top:8px;max-width:320px;}
+.gem-mini input{border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:.84rem;font-family:'Cairo',sans-serif;background:var(--base);color:var(--ink);width:100%;box-sizing:border-box;}
+.gem-mini-cats{display:flex;flex-wrap:wrap;gap:6px;}
+.gem-mini-cat{border:1px solid var(--line);background:var(--base);border-radius:12px;padding:5px 11px;font-size:.74rem;font-weight:800;color:var(--ink3);cursor:pointer;}
+.gem-mini-cat.on{background:var(--gaccent,var(--fire));border-color:var(--gaccent,var(--fire));color:var(--gaccent-ink,#4A2C00);}
+.gem-mini-go{background:var(--gaccent,var(--fire));color:var(--gaccent-ink,#4A2C00);border:none;border-radius:10px;padding:10px;font-size:.82rem;font-weight:900;cursor:pointer;}
+.gem-mini-go:disabled{opacity:.5;cursor:default;}
+.gem-bar{flex-shrink:0;}
+.gem-chips-row{display:flex;gap:7px;overflow-x:auto;padding:0 16px 9px;flex-shrink:0;}
+.gem-chips-row .gem-chip{white-space:nowrap;flex-shrink:0;padding:7px 13px;font-size:.75rem;}
+.gem-pillwrap{padding:0 14px max(12px,env(safe-area-inset-bottom));}
+.gem-pill{display:flex;align-items:center;gap:4px;background:var(--base2);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 15px;}
+.gem-pill input{flex:1;border:none;background:transparent;font-size:.92rem;font-family:'Cairo',sans-serif;color:var(--ink);padding:10px 0;outline:none;min-width:0;}
+.gem-mic,.gem-send{width:40px;height:40px;border-radius:50%;border:none;font-size:1.02rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.gem-mic{background:transparent;color:var(--ink3);}
+.gem-mic.rec{background:var(--rose);color:#fff;animation:gemPulse 1.1s infinite;}
+.gem-mic.sp{color:var(--sky);}
+.gem-send{background:var(--gaccent,var(--fire));color:var(--gaccent-ink,#4A2C00);}
+@keyframes gemPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45);}50%{box-shadow:0 0 0 7px rgba(239,68,68,0);}}
+.gem-frame{display:contents;}
+@media(min-width:769px){
+  
+  .gem-scroll,.gem-msgs{max-width:760px;width:100%;margin:0 auto;}
+  .gem-pillwrap,.gem-chips-row{max-width:760px;width:100%;margin:0 auto;box-sizing:border-box;}
+}
+
+.g-th #auth{background:var(--base2);padding:22px;}
+.g-th .auth-box{max-width:362px;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 18px 50px rgba(0,0,0,.08);padding:46px 32px 34px;text-align:center;}
+.g-th .auth-logo{width:88px;height:88px;margin:0 auto 20px;border-radius:26px;background:transparent;border:none;overflow:hidden;    display:flex;align-items:center;justify-content:center;}
+.g-th .auth-h{font-size:1.55rem;font-weight:900;color:var(--ink);margin-bottom:3px;letter-spacing:-.3px;}
+.g-th .auth-s{font-size:.8rem;font-weight:700;color:var(--ink3);margin-bottom:26px;}
+.g-th .auth-in{width:100%;background:var(--base);border:1.5px solid var(--line);border-radius:14px;padding:15px 18px;font-size:1.1rem;font-weight:700;color:var(--ink);text-align:center;letter-spacing:5px;outline:none;box-sizing:border-box;transition:border-color .15s var(--ease),box-shadow .15s var(--ease);margin-bottom:12px;}
+.g-th .auth-in:focus{background:#fff;border-color:var(--gaccent-t);box-shadow:0 0 0 4px #FFECB3;}
+.g-th .auth-btn{width:100%;padding:15px;background:var(--gaccent);color:var(--gaccent-ink);border:none;border-radius:999px;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:none;transition:opacity .15s var(--ease),transform .1s var(--ease);}
+.g-th .auth-btn:hover{opacity:.93;transform:none;}
+.g-th .auth-btn:active{transform:scale(.98);}
+.g-th .auth-bio{width:100%;padding:14px;background:#FFF8E1;color:var(--gaccent-t);border:1px solid #FDE68A;border-radius:999px;font-size:.95rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Cairo',sans-serif;margin-bottom:4px;}
+.g-th .auth-bio small{font-size:.68rem;font-weight:700;opacity:.8;margin-right:4px;}
+.g-th .auth-bio .material-symbols-rounded{font-size:22px;}
+.g-th .auth-bio:disabled{opacity:.6;}
+.g-th .auth-or{text-align:center;font-size:.72rem;font-weight:800;color:var(--ink4);margin:14px 0 2px;}
 </style>
 </head>
-<body>
+<body class="g-th">
 <audio id="snd" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
 <audio id="esnd" src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" preload="auto" loop></audio>
 <div id="toasts"></div>
@@ -1484,11 +1689,12 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
 
 <div id="auth">
   <div class="auth-box">
-    <div class="auth-mark">🏢</div>
+    
+    <div class="auth-logo"><img src="admin-logo.png" alt="نحلة" width="88" height="88" decoding="async" style="display:block;width:88px;height:88px;object-fit:contain"></div>
     <div class="auth-h">مكتب نحلة</div>
     <div class="auth-s">لوحة الإدارة العليا</div>
     
-    <button class="auth-bio dn" id="pkBtn" onclick="admPkLogin()">👆 الدخول بالبصمة<small>الإدارة</small></button>
+    <button class="auth-bio dn" id="pkBtn" onclick="admPkLogin()"><span class="material-symbols-rounded">fingerprint</span> الدخول بالبصمة<small>الإدارة</small></button>
     <div class="auth-or dn" id="pkOr">أو بكلمة المرور</div>
     <input type="password" id="mPW" class="auth-in" placeholder="••••••••" autocomplete="off" onkeypress="if(event.key==='Enter')doAuth()">
     <button class="auth-btn" id="authB" onclick="doAuth()">دخول لوحة التحكم</button>
@@ -1497,32 +1703,33 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
 <div id="app" class="dn">
   <aside class="sidebar">
     <div class="sidebar-head">
-      <div class="sidebar-logo">🏢</div>
+      <div class="sidebar-logo"><span class="material-symbols-rounded">apartment</span></div>
       <div><div class="sidebar-name">مكتب نحلة</div><div class="sidebar-ver">V22.0 • كركوك</div></div>
     </div>
     <span class="sidebar-sec">الرصد والتحليل</span>
     <button class="nb on" id="nb-live" onclick="goTab('live',this)">
-      <div class="ni">🗺</div> الرصد الميداني
+      <div class="ni"><span class="material-symbols-rounded">radar</span></div> الرصد الميداني
       <span id="nbO" class="badge" style="display:none">0</span>
     </button>
-    <button class="nb" id="nb-orders" onclick="goTab('orders',this)"><div class="ni">📊</div> سجل اليوم</button>
+    <button class="nb" id="nb-orders" onclick="goTab('orders',this)"><div class="ni"><span class="material-symbols-rounded">receipt_long</span></div> سجل اليوم</button>
     <span class="sidebar-sec">إدارة الشركاء</span>
-    <button class="nb" id="nb-restaurants" onclick="goTab('restaurants',this)"><div class="ni">🍽</div> إدارة المطاعم</button>
-    <button class="nb" id="nb-advisor" onclick="goTab('advisor',this)"><div class="ni">🐳</div> مستشارك<span id="nbAdv" class="badge" style="display:none;background:var(--fire)">0</span></button>
-    <button class="nb" id="nb-drivers" onclick="goTab('drivers',this)"><div class="ni">🛵</div> إدارة الأسطول</button>
+    <button class="nb" id="nb-restaurants" onclick="goTab('restaurants',this)"><div class="ni"><span class="material-symbols-rounded">restaurant</span></div> إدارة المطاعم</button>
+    <button class="nb" id="nb-advisor" onclick="goTab('advisor',this)"><div class="ni"><span class="material-symbols-rounded">support_agent</span></div> مستشارك<span id="nbAdv" class="badge" style="display:none;background:var(--fire)">0</span></button>
+    <button class="nb" id="nb-drivers" onclick="goTab('drivers',this)"><div class="ni"><span class="material-symbols-rounded">two_wheeler</span></div> إدارة الأسطول</button>
     <button class="nb" id="nb-staff" onclick="goTab('staff',this)">
-      <div class="ni">🧑‍💼</div> إدارة الموظفين
+      <div class="ni"><span class="material-symbols-rounded">manage_accounts</span></div> إدارة الموظفين
       <span id="nbStaff" class="badge" style="display:none;background:var(--jade)">0</span>
     </button>
     <span class="sidebar-sec">النظام</span>
-    <button class="nb" id="nb-aiops" onclick="goTab('aiops',this)"><div class="ni">⚡</div> مركز القيادة</button>
-    <button class="nb" id="nb-audit" onclick="goTab('audit',this)"><div class="ni">📋</div> سجل التدقيق</button>
-    <button class="nb" id="nb-clearing" onclick="goTab('clearing',this)"><div class="ni">🧾</div> طلبات التصفير<span id="nbClrDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
-    <button class="nb" id="nb-posbridge" onclick="goTab('posbridge',this)"><div class="ni">🖨</div> جسر الطابعة<span id="nbPbDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
-    <button class="nb" id="nb-insurance" onclick="goTab('insurance',this)"><div class="ni">🛡</div> التأمينات<span id="nbInsDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
-    <button class="nb" id="nb-opsblock" onclick="goTab('opsblock',this)"><div class="ni">⛔</div> الإيقاف<span id="nbObDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
-    <button class="nb" id="nb-rating" onclick="goTab('rating',this)"><div class="ni">🏅</div> تقييم الكباتن</button>
-    <button class="nb" id="nb-ittihad" onclick="goTab('ittihad',this)"><div class="ni">🏪</div> اتحاد المتاجر<span id="nbIttDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-inline-start:6px"></span></button>
+    <button class="nb" id="nb-aiops" onclick="goTab('aiops',this)"><div class="ni"><span class="material-symbols-rounded">bolt</span></div> مركز القيادة</button>
+    <button class="nb" id="nb-audit" onclick="goTab('audit',this)"><div class="ni"><span class="material-symbols-rounded">fact_check</span></div> سجل التدقيق</button>
+    <button class="nb" id="nb-clearing" onclick="goTab('clearing',this)"><div class="ni"><span class="material-symbols-rounded">receipt</span></div> طلبات التصفير<span id="nbClrDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
+    <button class="nb" id="nb-posbridge" onclick="goTab('posbridge',this)"><div class="ni"><span class="material-symbols-rounded">print</span></div> جسر الطابعة<span id="nbPbDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
+    <button class="nb" id="nb-insurance" onclick="goTab('insurance',this)"><div class="ni"><span class="material-symbols-rounded">shield</span></div> التأمينات<span id="nbInsDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
+    <button class="nb" id="nb-mgr" onclick="goTab('mgr',this)"><div class="ni"><span class="material-symbols-rounded">waving_hand</span></div> بلال</button>
+    <button class="nb" id="nb-opsblock" onclick="goTab('opsblock',this)"><div class="ni"><span class="material-symbols-rounded">block</span></div> الإيقاف<span id="nbObDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-right:auto;flex-shrink:0"></span></button>
+    <button class="nb" id="nb-rating" onclick="goTab('rating',this)"><div class="ni"><span class="material-symbols-rounded">workspace_premium</span></div> تقييم الكباتن</button>
+    <button class="nb" id="nb-ittihad" onclick="goTab('ittihad',this)"><div class="ni"><span class="material-symbols-rounded">storefront</span></div> اتحاد المتاجر<span id="nbIttDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--rose);margin-inline-start:6px"></span></button>
     <div class="sidebar-foot">
       <button class="sidebar-tool dn" id="pwaBtnSb" onclick="pwaOpen()">📲 تثبيت كتطبيق</button>
       <button class="sidebar-tool" onclick="admPkOpen()">👆 الدخول بالبصمة</button>
@@ -1530,6 +1737,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     </div>
   </aside>
   <main class="main">
+    <button class="viewtog-fab viewtog" onclick="toggleView()" title="اعرض بحجم سطح المكتب"><span class="material-symbols-rounded viewtog-ic">desktop_windows</span></button>
     <div class="dh">
       <div><div class="dh-t" id="dhT">لوحة التحكم</div><div class="dh-s">الرصد المباشر — كركوك، العراق</div></div>
       <div class="dh-r">
@@ -1540,21 +1748,38 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     </div>
     <div id="pg-live" class="pg on">
       <div id="pzBar" style="display:none;margin:8px 10px 0;padding:11px 14px;border-radius:12px;background:#FFF8E1;border:1px solid #FDE68A;color:#8A5300;font-weight:800;font-size:.86rem;line-height:1.6"></div>   
+      
+      <div id="briefCard" class="brief" style="display:none">
+        <div class="brief-h">
+          <div class="brief-av"><span class="material-symbols-rounded">waving_hand</span></div>
+          <div class="brief-hi" id="briefHi">أهلاً مدير</div>
+          <button class="brief-ic" id="briefSpk" onclick="briefSpeak()" title="اسمعها"><span class="material-symbols-rounded">volume_up</span></button>
+          <button class="brief-ic" onclick="briefHide()" title="إخفاء"><span class="material-symbols-rounded">close</span></button>
+        </div>
+        <div class="brief-body" id="briefBody"></div>
+      </div>
+      
+      <div id="appCard" class="appc" style="display:none">
+        <div class="appc-ic"><span class="material-symbols-rounded" id="appcIc">install_mobile</span></div>
+        <div class="appc-tx"><div class="appc-t" id="appcT">ثبّت تطبيق المدير</div><div class="appc-s" id="appcS">افتح اللوحة من شاشتك مثل أيّ تطبيق</div></div>
+        <button class="appc-go" id="appcGo" onclick="downloadManagerApp()">ثبّت</button>
+        <button class="appc-x" onclick="appCardHide()" title="إخفاء"><span class="material-symbols-rounded">close</span></button>
+      </div>
       <div class="kpi-row desk-only">
-        <div class="kc kb"><div class="kc-ic" style="background:var(--sky-l)">📦</div><div><div class="kc-v v-ord">0</div><div class="kc-l">طلبات نشطة</div></div></div>
-        <div class="kc kg"><div class="kc-ic" style="background:var(--jade-l)">🛵</div><div><div class="kc-v v-drv">0</div><div class="kc-l">كباتن بالميدان</div></div></div>
-        <div class="kc ko"><div class="kc-ic" style="background:var(--fire-l)">🍽</div><div><div class="kc-v v-res">0</div><div class="kc-l">مطاعم متصلة</div></div></div>
-        <div class="kc kv"><div class="kc-ic" style="background:var(--violet-l)">✅</div><div><div class="kc-v" id="vDone">0</div><div class="kc-l">منجزة اليوم</div></div></div>
+        <div class="kc kb"><div class="kc-ic" style="background:var(--sky-l)"><span class="material-symbols-rounded">inventory_2</span></div><div><div class="kc-v v-ord">0</div><div class="kc-l">طلبات نشطة</div></div></div>
+        <div class="kc kg"><div class="kc-ic" style="background:var(--jade-l)"><span class="material-symbols-rounded">two_wheeler</span></div><div><div class="kc-v v-drv">0</div><div class="kc-l">كباتن بالميدان</div></div></div>
+        <div class="kc ko"><div class="kc-ic" style="background:var(--fire-l)"><span class="material-symbols-rounded">restaurant</span></div><div><div class="kc-v v-res">0</div><div class="kc-l">مطاعم متصلة</div></div></div>
+        <div class="kc kv"><div class="kc-ic" style="background:var(--violet-l)"><span class="material-symbols-rounded">check_circle</span></div><div><div class="kc-v" id="vDone">0</div><div class="kc-l">منجزة اليوم</div></div></div>
       </div>
       
       <div class="map-wrap" id="mapWrap">
         <div id="adminMap"></div>
         <div class="map-badges">
-          <div class="mb-pill"><span>📦</span><span class="v-ord">0</span></div>
-          <div class="mb-pill"><span>🛵</span><span class="v-drv">0</span></div>
-          <div class="mb-pill"><span>🍽</span><span class="v-res">0</span></div>
+          <div class="mb-pill"><span class="material-symbols-rounded">inventory_2</span><span class="v-ord">0</span></div>
+          <div class="mb-pill"><span class="material-symbols-rounded">two_wheeler</span><span class="v-drv">0</span></div>
+          <div class="mb-pill"><span class="material-symbols-rounded">restaurant</span><span class="v-res">0</span></div>
         </div>
-        <button class="map-fab" id="mapFsBtn" onclick="toggleMapFull(event)" title="ملء الشاشة">⛶</button>
+        <button class="map-fab" id="mapFsBtn" onclick="toggleMapFull(event)" title="ملء الشاشة"><span class="material-symbols-rounded">open_in_full</span></button>
         <div class="map-hint" id="mapHint">اضغط لتحميل الخريطة الحيّة 🗺️</div>
         
         <div class="mtools" id="mapTools" onclick="event.stopPropagation()">
@@ -1570,15 +1795,15 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
 
       
       <div class="mob-bar">
-        <div class="pill">🏢<span class="pill-t">مكتب نحلة</span></div>
+        <div class="pill"><span class="material-symbols-rounded">apartment</span><span class="pill-t">مكتب نحلة</span></div>
         <div class="mob-st">
-          <div class="mst">📦 <span class="v-ord">0</span></div>
-          <div class="mst">🛵 <span class="v-drv">0</span></div>
-          <div class="mst">🍽 <span class="v-res">0</span></div>
+          <div class="mst"><span class="material-symbols-rounded">inventory_2</span> <span class="v-ord">0</span></div>
+          <div class="mst"><span class="material-symbols-rounded">two_wheeler</span> <span class="v-drv">0</span></div>
+          <div class="mst"><span class="material-symbols-rounded">restaurant</span> <span class="v-res">0</span></div>
         </div>
         <div class="pill" id="clkM">00:00</div>
       </div>
-      <button class="fab-bc" onclick="opMod('bcModal')">📣</button>
+      <button class="fab-bc" onclick="opMod('bcModal')"><span class="material-symbols-rounded">campaign</span></button>
       <div class="b-sheet">
         <div class="sheet-h"></div>
         <div class="sheet-sc">
@@ -1586,14 +1811,14 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
           <div class="rt-row">
             <div class="rt"><div class="rt-dot"></div> الرادار الميداني</div>
             <div class="rt-tools">
-              <button class="al-b" id="wakeBtn" onclick="admWakeToggle()" title="إبقاء الشاشة مضاءة والرادار مفتوح">🔆 الشاشة</button>
-              <button class="al-b" onclick="admAlertTest()" title="فحص صوت الطلب الجديد والإشعار">🔔 فحص التنبيه</button>
+              <button class="al-b" id="wakeBtn" onclick="admWakeToggle()" title="إبقاء الشاشة مضاءة والرادار مفتوح"><span class="material-symbols-rounded">light_mode</span> الشاشة</button>
+              <button class="al-b" onclick="admAlertTest()" title="فحص صوت الطلب الجديد والإشعار"><span class="material-symbols-rounded">notifications</span> فحص التنبيه</button>
             </div>
           </div>
           <div class="emg-bar" id="emgBar" style="display:none">🆘 وضع الطوارئ مفعّل: التوزيع والإنهاء آليّان الآن، والليدرز لا يعيّنون ولا يُنهون. ما تفعله هنا يتجاوز الآليّ — استعمله بحذر.<br><button onclick="goTab('aiops')">⚡ إيقاف الطوارئ من مركز القيادة</button></div>
           <div class="rfx" id="rfx">
             <div class="rfx-top">
-              <div class="rfx-q"><span class="i">🔍</span><input id="rfQ" type="search" placeholder="رقم الطلب، مطعم، منطقة، كابتن، هاتف…" oninput="rfSearch(this.value)" autocomplete="off"><button class="x" id="rfQx" style="display:none" onclick="rfSearch('');document.getElementById('rfQ').value=''" aria-label="مسح البحث">✕</button></div>
+              <div class="rfx-q"><span class="i material-symbols-rounded">search</span><input id="rfQ" type="search" placeholder="رقم الطلب، مطعم، منطقة، كابتن، هاتف…" oninput="rfSearch(this.value)" autocomplete="off"><button class="x" id="rfQx" style="display:none" onclick="rfSearch('');document.getElementById('rfQ').value=''" aria-label="مسح البحث">✕</button></div>
               <button class="rfx-more" id="rfMoreBtn" onclick="rfOpenMore()">⚙️ فلاتر <b id="rfMoreN" style="display:none"></b></button>
             </div>
             <div class="rfx-row" id="rfStages"></div>
@@ -1617,10 +1842,10 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
         <span class="arc-range-s" id="arcRangeSt"></span>
       </div>
       <div class="arch-kpi">
-        <div class="ak akb"><div class="ak-ic b">✅</div><div class="ak-n" id="akC">0</div><div class="ak-l">طلبات منجزة</div></div>
-        <div class="ak aka"><div class="ak-ic a">❌</div><div class="ak-n" id="akX">0</div><div class="ak-l">طلبات ملغية</div></div>
-        <div class="ak akr"><div class="ak-ic r">💵</div><div class="ak-n"><span id="akCm">0</span><span class="ku" style="font-size:.78rem;color:var(--ink4)"> د.ع</span></div><div class="ak-l">إجمالي العمولات</div></div>
-        <div class="ak akg"><div class="ak-ic g">📈</div><div class="ak-n"><span id="akRv">0</span><span class="ku" style="font-size:.78rem;color:var(--ink4)"> د.ع</span></div><div class="ak-l">إيرادات المطاعم</div></div>
+        <div class="ak akb"><div class="ak-ic b"><span class="material-symbols-rounded">check_circle</span></div><div class="ak-n" id="akC">0</div><div class="ak-l">طلبات منجزة</div></div>
+        <div class="ak aka"><div class="ak-ic a"><span class="material-symbols-rounded">cancel</span></div><div class="ak-n" id="akX">0</div><div class="ak-l">طلبات ملغية</div></div>
+        <div class="ak akr"><div class="ak-ic r"><span class="material-symbols-rounded">payments</span></div><div class="ak-n"><span id="akCm">0</span><span class="ku" style="font-size:.78rem;color:var(--ink4)"> د.ع</span></div><div class="ak-l">إجمالي العمولات</div></div>
+        <div class="ak akg"><div class="ak-ic g"><span class="material-symbols-rounded">trending_up</span></div><div class="ak-n"><span id="akRv">0</span><span class="ku" style="font-size:.78rem;color:var(--ink4)"> د.ع</span></div><div class="ak-l">إيرادات المطاعم</div></div>
       </div>
       
       <div class="tb-box">
@@ -1633,7 +1858,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
       <div class="tb-wrap">
         <div class="tb-bar">
           <div class="tb-info">📋 النتائج: <span class="tb-badge" id="arcBdg">0 طلب</span></div>
-          <button class="abt" onclick="expCSV()">⬇ تصدير CSV</button>
+          <button class="abt" onclick="expCSV()"><span class="material-symbols-rounded">download</span> تصدير CSV</button>
         </div>
         <div class="tb-sc">
           <table class="arch-tb">
@@ -1656,7 +1881,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     </div>
     <div id="pg-restaurants" class="pg tab-p">
       <div class="pg-ttl">إدارة المطاعم</div>
-      <div class="srch-w"><span class="si">🔍</span><input type="text" id="sRes" class="srch" placeholder="بحث عن مطعم..." oninput="filtEnt('RES')"></div>
+      <div class="srch-w"><span class="si material-symbols-rounded">search</span><input type="text" id="sRes" class="srch" placeholder="بحث عن مطعم..." oninput="filtEnt('RES')"></div>
       <div class="fbar">
         <button class="fp on" onclick="setSF('RES','mostOrders',this)">الأكثر طلباً <span class="fc" id="br-mostOrders">0</span></button>
         <button class="fp" onclick="setSF('RES','mostDebt',this)">الأعلى ديوناً <span class="fc" id="br-mostDebt">0</span></button>
@@ -1664,8 +1889,8 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
         <button class="fp fg" onclick="setSF('RES','active',this)">مفعّل <span class="fc" id="br-active">0</span></button>
         <button class="fp fa" onclick="setSF('RES','inactive',this)">استراحة <span class="fc" id="br-inactive">0</span></button>
         <button class="fp fr" onclick="setSF('RES','banned',this)">موقوف <span class="fc" id="br-banned">0</span></button>
-        <button class="fp" onclick="setSF('RES','deleted',this)" title="المحذوفة — ✓ يعيد تفعيلها">🗑 محذوف <span class="fc" id="br-deleted">0</span></button>
-        <button class="fp fr" onclick="setSF('RES','unsigned',this)" title="المطاعم المفعّلة وفي الاستراحة بلا عقدٍ موقّع — الأكثر طلباً أوّلاً">✍️ غير موقّع <span class="fc" id="br-unsigned">…</span></button>
+        <button class="fp" onclick="setSF('RES','deleted',this)" title="المحذوفة — ✓ يعيد تفعيلها"><span class="material-symbols-rounded">delete</span> محذوف <span class="fc" id="br-deleted">0</span></button>
+        <button class="fp fr" onclick="setSF('RES','unsigned',this)" title="المطاعم المفعّلة وفي الاستراحة بلا عقدٍ موقّع — الأكثر طلباً أوّلاً"><span class="material-symbols-rounded">draw</span> غير موقّع <span class="fc" id="br-unsigned">…</span></button>
       </div>
       <div id="unBox"></div>   
       <div class="eg" id="resList"></div>
@@ -1675,30 +1900,30 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
       <div class="pg-ttl">🐳 مستشارك</div>
       <div class="arch-alert" style="margin-bottom:12px;display:block;line-height:1.8" id="advHead">🐳 جاري التحميل…</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-        <button class="abt" id="advRefBtn" onclick="advLoad(1)">🔄 تحديث</button>
+        <button class="abt" id="advRefBtn" onclick="advLoad(1)"><span class="material-symbols-rounded">refresh</span> تحديث</button>
         <span id="advSt" style="font-size:.72rem;font-weight:700;color:var(--ink4)"></span>
       </div>
       <div class="arch-kpi" style="margin-bottom:14px">
-        <div class="ak aka"><div class="ak-ic a">🧾</div><div class="ak-n" id="advKCl">0</div><div class="ak-l">مطالبات معلّقة</div></div>
-        <div class="ak akb"><div class="ak-ic b">💰</div><div class="ak-n" id="advKPr">0</div><div class="ak-l">طلبات تسعيرة</div></div>
-        <div class="ak akg"><div class="ak-ic g">📍</div><div class="ak-n" id="advKLo">0</div><div class="ak-l">طلبات موقع</div></div>
-        <div class="ak akr"><div class="ak-ic r">💵</div><div class="ak-n" id="advKMo">0</div><div class="ak-l" id="advKMoL">المعتمد هذا الشهر (د.ع)</div></div>
+        <div class="ak aka"><div class="ak-ic a"><span class="material-symbols-rounded">receipt_long</span></div><div class="ak-n" id="advKCl">0</div><div class="ak-l">مطالبات معلّقة</div></div>
+        <div class="ak akb"><div class="ak-ic b"><span class="material-symbols-rounded">savings</span></div><div class="ak-n" id="advKPr">0</div><div class="ak-l">طلبات تسعيرة</div></div>
+        <div class="ak akg"><div class="ak-ic g"><span class="material-symbols-rounded">location_on</span></div><div class="ak-n" id="advKLo">0</div><div class="ak-l">طلبات موقع</div></div>
+        <div class="ak akr"><div class="ak-ic r"><span class="material-symbols-rounded">payments</span></div><div class="ak-n" id="advKMo">0</div><div class="ak-l" id="advKMoL">المعتمد هذا الشهر (د.ع)</div></div>
       </div>
-      <div class="rt"><div class="rt-dot"></div> 🧾 المطالبات المعلّقة</div>
+      <div class="rt"><div class="rt-dot"></div> <span class="material-symbols-rounded">receipt_long</span> المطالبات المعلّقة</div>
       <div id="advClaims" style="margin-bottom:20px"></div>
       
-      <div class="rt"><div class="rt-dot" style="background:var(--rose)"></div> 🚫 مطاعم ذات أسلوب سيّئ</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--rose)"></div> <span class="material-symbols-rounded">block</span> مطاعم ذات أسلوب سيّئ</div>
       <div id="advRude" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--jade)"></div> 💵 المعتمد شهرياً لكلّ مطعم</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--jade)"></div> <span class="material-symbols-rounded">payments</span> المعتمد شهرياً لكلّ مطعم</div>
       <div id="advMonth" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--sky)"></div> 💰📍 طلبات التسعيرة والموقع</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--sky)"></div> <span class="material-symbols-rounded">request_quote</span> طلبات التسعيرة والموقع</div>
       <div id="advReqs" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--violet)"></div> 📈 جودة ردود فريق الدعم (آخر ١٠ أيّام)</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--violet)"></div> <span class="material-symbols-rounded">trending_up</span> جودة ردود فريق الدعم (آخر ١٠ أيّام)</div>
       <div id="advMeter"></div>
     </div>
     <div id="pg-drivers" class="pg tab-p">
       <div class="pg-ttl">إدارة الأسطول</div>
-      <div class="srch-w"><span class="si">🔍</span><input type="text" id="sDrv" class="srch" placeholder="بحث عن كابتن..." oninput="filtEnt('DRV')"></div>
+      <div class="srch-w"><span class="si material-symbols-rounded">search</span><input type="text" id="sDrv" class="srch" placeholder="بحث عن كابتن..." oninput="filtEnt('DRV')"></div>
       <div class="fbar">
         <button class="fp on" onclick="setSF('DRV','mostOrders',this)">الأكثر طلباً <span class="fc" id="bd-mostOrders">0</span></button>
         <button class="fp" onclick="setSF('DRV','mostDebt',this)">الأعلى ديوناً <span class="fc" id="bd-mostDebt">0</span></button>
@@ -1706,7 +1931,7 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
         <button class="fp fg" onclick="setSF('DRV','active',this)">بالميدان <span class="fc" id="bd-active">0</span></button>
         <button class="fp fa" onclick="setSF('DRV','inactive',this)">استراحة <span class="fc" id="bd-inactive">0</span></button>
         <button class="fp fr" onclick="setSF('DRV','banned',this)">موقوف <span class="fc" id="bd-banned">0</span></button>
-        <button class="fp" onclick="setSF('DRV','deleted',this)" title="المحذوفون — ✓ يعيد تفعيلهم">🗑 محذوف <span class="fc" id="bd-deleted">0</span></button>
+        <button class="fp" onclick="setSF('DRV','deleted',this)" title="المحذوفون — ✓ يعيد تفعيلهم"><span class="material-symbols-rounded">delete</span> محذوف <span class="fc" id="bd-deleted">0</span></button>
       </div>
       <div class="eg" id="drvList"></div>
     </div>
@@ -1714,54 +1939,54 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
       <div class="pg-ttl">إدارة الموظفين</div>
       <div class="staff-hero">
         <div>
-          <div class="staff-hero-t">👁 مراقبة الموظفين الحيّة</div>
+          <div class="staff-hero-t"><span class="material-symbols-rounded">visibility</span> مراقبة الموظفين الحيّة</div>
           <div class="staff-hero-s">من يتصل الآن • أداؤهم • دخولهم وخروجهم • تقييمهم</div>
         </div>
         <div style="display:flex;align-items:center;gap:7px;font-weight:900;font-size:.8rem"><span class="live-pulse"></span> مباشر</div>
       </div>
       <div class="arch-kpi">
-        <div class="ak akg"><div class="ak-ic g">🟢</div><div class="ak-n" id="stOnline">0</div><div class="ak-l">متصل الآن</div></div>
-        <div class="ak akb"><div class="ak-ic b">👥</div><div class="ak-n" id="stTotal">0</div><div class="ak-l">إجمالي الموظفين</div></div>
-        <div class="ak aka"><div class="ak-ic a">⚡</div><div class="ak-n" id="stActions">0</div><div class="ak-l">أفعال اليوم</div></div>
-        <div class="ak akr"><div class="ak-ic r">⏸</div><div class="ak-n" id="stSusp">0</div><div class="ak-l">موقوفون</div></div>
+        <div class="ak akg"><div class="ak-ic g"><span class="material-symbols-rounded">check_circle</span></div><div class="ak-n" id="stOnline">0</div><div class="ak-l">متصل الآن</div></div>
+        <div class="ak akb"><div class="ak-ic b"><span class="material-symbols-rounded">groups</span></div><div class="ak-n" id="stTotal">0</div><div class="ak-l">إجمالي الموظفين</div></div>
+        <div class="ak aka"><div class="ak-ic a"><span class="material-symbols-rounded">bolt</span></div><div class="ak-n" id="stActions">0</div><div class="ak-l">أفعال اليوم</div></div>
+        <div class="ak akr"><div class="ak-ic r"><span class="material-symbols-rounded">pause_circle</span></div><div class="ak-n" id="stSusp">0</div><div class="ak-l">موقوفون</div></div>
       </div>
       <button class="abt" style="width:100%;height:44px;margin-bottom:16px;background:linear-gradient(135deg,var(--jade),#047857);box-shadow:var(--sh-jade)" onclick="opStaffAdd()">＋ إضافة موظف جديد</button>
       <div class="rt" style="margin-bottom:11px"><div class="rt-dot"></div> المتصلون الآن</div>
       <div class="eg" id="staffOnlineList" style="margin-bottom:22px"></div>
       <div class="rt" style="margin-bottom:11px"><div class="rt-dot" style="background:var(--sky)"></div> كل الموظفين والتقييم</div>
-      <div class="srch-w"><span class="si">🔍</span><input type="text" id="staffSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="renderStaffList()"></div>
+      <div class="srch-w"><span class="si material-symbols-rounded">search</span><input type="text" id="staffSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="renderStaffList()"></div>
       <div class="eg" id="staffAllList" style="margin-bottom:22px"></div>
       <div class="rt" style="margin-bottom:11px"><div class="rt-dot" style="background:var(--violet)"></div> سجل أفعال الموظفين (آخر 200)</div>
-      <div class="srch-w" style="margin-bottom:12px"><span class="si">🔍</span><input type="text" id="staffLogSch" class="srch" placeholder="ابحث في السجل..." oninput="renderStaffLog()"></div>
+      <div class="srch-w" style="margin-bottom:12px"><span class="si material-symbols-rounded">search</span><input type="text" id="staffLogSch" class="srch" placeholder="ابحث في السجل..." oninput="renderStaffLog()"></div>
       <div id="staffLogList"></div>
     </div>
     <div id="pg-aiops" class="pg tab-p">
       <div class="pg-ttl">مركز القيادة</div>
-      <div class="ticker-w">⚡<div class="ticker-in" id="tickTx">🟢 جاري الاتصال بالرادار...</div></div>
+      <div class="ticker-w"><span class="material-symbols-rounded">bolt</span><div class="ticker-in" id="tickTx">🟢 جاري الاتصال بالرادار...</div></div>
       <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:18px">
-        <div class="st-card"><div class="st-ic" style="background:var(--sky-l)">📡</div><div><div class="st-v" style="color:var(--ink4);font-size:1rem" id="hcSt" title="لا نبض مسجَّل بعد">—</div><div class="st-l">نبض الخادم · فحص كل ١٥ د</div></div></div>
-        <div class="st-card"><div class="st-ic" style="background:var(--jade-l)">🛡</div><div><div class="st-v" id="wdT">---</div><div class="st-l">إجمالي الطلبات</div></div></div>
-        <div class="st-card"><div class="st-ic" style="background:var(--amber-l)">👁</div><div><div class="st-v" style="font-size:1rem">نشط</div><div class="st-l">Watchdog</div></div></div>
-        <div class="st-card"><div class="st-ic" style="background:var(--violet-l)">🗄</div><div><div class="st-v" style="font-size:.9rem" id="fbCS">🟢</div><div class="st-l">Firebase</div></div></div>
+        <div class="st-card"><div class="st-ic" style="background:var(--sky-l)"><span class="material-symbols-rounded">sensors</span></div><div><div class="st-v" style="color:var(--ink4);font-size:1rem" id="hcSt" title="لا نبض مسجَّل بعد">—</div><div class="st-l">نبض الخادم · فحص كل ١٥ د</div></div></div>
+        <div class="st-card"><div class="st-ic" style="background:var(--jade-l)"><span class="material-symbols-rounded">shield</span></div><div><div class="st-v" id="wdT">---</div><div class="st-l">إجمالي الطلبات</div></div></div>
+        <div class="st-card"><div class="st-ic" style="background:var(--amber-l)"><span class="material-symbols-rounded">visibility</span></div><div><div class="st-v" style="font-size:1rem">نشط</div><div class="st-l">Watchdog</div></div></div>
+        <div class="st-card"><div class="st-ic" style="background:var(--violet-l)"><span class="material-symbols-rounded">database</span></div><div><div class="st-v" style="font-size:.9rem" id="fbCS">🟢</div><div class="st-l">Firebase</div></div></div>
       </div>
-      <button id="shBtn" class="shifts-btn" onclick="togShifts()">⏱ إيقاف نظام الشفتات (وضع الطوارئ)</button>
+      <button id="shBtn" class="shifts-btn" onclick="togShifts()"><span class="material-symbols-rounded">timer</span> إيقاف نظام الشفتات (وضع الطوارئ)</button>
       
       <div class="chart-bx" style="margin-top:16px" id="slotAdm">
-        <div class="chart-tt" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🎟️ مقاعد الشفتات <button type="button" class="fp" style="padding:5px 11px" onclick="slotAdmLoad()">↻ تحديث</button></div>
+        <div class="chart-tt" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="material-symbols-rounded">confirmation_number</span> مقاعد الشفتات <button type="button" class="fp" style="padding:5px 11px" onclick="slotAdmLoad()">↻ تحديث</button></div>
         <div id="slotAdmMode" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px"></div>
         <div id="slotAdmHint" style="font-size:.78rem;color:var(--ink3);line-height:1.7;margin-bottom:8px"></div>
         <div id="slotAdmTbl"><div class="empty-s"><div class="spin-s" style="border-top-color:var(--sky)"></div></div></div>
-        <button type="button" class="fp" id="slotAdmSaveBtn" style="margin-top:8px;padding:8px 14px" onclick="slotAdmSave()">💾 حفظ المقاعد</button>
+        <button type="button" class="fp" id="slotAdmSaveBtn" style="margin-top:8px;padding:8px 14px" onclick="slotAdmSave()"><span class="material-symbols-rounded">save</span> حفظ المقاعد</button>
       </div>
       <div class="chart-bx" style="margin-top:16px">
-        <div class="chart-tt">🚨 سجل إنذارات Watchdog</div>
+        <div class="chart-tt"><span class="material-symbols-rounded">crisis_alert</span> سجل إنذارات Watchdog</div>
         <div id="alertsCt"><div class="empty-s"><div class="spin-s" style="border-top-color:var(--sky)"></div></div></div>
       </div>
     </div>
     <div id="pg-audit" class="pg tab-p">
       <div class="pg-ttl">سجل التدقيق</div>
       <div class="arch-alert" style="margin-bottom:12px">🕒 سجل التدقيق محفوظ تراكمياً — منذ CF-6.0 لم يعد يُمحى ليلياً 🔧[خ٢٢]. يُعرض هنا آخر 120 حدثاً.</div>
-      <div class="srch-w" style="margin-bottom:16px"><span class="si">🔍</span><input type="text" id="auSch" class="srch" placeholder="ابحث في السجل..." oninput="renderAudit()"></div>
+      <div class="srch-w" style="margin-bottom:16px"><span class="si material-symbols-rounded">search</span><input type="text" id="auSch" class="srch" placeholder="ابحث في السجل..." oninput="renderAudit()"></div>
       <div id="auList"></div>
     </div>
 
@@ -1771,9 +1996,40 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
       <div class="arch-alert" style="margin-bottom:12px" id="rateHead">🏅 جاري التحميل…</div>
       <div class="fbar" id="rateWks" style="margin-bottom:10px"></div>
       <div class="arch-kpi" style="margin-bottom:12px" id="rateKpi"></div>
-      <div class="srch-w"><span class="si">🔍</span><input type="text" id="rateSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="rateRender()"></div>
+      <div class="srch-w"><span class="si material-symbols-rounded">search</span><input type="text" id="rateSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="rateRender()"></div>
       <div class="fbar" id="rateFbar"></div>
       <div id="rateList" style="margin-top:8px"></div>
+    </div>
+
+    
+    
+    <div id="pg-mgr" class="pg tab-p">
+      <div class="gem-frame">
+      <div class="gem-top">
+        <button class="gem-back" onclick="mgrExit()" title="رجوع"><span class="material-symbols-rounded">chevron_right</span></button>
+        <div class="gem-logo"><span class="material-symbols-rounded gem-logo-ic">waving_hand</span> بلال</div>
+        <button class="gem-new" onclick="mgrNewChat()" title="محادثةٌ جديدة"><span class="material-symbols-rounded">add</span></button>
+      </div>
+      <div class="gem-scroll" id="mgrScroll">
+        <div class="gem-greet" id="mgrGreet">
+          <div class="gem-greet-ic"><span class="material-symbols-rounded">waving_hand</span></div>
+          <div class="gem-greet-t">هلا بيك 👋<br>آني بلال، شلون أقدر أساعدك؟</div>
+          <div class="gem-greet-s">اختر قالباً جاهزاً أو اكتب سؤالك</div>
+          <div class="gem-chips" id="mgrChipsGreet"></div>
+        </div>
+        <div class="gem-msgs" id="mgrMsgs" style="display:none"></div>
+      </div>
+      <div class="gem-bar">
+        <div class="gem-chips-row" id="mgrChipsRow" style="display:none"></div>
+        <div class="gem-pillwrap">
+          <div class="gem-pill">
+            <button class="gem-mic" id="mgrMicBtn" onclick="mgrMicToggle()" title="تسجيلٌ صوتيّ"><span class="material-symbols-rounded">mic</span></button>
+            <input type="text" id="mgrInput" placeholder="اسأل مساعدك…" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();mgrAsk();}">
+            <button class="gem-send" id="mgrSendBtn" onclick="mgrAsk()" title="إرسال"><span class="material-symbols-rounded">arrow_upward</span></button>
+          </div>
+        </div>
+      </div>
+      </div>
     </div>
 
     
@@ -1782,21 +2038,21 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
       <div class="arch-alert" style="margin-bottom:12px" id="insHead">🛡️ جاري التحميل…</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
         <button class="abt" id="insTogBtn" onclick="insToggle()">…</button>
-        <button class="abt" style="background:var(--base2);color:var(--ink);box-shadow:none;border:1px solid var(--line2)" onclick="insRecalc()">🔄 إعادة الحساب الآن</button>
+        <button class="abt" style="background:var(--base2);color:var(--ink);box-shadow:none;border:1px solid var(--line2)" onclick="insRecalc()"><span class="material-symbols-rounded">refresh</span> إعادة الحساب الآن</button>
       </div>
       <div class="arch-kpi" style="margin-bottom:12px">
-        <div class="ak akr"><div class="ak-ic r">🔴</div><div class="ak-n" id="insKBlocked">0</div><div class="ak-l">متأخّرون (موقوفون)</div></div>
-        <div class="ak aka"><div class="ak-ic a">⚠️</div><div class="ak-n" id="insKToday">0</div><div class="ak-l">قسطهم اليوم</div></div>
-        <div class="ak akg"><div class="ak-ic g">✅</div><div class="ak-n" id="insKOk">0</div><div class="ak-l">دفعوا هذا الأسبوع</div></div>
-        <div class="ak akb"><div class="ak-ic b">💰</div><div class="ak-n" id="insKSum">0</div><div class="ak-l">المجموع المستلم (د.ع)</div></div>
+        <div class="ak akr"><div class="ak-ic r"><span class="material-symbols-rounded">error</span></div><div class="ak-n" id="insKBlocked">0</div><div class="ak-l">متأخّرون (موقوفون)</div></div>
+        <div class="ak aka"><div class="ak-ic a"><span class="material-symbols-rounded">warning</span></div><div class="ak-n" id="insKToday">0</div><div class="ak-l">قسطهم اليوم</div></div>
+        <div class="ak akg"><div class="ak-ic g"><span class="material-symbols-rounded">check_circle</span></div><div class="ak-n" id="insKOk">0</div><div class="ak-l">دفعوا هذا الأسبوع</div></div>
+        <div class="ak akb"><div class="ak-ic b"><span class="material-symbols-rounded">savings</span></div><div class="ak-n" id="insKSum">0</div><div class="ak-l">المجموع المستلم (د.ع)</div></div>
       </div>
-      <div class="srch-w"><span class="si">🔍</span><input type="text" id="insSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="insRender()"></div>
+      <div class="srch-w"><span class="si material-symbols-rounded">search</span><input type="text" id="insSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="insRender()"></div>
       <div class="fbar" id="insFbar">
         <button class="fp on" onclick="insSetF('due',this)">المطلوبون الآن</button>
         <button class="fp" onclick="insSetF('today',this)">وجبة اليوم</button>
         <button class="fp fr" onclick="insSetF('blocked',this)">متأخّرون</button>
         <button class="fp fg" onclick="insSetF('ok',this)">دفعوا</button>
-        <button class="fp" onclick="insSetF('frozen',this)">⏸ مجمّدون <span class="fc" id="insKFrz">0</span></button>
+        <button class="fp" onclick="insSetF('frozen',this)"><span class="material-symbols-rounded">ac_unit</span> مجمّدون <span class="fc" id="insKFrz">0</span></button>
         <button class="fp" onclick="insSetF('notice',this)">أبلغوا بالترك</button>
         <button class="fp" onclick="insSetF('all',this)">الكل</button>
       </div>
@@ -1807,67 +2063,67 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
 
     
     <div id="pg-opsblock" class="pg tab-p">
-      <div class="pg-ttl">⛔ الإيقاف التشغيليّ</div>
+      <div class="pg-ttl"><span class="material-symbols-rounded">block</span> الإيقاف التشغيليّ</div>
       <div class="arch-alert" style="margin-bottom:12px;display:block;line-height:1.8" id="obHead">⛔ جاري التحميل…</div>
       <div class="adv-mode">
         <span>الوضع:</span>
-        <button class="adv-b lt" id="obM-off" onclick="obSetMode('off')">⏸ مُطفأ</button>
-        <button class="adv-b lt" id="obM-shadow" onclick="obSetMode('shadow')">👻 ظلّ</button>
-        <button class="adv-b lt" id="obM-live" onclick="obSetMode('live')">⛔ فعليّ الآن</button>
+        <button class="adv-b lt" id="obM-off" onclick="obSetMode('off')"><span class="material-symbols-rounded">pause_circle</span> مُطفأ</button>
+        <button class="adv-b lt" id="obM-shadow" onclick="obSetMode('shadow')"><span class="material-symbols-rounded">visibility_off</span> ظلّ</button>
+        <button class="adv-b lt" id="obM-live" onclick="obSetMode('live')"><span class="material-symbols-rounded">block</span> فعليّ الآن</button>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">
-        <button class="abt" id="obRefBtn" onclick="obLoad(1)">🔄 تحديث</button>
+        <button class="abt" id="obRefBtn" onclick="obLoad(1)"><span class="material-symbols-rounded">refresh</span> تحديث</button>
         <span id="obSt" style="font-size:.72rem;font-weight:700;color:var(--ink4)"></span>
       </div>
       <div class="arch-kpi" style="margin-bottom:14px">
-        <div class="ak aka"><div class="ak-ic a">💡</div><div class="ak-n" id="obKSug">0</div><div class="ak-l">اقتراحات</div></div>
-        <div class="ak akr"><div class="ak-ic r">⛔</div><div class="ak-n" id="obKBlk">0</div><div class="ak-l">موقوفون الآن</div></div>
-        <div class="ak akb"><div class="ak-ic b">⏳</div><div class="ak-n" id="obKPend">0</div><div class="ak-l">مؤجَّلون</div></div>
-        <div class="ak akg"><div class="ak-ic g">👻</div><div class="ak-n" id="obKShadow">0</div><div class="ak-l">كان سيُوقَف (٣ أيّام)</div></div>
+        <div class="ak aka"><div class="ak-ic a"><span class="material-symbols-rounded">lightbulb</span></div><div class="ak-n" id="obKSug">0</div><div class="ak-l">اقتراحات</div></div>
+        <div class="ak akr"><div class="ak-ic r"><span class="material-symbols-rounded">block</span></div><div class="ak-n" id="obKBlk">0</div><div class="ak-l">موقوفون الآن</div></div>
+        <div class="ak akb"><div class="ak-ic b"><span class="material-symbols-rounded">hourglass_empty</span></div><div class="ak-n" id="obKPend">0</div><div class="ak-l">مؤجَّلون</div></div>
+        <div class="ak akg"><div class="ak-ic g"><span class="material-symbols-rounded">visibility_off</span></div><div class="ak-n" id="obKShadow">0</div><div class="ak-l">كان سيُوقَف (٣ أيّام)</div></div>
       </div>
-      <div class="rt"><div class="rt-dot" style="background:var(--amber)"></div> 💡 اقتراحات تنتظر قرارك</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--amber)"></div> <span class="material-symbols-rounded">lightbulb</span> اقتراحات تنتظر قرارك</div>
       <div id="obSug" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--rose)"></div> ⛔ الموقوفون الآن</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--rose)"></div> <span class="material-symbols-rounded">block</span> الموقوفون الآن</div>
       <div id="obBlk" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--sky)"></div> ⏳ مؤجَّل حتى يُكمل طلبه</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--sky)"></div> <span class="material-symbols-rounded">hourglass_empty</span> مؤجَّل حتى يُكمل طلبه</div>
       <div id="obPend" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--violet)"></div> 👻 أيّام الظلّ — كان سيُوقَف</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--violet)"></div> <span class="material-symbols-rounded">visibility_off</span> أيّام الظلّ — كان سيُوقَف</div>
       <div id="obShadow" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--ink4)"></div> 📜 السجلّ (٧ أيّام)</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--ink4)"></div> <span class="material-symbols-rounded">history</span> السجلّ (٧ أيّام)</div>
       <div id="obLog" style="margin-bottom:20px"></div>
-      <div class="rt"><div class="rt-dot" style="background:var(--rose)"></div> ⛔ إيقاف كابتن يدوياً</div>
+      <div class="rt"><div class="rt-dot" style="background:var(--rose)"></div> <span class="material-symbols-rounded">block</span> إيقاف كابتن يدوياً</div>
       <div class="adv-c" style="margin-bottom:24px">
         <label class="el" for="obPh">رقم الكابتن</label>
         <input type="tel" id="obPh" class="fc" style="margin-bottom:10px" placeholder="07XX XXX XXXX" autocomplete="off">
         <label class="el" for="obWhy">السبب (للإدارة فقط — لا يراه الكابتن)</label>
         <input type="text" id="obWhy" class="fc" style="margin-bottom:12px" maxlength="240" placeholder="مثلاً: مخالفة متكرّرة" autocomplete="off">
-        <button class="adv-b ok" style="background:var(--rose)" id="obManBtn" onclick="obManual()">⛔ إيقاف الآن</button>
+        <button class="adv-b ok" style="background:var(--rose)" id="obManBtn" onclick="obManual()"><span class="material-symbols-rounded">block</span> إيقاف الآن</button>
         <div class="adv-s" style="margin-top:8px">تصله رسالة: «حسابك موقوف عن استلام الطلبات، راجع الإدارة في مكتبها». يبقى في التطبيق ويكمل طلبه، ولا تصله طلباتٌ جديدة حتى ترفع الإيقاف.</div>
       </div>
     </div>
 
     
     <div id="pg-ittihad" class="pg tab-p">
-      <div class="pg-ttl">🏪 اتحاد المتاجر</div>
+      <div class="pg-ttl"><span class="material-symbols-rounded">storefront</span> اتحاد المتاجر</div>
       <div class="arch-alert" style="margin-bottom:12px;display:block;line-height:1.9" id="ittHead">🏪 جاري التحميل…</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-        <button class="abt" style="background:var(--base2);color:var(--ink);box-shadow:none;border:1px solid var(--line2)" onclick="ittStart()">🔄 تحديث</button>
+        <button class="abt" style="background:var(--base2);color:var(--ink);box-shadow:none;border:1px solid var(--line2)" onclick="ittStart()"><span class="material-symbols-rounded">refresh</span> تحديث</button>
       </div>
-      <div class="pg-ttl" style="font-size:1rem;margin-top:6px">📊 أداء الاتحاد <span id="ittStDays" style="display:inline-flex;gap:6px;margin-inline-start:8px"></span></div>
+      <div class="pg-ttl" style="font-size:1rem;margin-top:6px"><span class="material-symbols-rounded">monitoring</span> أداء الاتحاد <span id="ittStDays" style="display:inline-flex;gap:6px;margin-inline-start:8px"></span></div>
       <div class="eg" style="display:block;margin-bottom:12px" id="ittStats"></div>
-      <div class="pg-ttl" style="font-size:1rem;margin-top:6px">💬 محادثات الزبائن <span style="font-size:.78rem;font-weight:500;color:var(--mute)">— يردّ عليها فريق الليدرز الأذكياء، والمُحالة لكم بالأحمر</span></div>
+      <div class="pg-ttl" style="font-size:1rem;margin-top:6px"><span class="material-symbols-rounded">chat</span> محادثات الزبائن <span style="font-size:.78rem;font-weight:500;color:var(--mute)">— يردّ عليها فريق الليدرز الأذكياء، والمُحالة لكم بالأحمر</span></div>
       <div class="eg" style="display:block;margin-bottom:12px" id="ittHelp"></div>
       <div class="pg-ttl" style="font-size:1rem;margin-top:6px">المتاجر</div>
       <div class="eg" style="display:block" id="ittStores"></div>
       
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px">
-        <button class="abt" onclick="document.getElementById('ittImpFile').click()">📥 استيراد متجرٍ جاهز</button>
+        <button class="abt" onclick="document.getElementById('ittImpFile').click()"><span class="material-symbols-rounded">download</span> استيراد متجرٍ جاهز</button>
         <input type="file" id="ittImpFile" accept=".json,application/json" multiple hidden onchange="ittImport(this)">
         <span style="font-size:.78rem;color:var(--mute)">ملفّ متجرٍ جاهز (‎.itt.json) أو عدّة ملفّات معاً — يُنشر مغلقاً، والمطعم يفتحه من «متجري».</span>
       </div>
       <div class="eg" style="display:none;margin-top:10px;line-height:1.9" id="ittImp"></div>
       
-      <div class="pg-ttl" style="font-size:1rem;margin-top:18px">⭐ الوجبات الخاصّة والخصومات <span style="font-size:.78rem;font-weight:500;color:var(--mute)">— الوجبات الكبيرة تُلتقط آليّاً، و⭐ يُدخل طبقاً أو يُخرجه · الخصم يضعه صاحب المطعم من «متجري» في لوحته، ويظهر هنا للعرض</span></div>
+      <div class="pg-ttl" style="font-size:1rem;margin-top:18px"><span class="material-symbols-rounded">star</span> الوجبات الخاصّة والخصومات <span style="font-size:.78rem;font-weight:500;color:var(--mute)">— الوجبات الكبيرة تُلتقط آليّاً، و⭐ يُدخل طبقاً أو يُخرجه · الخصم يضعه صاحب المطعم من «متجري» في لوحته، ويظهر هنا للعرض</span></div>
       <div class="eg" style="display:block" id="ittPromo"></div>
     </div>
 
@@ -1883,15 +2139,15 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
         <button class="abt" id="pbForceBtn" onclick="pbFlag('pos_force_auto')">…</button>
         <button class="abt" id="pbPauseBtn" onclick="pbFlag('pos_auto_pause')">…</button>
         <button class="abt" id="pbOffBtn" onclick="pbFlag('pos_bridge_off')">…</button>
-        <button class="abt" style="background:var(--base2);color:var(--ink);box-shadow:none;border:1px solid var(--line2)" onclick="pbUpdateAll()">⬆️ حدّث كلّ الأجهزة الآن</button>
+        <button class="abt" style="background:var(--base2);color:var(--ink);box-shadow:none;border:1px solid var(--line2)" onclick="pbUpdateAll()"><span class="material-symbols-rounded">upgrade</span> حدّث كلّ الأجهزة الآن</button>
       </div>
       <div class="arch-kpi" style="margin-bottom:12px">
-        <div class="ak akg"><div class="ak-ic g">🟢</div><div class="ak-n" id="pbKLive">0</div><div class="ak-l">أجهزة متّصلة الآن</div></div>
-        <div class="ak akr"><div class="ak-ic r">🔴</div><div class="ak-n" id="pbKDead">0</div><div class="ak-l">أجهزة منقطعة</div></div>
-        <div class="ak akb"><div class="ak-ic b">📤</div><div class="ak-n" id="pbKSent">0</div><div class="ak-l">أُرسل اليوم</div></div>
-        <div class="ak aka"><div class="ak-ic a">⏳</div><div class="ak-n" id="pbKPend">0</div><div class="ak-l">بطاقات تنتظر الكاشير</div></div>
+        <div class="ak akg"><div class="ak-ic g"><span class="material-symbols-rounded">check_circle</span></div><div class="ak-n" id="pbKLive">0</div><div class="ak-l">أجهزة متّصلة الآن</div></div>
+        <div class="ak akr"><div class="ak-ic r"><span class="material-symbols-rounded">error</span></div><div class="ak-n" id="pbKDead">0</div><div class="ak-l">أجهزة منقطعة</div></div>
+        <div class="ak akb"><div class="ak-ic b"><span class="material-symbols-rounded">outbox</span></div><div class="ak-n" id="pbKSent">0</div><div class="ak-l">أُرسل اليوم</div></div>
+        <div class="ak aka"><div class="ak-ic a"><span class="material-symbols-rounded">hourglass_empty</span></div><div class="ak-n" id="pbKPend">0</div><div class="ak-l">بطاقات تنتظر الكاشير</div></div>
       </div>
-      <div class="srch-w"><span class="si">🔍</span><input type="text" id="pbSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="pbRender()"></div>
+      <div class="srch-w"><span class="si material-symbols-rounded">search</span><input type="text" id="pbSch" class="srch" placeholder="بحث بالاسم أو الهاتف..." oninput="pbRender()"></div>
       <div class="fbar" id="pbFbar">
         <button class="fp on" onclick="pbSetF('inst',this)">المثبَّت عندهم</button>
         <button class="fp" onclick="pbSetF('all',this)">كلّ المطاعم</button>
@@ -1919,20 +2175,20 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
     </div>
   </main>
   <nav class="bnav">
-    <div class="bni on" id="bn-live" onclick="goTab('live',this)"><div class="bni-ic">🗺</div><span class="bni-lb">الميدان</span><div class="bni-dot" id="bnDot"></div></div>
-    <div class="bni" id="bn-orders" onclick="goTab('orders',this)"><div class="bni-ic">📊</div><span class="bni-lb">التقارير</span></div>
-    <div class="bni" id="bn-restaurants" onclick="goTab('restaurants',this)"><div class="bni-ic">🍽</div><span class="bni-lb">المطاعم</span></div>
+    <div class="bni on" id="bn-live" onclick="goTab('live',this)"><div class="bni-ic"><span class="material-symbols-rounded">radar</span></div><span class="bni-lb">الميدان</span><div class="bni-dot" id="bnDot"></div></div>
+    <div class="bni" id="bn-orders" onclick="goTab('orders',this)"><div class="bni-ic"><span class="material-symbols-rounded">receipt_long</span></div><span class="bni-lb">التقارير</span></div>
+    <div class="bni" id="bn-restaurants" onclick="goTab('restaurants',this)"><div class="bni-ic"><span class="material-symbols-rounded">restaurant</span></div><span class="bni-lb">المطاعم</span></div>
     
-    <div class="bni" id="bn-drivers" onclick="goTab('drivers',this)"><div class="bni-ic">🛵</div><span class="bni-lb">الأسطول</span></div>
-    <div class="bni more-only" id="bn-advisor" onclick="goTab('advisor',this)"><div class="bni-ic">🐳</div><span class="bni-lb">مستشارك</span><div class="bni-dot" id="bnAdvDot"></div></div>
-    <div class="bni more-only" id="bn-staff" onclick="goTab('staff',this)"><div class="bni-ic">🧑‍💼</div><span class="bni-lb">الموظفين</span><div class="bni-dot" id="bnStaffDot"></div></div>
-    <div class="bni more-only" id="bn-aiops" onclick="goTab('aiops',this)"><div class="bni-ic">⚡</div><span class="bni-lb">القيادة</span></div>
-    <div class="bni more-only" id="bn-clearing" onclick="goTab('clearing',this)"><div class="bni-ic">🧾</div><span class="bni-lb">التصفير</span><div class="bni-dot" id="bnClrDot"></div></div>
-    <div class="bni more-only" id="bn-insurance" onclick="goTab('insurance',this)"><div class="bni-ic">🛡</div><span class="bni-lb">التأمين</span></div>
-    <div class="bni more-only" id="bn-rating" onclick="goTab('rating',this)"><div class="bni-ic">🏅</div><span class="bni-lb">التقييم</span></div>
-    <div class="bni more-only" id="bn-opsblock" onclick="goTab('opsblock',this)"><div class="bni-ic">⛔</div><span class="bni-lb">الإيقاف</span><div class="bni-dot" id="bnObDot"></div></div>
-    <div class="bni more-only" id="bn-posbridge" onclick="goTab('posbridge',this)"><div class="bni-ic">🖨</div><span class="bni-lb">الطابعة</span></div>
-    <div class="bni" id="bn-more" onclick="moreOpen()"><div class="bni-ic">☰</div><span class="bni-lb">المزيد</span><div class="bni-dot" id="bnMoreDot"></div></div>
+    <div class="bni" id="bn-drivers" onclick="goTab('drivers',this)"><div class="bni-ic"><span class="material-symbols-rounded">two_wheeler</span></div><span class="bni-lb">الأسطول</span></div>
+    <div class="bni more-only" id="bn-advisor" onclick="goTab('advisor',this)"><div class="bni-ic"><span class="material-symbols-rounded">support_agent</span></div><span class="bni-lb">مستشارك</span><div class="bni-dot" id="bnAdvDot"></div></div>
+    <div class="bni more-only" id="bn-staff" onclick="goTab('staff',this)"><div class="bni-ic"><span class="material-symbols-rounded">manage_accounts</span></div><span class="bni-lb">الموظفين</span><div class="bni-dot" id="bnStaffDot"></div></div>
+    <div class="bni more-only" id="bn-aiops" onclick="goTab('aiops',this)"><div class="bni-ic"><span class="material-symbols-rounded">bolt</span></div><span class="bni-lb">القيادة</span></div>
+    <div class="bni more-only" id="bn-clearing" onclick="goTab('clearing',this)"><div class="bni-ic"><span class="material-symbols-rounded">receipt</span></div><span class="bni-lb">التصفير</span><div class="bni-dot" id="bnClrDot"></div></div>
+    <div class="bni more-only" id="bn-insurance" onclick="goTab('insurance',this)"><div class="bni-ic"><span class="material-symbols-rounded">shield</span></div><span class="bni-lb">التأمين</span></div>
+    <div class="bni more-only" id="bn-rating" onclick="goTab('rating',this)"><div class="bni-ic"><span class="material-symbols-rounded">workspace_premium</span></div><span class="bni-lb">التقييم</span></div>
+    <div class="bni more-only" id="bn-opsblock" onclick="goTab('opsblock',this)"><div class="bni-ic"><span class="material-symbols-rounded">block</span></div><span class="bni-lb">الإيقاف</span><div class="bni-dot" id="bnObDot"></div></div>
+    <div class="bni more-only" id="bn-posbridge" onclick="goTab('posbridge',this)"><div class="bni-ic"><span class="material-symbols-rounded">print</span></div><span class="bni-lb">الطابعة</span></div>
+    <div class="bni" id="bn-more" onclick="moreOpen()"><div class="bni-ic"><span class="material-symbols-rounded">menu</span></div><span class="bni-lb">المزيد</span><div class="bni-dot" id="bnMoreDot"></div></div>
   </nav>
   
   <div id="moreSheet" class="xs-bg" onclick="clX('moreSheet')">
@@ -1941,9 +2197,9 @@ mark.as-hl{background:#fff0a3;color:inherit;border-radius:3px;padding:0 1px;}
       <div class="xs-title">كلّ الأقسام</div>
       <div class="more-grid" id="moreGrid"></div>
       <div class="more-row">
-        <button class="xs-cancel dn" id="pwaBtnMore" onclick="clX('moreSheet');pwaOpen()">📲 تثبيت</button>
-        <button class="xs-cancel" onclick="clX('moreSheet');admPkOpen()">👆 البصمة</button>
-        <button class="xs-cancel" onclick="clX('moreSheet');doLogout()">🚪 خروج</button>
+        <button class="xs-cancel dn" id="pwaBtnMore" onclick="clX('moreSheet');pwaOpen()"><span class="material-symbols-rounded">install_mobile</span> تثبيت</button>
+        <button class="xs-cancel" onclick="clX('moreSheet');admPkOpen()"><span class="material-symbols-rounded">fingerprint</span> البصمة</button>
+        <button class="xs-cancel" onclick="clX('moreSheet');doLogout()"><span class="material-symbols-rounded">logout</span> خروج</button>
       </div>
     </div>
   </div>
@@ -2066,6 +2322,7 @@ const API = "https://script.google.com/macros/s/AKfycbyiFprfbDKMwOG75eZl-V5_M7Xm
 const TOK = "NAHLA_APP_4E9C71B8A6D3F250E1AC8B37D94F6021";
 
 const TITLES = {
+ mgr: "بلال",
  rating: "تقييم الكباتن",
  live: "الرصد الميداني",
  orders: "سجل اليوم",
@@ -2503,8 +2760,13 @@ function fbLib(name) {
  });
 }
 
+const FN_REGION = {
+ managerAsk: "europe-west4",
+ managerExpenseAdd: "europe-west4"
+};
+
 function fnCall(name, payload) {
- return fbLib("functions").then(() => firebase.app().functions("europe-west1").httpsCallable(name)(payload));
+ return fbLib("functions").then(() => firebase.app().functions(FN_REGION[name] || "europe-west1").httpsCallable(name)(payload));
 }
 
 function opMod(id) {
@@ -2840,6 +3102,9 @@ async function admEnter(d, pass, via) {
  await consumeAdminToken(d.firebase_token, pass);
  document.getElementById("auth").style.display = "none";
  document.getElementById("app").classList.remove("dn");
+ try {
+  applyViewMode();
+ } catch (_) {}
  const a = document.getElementById("snd");
  a.volume = 0;
  a.play().then(() => {
@@ -3108,6 +3373,15 @@ function setupFB() {
    clEmerg();
   }
   pendCnt = np;
+  try {
+   _briefPend = np;
+   _briefLate = active.filter(o => {
+    if (itW(o) || unHeld(o[O.ID])) return false;
+    const hd = o[O.DRV] && ![ "pending_driver", "system_routing", "manual_pending" ].includes(o[O.DRV]);
+    return !hd && o[O.CREATED] && (now - new Date(o[O.CREATED]).getTime()) / 6e4 >= 5;
+   }).length;
+   if (window.briefUpdate) briefUpdate();
+  } catch (_) {}
   document.querySelectorAll(".v-ord").forEach(e => e.textContent = active.length);
   document.querySelectorAll(".v-res").forEach(e => e.textContent = [ ...new Set(active.map(o => o[O.RES])) ].length);
   updDayCounts();
@@ -4000,6 +4274,265 @@ function unHeld(id) {
   return null;
  }
 }
+
+let _briefPend = 0, _briefLate = 0, _briefExp = 0, _briefExpLoaded = false, _briefSpoken = "";
+
+function briefGreet() {
+ const h = new Date(Date.now() + 3 * 36e5).getUTCHours();
+ return h < 5 ? "تصبح على خير يا مدير" : h < 12 ? "صباح الخير يا مدير" : h < 17 ? "نهارك سعيد يا مدير" : h < 22 ? "مساء الخير يا مدير" : "سهرتك هنيّة يا مدير";
+}
+
+function briefLine(ic, col, tx, btn, act) {
+ return '<div class="brief-line"><span class="bl-ic material-symbols-rounded" style="color:' + col + '">' + ic + '</span><div class="brief-tx">' + tx + "</div>" + (btn ? '<button class="brief-go" onclick="' + act + '">' + btn + "</button>" : "") + "</div>";
+}
+
+function briefScroll() {
+ try {
+  const s = document.getElementById("rfStages");
+  if (s) s.scrollIntoView({
+   behavior: "smooth",
+   block: "center"
+  });
+ } catch (_) {}
+}
+
+window.briefHide = function() {
+ const c = document.getElementById("briefCard");
+ if (c) c.style.display = "none";
+ try {
+  sessionStorage.setItem("brief_hidden", "1");
+ } catch (_) {}
+ try {
+  speechSynthesis.cancel();
+ } catch (_) {}
+};
+
+window.briefSpeak = function() {
+ try {
+  speechSynthesis.cancel();
+  if (!_briefSpoken) return;
+  const u = new SpeechSynthesisUtterance(_briefSpoken);
+  u.lang = "ar-IQ";
+  u.rate = .98;
+  speechSynthesis.speak(u);
+ } catch (_) {}
+};
+
+window.briefGo = function(k) {
+ try {
+  if (k === "late") {
+   goTab("live");
+   RF.st = "all";
+   if (RF.fl.indexOf("ln") < 0) RF.fl.push("ln");
+   if (window.rfChanged) rfChanged();
+   briefScroll();
+  } else if (k === "pend") {
+   goTab("live");
+   RF.st = "nodrv";
+   RF.fl = [];
+   if (window.rfChanged) rfChanged();
+   briefScroll();
+  } else if (k === "done") {
+   goTab("orders");
+  } else if (k === "exp") {
+   goTab("mgr");
+   setTimeout(function() {
+    try {
+     mgrExpensePrompt();
+    } catch (_) {}
+   }, 220);
+  }
+ } catch (_) {}
+};
+
+function briefExpLoad() {
+ if (_briefExpLoaded) return;
+ _briefExpLoaded = true;
+ try {
+  const day = new Date(Date.now() + 3 * 36e5).toISOString().split("T")[0];
+  db.ref("manager_expenses/" + day).once("value").then(function(s) {
+   let t = 0;
+   s.forEach(function(ch) {
+    const v = ch.val();
+    t += Number(v && v.amount || 0);
+   });
+   if (t !== _briefExp) {
+    _briefExp = t;
+    briefUpdate();
+   }
+  }).catch(function() {});
+ } catch (_) {}
+}
+
+window.briefRefreshExp = function() {
+ _briefExpLoaded = false;
+ briefExpLoad();
+};
+
+function briefUpdate() {
+ const c = document.getElementById("briefCard");
+ if (!c) return;
+ let hidden = false;
+ try {
+  hidden = sessionStorage.getItem("brief_hidden") === "1";
+ } catch (_) {}
+ if (hidden) {
+  c.style.display = "none";
+  return;
+ }
+ briefExpLoad();
+ const q = s => document.querySelector(s), gi = id => document.getElementById(id);
+ const activeN = +((q(".v-ord") || {}).textContent || 0);
+ const drvN = +((q(".v-drv") || {}).textContent || 0);
+ const resN = +((q(".v-res") || {}).textContent || 0);
+ const doneN = +((gi("vDone") || {}).textContent || 0);
+ const L = [], say = [];
+ if (_briefLate > 0) {
+  L.push(briefLine("priority_high", "var(--rose)", "عندك <b>" + _briefLate + "</b> طلب صارله أكثر من ٥ دقائق بلا كابتن — محتاج تدخّلك هسّه.", "ورّيني", "briefGo('late')"));
+  say.push("عندك " + _briefLate + " طلبات بلا كابتن أكثر من خمس دقائق، محتاجة تدخّلك.");
+ } else if (_briefPend > 0) {
+  L.push(briefLine("schedule", "var(--amber)", "فيه <b>" + _briefPend + "</b> طلب ينتظر كابتن — النظام يشتغل عليهم.", "ورّيني", "briefGo('pend')"));
+  say.push("فيه " + _briefPend + " طلب ينتظر كابتن.");
+ } else {
+  L.push(briefLine("check_circle", "var(--jade)", "الشغل ماشي تمام — ماكو طلب متأخّر بلا كابتن.", "", ""));
+  say.push("الشغل ماشي تمام، ماكو طلب متأخّر بلا كابتن.");
+ }
+ L.push(briefLine("two_wheeler", "var(--sky)", "<b>" + drvN + "</b> كابتن بالميدان · <b>" + resN + "</b> مطعم شغّال · <b>" + activeN + "</b> طلب نشط الحين.", "", ""));
+ say.push(drvN + " كابتن بالميدان، و" + resN + " مطعم شغّال، و" + activeN + " طلب نشط.");
+ if (doneN > 0) {
+  L.push(briefLine("local_mall", "var(--violet)", "خلّصتوا <b>" + doneN + "</b> طلب اليوم 👏", "التقرير", "briefGo('done')"));
+  say.push("خلّصتوا " + doneN + " طلب اليوم.");
+ }
+ if (_briefExp > 0) {
+  L.push(briefLine("payments", "var(--fire)", "مصروفات اليوم: <b>" + _briefExp.toLocaleString("en-US") + "</b> دينار.", "سجّل", "briefGo('exp')"));
+  say.push("مصروفات اليوم " + _briefExp + " دينار.");
+ }
+ const hi = gi("briefHi");
+ if (hi) hi.textContent = briefGreet() + " 👋";
+ const bd = gi("briefBody");
+ if (bd) bd.innerHTML = L.join("");
+ _briefSpoken = briefGreet() + ". " + say.join(" ");
+ c.style.display = "block";
+}
+
+window.briefUpdate = briefUpdate;
+
+const APP_MANIFEST_URL = "app/manager-app.json";
+
+const APP_APK_READY = false;
+
+let _appInfo = null;
+
+function appCardHide() {
+ const c = document.getElementById("appCard");
+ if (c) c.style.display = "none";
+ try {
+  sessionStorage.setItem("appCardDismissed", "1");
+ } catch (_) {}
+}
+
+window.appCardHide = appCardHide;
+
+window.downloadManagerApp = function() {
+ if (!_appInfo) return;
+ try {
+  localStorage.setItem("mgrAppVerInstalled", String(_appInfo.versionCode || 0));
+ } catch (_) {}
+ const a = document.createElement("a");
+ a.href = (_appInfo.url || "app/manager.apk") + "?v=" + (_appInfo.versionCode || Date.now());
+ a.setAttribute("download", "");
+ a.rel = "noopener";
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+ setTimeout(appCardHide, 500);
+};
+
+async function appCardInit() {
+ try {
+  if (!APP_APK_READY) return;
+  if (sessionStorage.getItem("appCardDismissed")) return;
+  const isAndroid = /android/i.test(navigator.userAgent);
+  const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || (document.referrer || "").startsWith("android-app://");
+  if (!isAndroid && !standalone) return;
+  const r = await fetch(APP_MANIFEST_URL + "?v=" + Date.now());
+  if (!r.ok) return;
+  _appInfo = await r.json();
+  const vc = +_appInfo.versionCode || 0;
+  const installed = +(localStorage.getItem("mgrAppVerInstalled") || 0);
+  const card = document.getElementById("appCard");
+  if (!card) return;
+  if (standalone) {
+   if (vc > installed) {
+    card.classList.add("upd");
+    document.getElementById("appcIc").textContent = "system_update";
+    document.getElementById("appcT").textContent = "تحديثٌ جديد لتطبيق المدير";
+    document.getElementById("appcS").textContent = (_appInfo.notes ? "الجديد: " + _appInfo.notes + " · " : "") + "إصدار " + (_appInfo.versionName || vc);
+    document.getElementById("appcGo").textContent = "حدّث";
+    card.style.display = "flex";
+   }
+  } else if (isAndroid) {
+   card.classList.remove("upd");
+   document.getElementById("appcIc").textContent = "install_mobile";
+   document.getElementById("appcT").textContent = "ثبّت تطبيق المدير";
+   document.getElementById("appcS").textContent = "افتح اللوحة من شاشتك مثل تطبيق — ويتحدّث تلقائياً";
+   document.getElementById("appcGo").textContent = "ثبّت";
+   card.style.display = "flex";
+  }
+ } catch (_) {}
+}
+
+window.appCardInit = appCardInit;
+
+document.addEventListener("DOMContentLoaded", () => {
+ setTimeout(appCardInit, 1400);
+});
+
+var VIEW_VP_AUTO = "width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover";
+
+var VIEW_VP_DESK = "width=1024,viewport-fit=cover";
+
+function _viewMode() {
+ var m;
+ try {
+  m = localStorage.getItem("viewMode");
+ } catch (_) {}
+ return m === "desktop" ? "desktop" : "auto";
+}
+
+function _viewAuthed() {
+ var ap = document.getElementById("app");
+ return !!(ap && !ap.classList.contains("dn"));
+}
+
+function _viewSetVp() {
+ var m = document.querySelector('meta[name="viewport"]');
+ if (m) m.setAttribute("content", _viewMode() === "desktop" && _viewAuthed() ? VIEW_VP_DESK : VIEW_VP_AUTO);
+}
+
+function applyViewMode() {
+ _viewSetVp();
+ var desk = _viewMode() === "desktop";
+ document.querySelectorAll(".viewtog-ic").forEach(function(e) {
+  e.textContent = desk ? "smartphone" : "desktop_windows";
+ });
+ document.querySelectorAll(".viewtog").forEach(function(b) {
+  b.title = desk ? "ارجع لعرض الهاتف" : "اعرض بحجم سطح المكتب";
+ });
+}
+
+function toggleView() {
+ try {
+  localStorage.setItem("viewMode", _viewMode() === "desktop" ? "auto" : "desktop");
+ } catch (_) {}
+ applyViewMode();
+}
+
+window.toggleView = toggleView;
+
+_viewSetVp();
+
+document.addEventListener("DOMContentLoaded", applyViewMode);
 
 function unLoad() {
  if (_unBusy || _unMap && Date.now() - _unAt < 6e5) return;
@@ -6487,6 +7020,7 @@ const RATE_DEF = {
  acc: [ 0, 0, 0 ],
  acc_min_off: 5,
  acc_drop: 0,
+ acc_drop_t: 1,
  drop: 1
 };
 
@@ -6525,7 +7059,7 @@ function rateTier(r, c) {
   if (r.n >= q[0] && r.d >= q[1] && r.h >= q[2] && ok(i)) t = i + 1;
  });
  if (t === 0 && r.pk >= c.pk[0] && r.d >= c.pk[1] && ok(0)) t = 1;
- if (t >= 1 && c.acc_drop > 0 && r.acc != null && r.acc < c.acc_drop) t -= 1;
+ if (t >= Math.max(1, Number(c.acc_drop_t) || 1) && c.acc_drop > 0 && r.acc != null && r.acc < c.acc_drop) t -= 1;
  return Math.max(0, t - r.nos * c.drop);
 }
 
@@ -6604,7 +7138,7 @@ window.rateRender = function() {
   bon += r.bonus;
  });
  const tile = (i, cls) => `<div class="ak ${cls}"><div class="ak-ic">${RATE_T[i][0]}</div><div class="ak-n">${cnt[i]}</div><div class="ak-l">${RATE_T[i][1]}</div></div>`;
- document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + `<div class="ak"><div class="ak-ic">💵</div><div class="ak-n">${Math.round(bon).toLocaleString("en")}</div><div class="ak-l">مكافآت الأسبوع (د.ع)</div></div>`;
+ document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">payments</span></div><div class="ak-n">${Math.round(bon).toLocaleString("en")}</div><div class="ak-l">مكافآت الأسبوع (د.ع)</div></div>`;
  document.getElementById("rateFbar").innerHTML = `<button class="fp${rateF < 0 ? " on" : ""}" onclick="rateSetF(-1)">الكلّ ${rateRows.length}</button>` + [ 3, 2, 1, 0, 4 ].map(i => `<button class="fp${rateF === i ? " on" : ""}" onclick="rateSetF(${i})">${RATE_T[i][0]} ${RATE_T[i][1]} ${cnt[i]}</button>`).join("");
  const q = (document.getElementById("rateSch").value || "").trim();
  const L = rateRows.filter(r => (rateF < 0 || r.t === rateF) && (!q || r.name.indexOf(q) > -1 || r.p.indexOf(q.replace(/^0/, "")) > -1)).sort((a, b) => (b.t === 4 ? -1 : b.t) - (a.t === 4 ? -1 : a.t) || b.n - a.n);
@@ -8525,6 +9059,7 @@ window.goTab = function(name) {
     if (name === "drivers" && gD) filtEnt("DRV");
     if (name === "insurance") insStart();
     if (name === "rating") rateStart();
+    if (name === "mgr") mgrInit();
     if (name === "posbridge") pbStart();
     if (name === "advisor") advStart();
     if (name === "opsblock") obStart();
@@ -10902,6 +11437,323 @@ function renderStaffLog() {
  c.innerHTML = html;
 }
 
+function _perfAgo(t) {
+ const m = sinceMin(t);
+ if (m >= 999999) return "—";
+ return m < 1 ? "الآن" : m < 60 ? `قبل ${m} دق` : m < 1440 ? `قبل ${Math.floor(m / 60)} س` : `قبل ${Math.floor(m / 1440)} يوم`;
+}
+
+function perfFillLoc(n) {
+ const box = document.getElementById("perfLoc");
+ if (!box) return;
+ box.dataset.ph = n;
+ db.ref("drivers_locations/" + n).once("value").then(s => {
+  if (box.dataset.ph !== n) return;
+  const v = s.val() || null;
+  if (!v) {
+   box.innerHTML = `<div style="text-align:center;color:var(--ink4);font-size:.74rem;padding:8px">📍 لا سجلّ موقعٍ لهذا الموظّف (لم يفتح تطبيق الكابتن)</div>`;
+   return;
+  }
+  const hasGps = typeof v.lat === "number" && typeof v.lng === "number";
+  const t = v.last_update || v.status_at || v.web_at || null;
+  const mapBtn = hasGps ? `<a href="https://www.openstreetmap.org/?mlat=${v.lat}&mlon=${v.lng}#map=17/${v.lat}/${v.lng}" target="_blank" rel="noopener" style="text-decoration:none;font-weight:800;color:var(--sky)">🗺️ افتح على الخريطة</a>` : "";
+  box.innerHTML = `\n      <div style="font-weight:800;color:var(--ink);font-size:.82rem;margin:4px 0 6px">📍 آخر موقعٍ وجهاز</div>\n      <div style="background:var(--base2);border:1px solid var(--line2);border-radius:12px;padding:10px 12px">\n        <div class="dm-row" style="margin-bottom:6px">\n          <div class="dm-it">🛰️ ${hasGps ? `آخر موقع: ${_perfAgo(t)}` : "بلا إحداثيّات"}</div>\n          <div class="dm-it" style="font-size:.6rem">${t ? esc(fmtDateTime(t)) : "—"}</div>\n        </div>\n        ${hasGps ? `<div class="dm-it" style="width:100%;direction:ltr;font-size:.64rem;margin-bottom:6px">${(+v.lat).toFixed(5)}, ${(+v.lng).toFixed(5)}</div>` : ""}\n        <div class="dm-row" style="margin-bottom:6px">\n          <div class="dm-it">${v.shift_start ? "🕐 شفت: " + fmtTime(v.shift_start) : "🕐 لا شفت"}</div>\n          <div class="dm-it">${v.ver ? "📱 إصدار " + esc(String(v.ver)) : v.src ? "📱 " + esc(String(v.src)) : "📱 —"}</div>\n        </div>\n        ${mapBtn ? `<div style="text-align:center;margin-top:2px">${mapBtn}</div>` : ""}\n      </div>`;
+ }).catch(() => {
+  if (box.dataset.ph === n) box.innerHTML = `<div style="text-align:center;color:var(--rose);font-size:.74rem;padding:8px">تعذّر جلب الموقع</div>`;
+ });
+}
+
+const MGR_CHIPS = [ {
+ ic: "summarize",
+ lbl: "ملخّص اليوم",
+ q: "اعطيني ملخص سريع عن وضع اليوم"
+}, {
+ ic: "two_wheeler",
+ lbl: "الكباتن الآن",
+ q: "كم كابتن متصل الحين وكم طلب نشط؟"
+}, {
+ ic: "workspace_premium",
+ lbl: "أفضل ليدر",
+ q: "منو أنشط ليدر اليوم؟"
+}, {
+ ic: "payments",
+ lbl: "مصروفات اليوم",
+ q: "شكد المصروفات المسجّلة اليوم؟"
+}, {
+ ic: "edit_note",
+ lbl: "تسجيل مصروف",
+ act: "expense"
+} ];
+
+let _mgrBusy = false, _mgrMsgSeq = 0, _mgrVoiceTurn = false, _mgrExpSeq = 0;
+
+function mgrInit() {
+ if (!window._mgrChipsBuilt) {
+  const html = MGR_CHIPS.map((c, i) => `<button type="button" class="gem-chip" onclick="mgrChipTap(${i})"><span class="material-symbols-rounded">${c.ic}</span>${esc(c.lbl)}</button>`).join("");
+  const g = document.getElementById("mgrChipsGreet");
+  if (g) g.innerHTML = html;
+  const r = document.getElementById("mgrChipsRow");
+  if (r) r.innerHTML = html;
+  window._mgrChipsBuilt = true;
+ }
+ mgrVoiceInit();
+ const i = document.getElementById("mgrInput");
+ if (i) setTimeout(() => i.focus(), 60);
+}
+
+window.mgrChipTap = function(i) {
+ const c = MGR_CHIPS[i];
+ if (!c) return;
+ if (c.act === "expense") {
+  mgrExpensePrompt();
+  return;
+ }
+ const inp = document.getElementById("mgrInput");
+ if (inp) inp.value = c.q;
+ mgrAsk();
+};
+
+function mgrEnsureStarted() {
+ const g = document.getElementById("mgrGreet"), m = document.getElementById("mgrMsgs"), r = document.getElementById("mgrChipsRow");
+ if (g && g.style.display !== "none") {
+  g.style.display = "none";
+  if (m) m.style.display = "flex";
+  if (r) r.style.display = "flex";
+ }
+}
+
+function mgrScrollBottom() {
+ const s = document.getElementById("mgrScroll");
+ if (s) s.scrollTop = s.scrollHeight;
+}
+
+function mgrAppendMsg(role, html, cls) {
+ mgrEnsureStarted();
+ const m = document.getElementById("mgrMsgs");
+ if (!m) return null;
+ const id = "gm" + ++_mgrMsgSeq;
+ if (role === "u") m.insertAdjacentHTML("beforeend", `<div class="gem-msg u" id="${id}">${html}</div>`); else m.insertAdjacentHTML("beforeend", `<div class="gem-msg a ${cls || ""}" id="${id}"><div class="gem-a-ic"></div><div class="gem-a-txt">${html}</div></div>`);
+ mgrScrollBottom();
+ return id;
+}
+
+window.mgrExit = function() {
+ try {
+  mgrVoiceStop();
+ } catch (_) {}
+ goTab("live");
+};
+
+window.mgrNewChat = function() {
+ const g = document.getElementById("mgrGreet"), m = document.getElementById("mgrMsgs"), r = document.getElementById("mgrChipsRow");
+ if (m) {
+  m.innerHTML = "";
+  m.style.display = "none";
+ }
+ if (r) r.style.display = "none";
+ if (g) g.style.display = "flex";
+ try {
+  mgrVoiceStop();
+ } catch (_) {}
+ const i = document.getElementById("mgrInput");
+ if (i) {
+  i.value = "";
+  i.focus();
+ }
+};
+
+window.mgrAsk = async function() {
+ const i = document.getElementById("mgrInput");
+ if (!i) return;
+ const q = (i.value || "").trim();
+ const isVoice = _mgrVoiceTurn;
+ _mgrVoiceTurn = false;
+ if (q.length < 2) {
+  i.focus();
+  return;
+ }
+ if (_mgrBusy) return;
+ _mgrBusy = true;
+ i.value = "";
+ mgrAppendMsg("u", esc(q));
+ const wid = mgrAppendMsg("a", "… يفكّر", "think");
+ try {
+  const r = await fnCall("managerAsk", {
+   q: q
+  });
+  const d = r && r.data || {};
+  const w = document.getElementById(wid);
+  if (w) {
+   w.classList.remove("think");
+   const txt = d.success ? d.answer : "ما كدرت أجاوب الحين، جرّب مرّة ثانية.";
+   const t = w.querySelector(".gem-a-txt");
+   if (t) t.innerHTML = esc(txt).replace(/\n/g, "<br>");
+   if (d.success && isVoice) mgrSpeak(txt);
+  }
+ } catch (e) {
+  const w = document.getElementById(wid);
+  const msg = e && (e.message || e.code) || "خطأ";
+  if (w) {
+   w.classList.remove("think");
+   w.classList.add("err");
+   const t = w.querySelector(".gem-a-txt");
+   if (t) t.textContent = "تعذّر الاتصال بالمساعد — " + String(msg).slice(0, 140);
+  }
+ } finally {
+  _mgrBusy = false;
+  const i2 = document.getElementById("mgrInput");
+  if (i2) i2.focus();
+ }
+};
+
+window.mgrExpensePrompt = function() {
+ const n = ++_mgrExpSeq;
+ const cats = [ "وقود", "صيانة", "رواتب", "إيجار", "أخرى" ];
+ const catsHtml = cats.map((c, i) => `<button type="button" class="gem-mini-cat${i === 0 ? " on" : ""}" data-exp="${n}" data-cat="${esc(c)}" onclick="mgrExpCatPick(${n},this)">${esc(c)}</button>`).join("");
+ const html = `تمام، سجّل المصروف:\n    <div class="gem-mini" id="gexp${n}">\n      <input type="number" inputmode="decimal" placeholder="المبلغ (د.ع)" id="gexpA${n}">\n      <div class="gem-mini-cats">${catsHtml}</div>\n      <input type="text" placeholder="ملاحظة (اختياري)" id="gexpN${n}">\n      <button type="button" class="gem-mini-go" id="gexpGo${n}" onclick="mgrExpenseSend(${n})">💾 تسجيل</button>\n    </div>`;
+ mgrAppendMsg("a", html);
+ setTimeout(() => {
+  const a = document.getElementById("gexpA" + n);
+  if (a) a.focus();
+ }, 60);
+};
+
+window.mgrExpCatPick = function(n, el) {
+ document.querySelectorAll('.gem-mini-cat[data-exp="' + n + '"]').forEach(b => b.classList.remove("on"));
+ el.classList.add("on");
+};
+
+window.mgrExpenseSend = async function(n) {
+ const box = document.getElementById("gexp" + n);
+ if (!box) return;
+ const amtEl = document.getElementById("gexpA" + n), noteEl = document.getElementById("gexpN" + n);
+ const catEl = box.querySelector(".gem-mini-cat.on");
+ const amount = Math.round(Number(amtEl && amtEl.value));
+ if (!amount || amount <= 0) {
+  toast("اكتب مبلغاً صحيحاً", "e");
+  if (amtEl) amtEl.focus();
+  return;
+ }
+ const btn = document.getElementById("gexpGo" + n);
+ if (btn) {
+  btn.disabled = true;
+  btn.textContent = "… جارٍ الحفظ";
+ }
+ const noteV = (noteEl && noteEl.value || "").trim(), catV = catEl ? catEl.dataset.cat : "أخرى";
+ try {
+  const r = await fnCall("managerExpenseAdd", {
+   amount: amount,
+   note: noteV,
+   category: catV
+  });
+  const d = r && r.data || {};
+  if (d.success) {
+   box.outerHTML = `✅ تسجّل مصروف <b>${Number(d.amount).toLocaleString("en-US")}</b> د.ع — ${esc(d.category)}${noteV ? " (" + esc(noteV) + ")" : ""}`;
+   mgrScrollBottom();
+   try {
+    logAudit("mgrExpense", "مصروف: " + Number(d.amount).toLocaleString("en-US") + " د.ع — " + d.category + (noteV ? " (" + noteV + ")" : ""));
+   } catch (_) {}
+   try {
+    briefRefreshExp();
+   } catch (_) {}
+  } else {
+   if (btn) {
+    btn.disabled = false;
+    btn.textContent = "💾 تسجيل";
+   }
+   toast("تعذّر التسجيل، جرّب مرّةً أخرى", "e");
+  }
+ } catch (e) {
+  if (btn) {
+   btn.disabled = false;
+   btn.textContent = "💾 تسجيل";
+  }
+  toast("تعذّر الاتصال — " + (e && (e.message || e.code) || ""), "e");
+ }
+};
+
+let _mgrRecog = null, _mgrRecOn = false, _mgrVoiceSupported = false, _mgrSpeakOn = true;
+
+function mgrVoiceInit() {
+ const mic = document.getElementById("mgrMicBtn");
+ if (!mic) return;
+ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+ _mgrVoiceSupported = !!SR;
+ if (!_mgrVoiceSupported) {
+  mic.style.display = "none";
+  return;
+ }
+ if (_mgrRecog) return;
+ _mgrRecog = new SR;
+ _mgrRecog.lang = "ar-IQ";
+ _mgrRecog.interimResults = false;
+ _mgrRecog.maxAlternatives = 1;
+ _mgrRecog.onresult = function(ev) {
+  const txt = ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript;
+  if (txt) {
+   const i = document.getElementById("mgrInput");
+   if (i) i.value = txt;
+   _mgrVoiceTurn = true;
+   mgrAsk();
+  }
+ };
+ _mgrRecog.onerror = function(ev) {
+  _mgrRecOn = false;
+  mgrMicPaint();
+  if (ev && ev.error === "not-allowed") toast("لازم تسمح بالميكروفون من إعدادات المتصفّح", "e"); else if (ev && ev.error !== "no-speech" && ev.error !== "aborted") toast("تعذّر التسجيل الصوتيّ", "e");
+ };
+ _mgrRecog.onend = function() {
+  _mgrRecOn = false;
+  mgrMicPaint();
+ };
+}
+
+function mgrMicPaint() {
+ const mic = document.getElementById("mgrMicBtn");
+ if (!mic) return;
+ mic.classList.toggle("rec", _mgrRecOn);
+ mic.innerHTML = _mgrRecOn ? '<span class="material-symbols-rounded">stop</span>' : '<span class="material-symbols-rounded">mic</span>';
+}
+
+window.mgrMicToggle = function() {
+ if (!_mgrVoiceSupported || !_mgrRecog) return;
+ if (_mgrRecOn) {
+  _mgrRecog.stop();
+  return;
+ }
+ try {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+ } catch (_) {}
+ try {
+  _mgrRecog.start();
+  _mgrRecOn = true;
+  mgrMicPaint();
+ } catch (e) {
+  _mgrRecOn = false;
+  mgrMicPaint();
+ }
+};
+
+function mgrSpeak(text) {
+ if (!_mgrSpeakOn || !("speechSynthesis" in window)) return;
+ try {
+  const u = new SpeechSynthesisUtterance(String(text).slice(0, 600));
+  u.lang = "ar-IQ";
+  u.rate = 1.02;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+ } catch (_) {}
+}
+
+function mgrVoiceStop() {
+ try {
+  if (_mgrRecog && _mgrRecOn) _mgrRecog.stop();
+ } catch (_) {}
+ try {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+ } catch (_) {}
+}
+
 window.opStaffPerf = function(phone) {
  const n = nP(phone);
  const emp = staffRoster.find(e => nP(e.phone) === n);
@@ -10921,8 +11773,9 @@ window.opStaffPerf = function(phone) {
   WITHDRAW: "↩"
  };
  let recentHtml = recent.length ? recent.map(e => `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line2)"><span>${icoMap[e.action] || "⚡"}</span><span style="flex:1;font-size:.74rem;font-weight:700;color:var(--ink3)">${esc(e.details || e.action)}</span><span style="font-size:.64rem;color:var(--ink4)">${fmtTime(e.timestamp)}</span></div>`).join("") : `<div style="text-align:center;color:var(--ink4);font-size:.78rem;padding:14px">لا أفعال بعد</div>`;
- document.getElementById("perfBody").innerHTML = `\n    <div style="text-align:center;margin-bottom:14px">\n      <span class="dr-rt ${rt.cls}" style="font-size:.82rem">${rt.ic} ${rt.lbl}</span>\n      <div style="margin-top:8px">${onlineBadge}</div>\n    </div>\n    <div class="dm-row" style="margin-bottom:8px">\n      <div class="dm-it">🕐 الدخول: ${fmtTime(sess.login_time)}</div>\n      <div class="dm-it">⚡ آخر نشاط: ${fmtTime(sess.last_activity)}</div>\n    </div>\n    <div class="arch-kpi" style="grid-template-columns:repeat(2,1fr);margin-bottom:14px">\n      <div class="ak akb"><div class="ak-n" style="font-size:1.3rem">${st.counts.ASSIGN}</div><div class="ak-l">تعيين قسري</div></div>\n      <div class="ak akg"><div class="ak-n" style="font-size:1.3rem">${st.counts.COMPLETE}</div><div class="ak-l">إكمال طلب</div></div>\n      <div class="ak aka"><div class="ak-n" style="font-size:1.3rem">${st.counts.WITHDRAW}</div><div class="ak-l">سحب طلب</div></div>\n      <div class="ak akr"><div class="ak-n" style="font-size:1.3rem">${st.counts.DELETE}</div><div class="ak-l">حذف طلب</div></div>\n    </div>\n    <div style="font-weight:800;color:var(--ink);font-size:.82rem;margin-bottom:6px">📜 آخر 10 أفعال</div>\n    <div style="background:var(--base2);border-radius:12px;padding:6px 12px;border:1px solid var(--line2)">${recentHtml}</div>`;
+ document.getElementById("perfBody").innerHTML = `\n    <div style="text-align:center;margin-bottom:14px">\n      <span class="dr-rt ${rt.cls}" style="font-size:.82rem">${rt.ic} ${rt.lbl}</span>\n      <div style="margin-top:8px">${onlineBadge}</div>\n    </div>\n    <div class="dm-row" style="margin-bottom:8px">\n      <div class="dm-it">🕐 الدخول: ${fmtTime(sess.login_time)}</div>\n      <div class="dm-it">⚡ آخر نشاط: ${fmtTime(sess.last_activity)}</div>\n    </div>\n    ${sess.online !== true && sess.logout_time ? `<div class="dm-it" style="width:100%;margin-bottom:8px">🔴 آخر خروج: ${esc(fmtDateTime(sess.logout_time))}</div>` : ""}\n    <div id="perfLoc" style="margin-bottom:12px"><div style="text-align:center;color:var(--ink4);font-size:.72rem;padding:8px">📍 جارٍ تحميل الموقع…</div></div>\n    <div class="arch-kpi" style="grid-template-columns:repeat(2,1fr);margin-bottom:14px">\n      <div class="ak akb"><div class="ak-n" style="font-size:1.3rem">${st.counts.ASSIGN}</div><div class="ak-l">تعيين قسري</div></div>\n      <div class="ak akg"><div class="ak-n" style="font-size:1.3rem">${st.counts.COMPLETE}</div><div class="ak-l">إكمال طلب</div></div>\n      <div class="ak aka"><div class="ak-n" style="font-size:1.3rem">${st.counts.WITHDRAW}</div><div class="ak-l">سحب طلب</div></div>\n      <div class="ak akr"><div class="ak-n" style="font-size:1.3rem">${st.counts.DELETE}</div><div class="ak-l">حذف طلب</div></div>\n    </div>\n    <div style="font-weight:800;color:var(--ink);font-size:.82rem;margin-bottom:6px">📜 آخر 10 أفعال</div>\n    <div style="background:var(--base2);border-radius:12px;padding:6px 12px;border:1px solid var(--line2)">${recentHtml}</div>`;
  opMod("staffPerfMod");
+ perfFillLoc(n);
 };
 
 window.opStaffAdd = function() {
@@ -11307,7 +12160,7 @@ function admUiBusy() {
  return !!document.querySelector(".xs-bg.open,.mbg.open");
 }
 
-const MORE_TABS = [ [ "live", "🗺", "الميدان" ], [ "orders", "📊", "التقارير" ], [ "restaurants", "🍽", "المطاعم" ], [ "drivers", "🛵", "الأسطول" ], [ "advisor", "🐳", "مستشارك", "bnAdvDot" ], [ "staff", "🧑‍💼", "الموظفين", "bnStaffDot" ], [ "aiops", "⚡", "القيادة" ], [ "audit", "📋", "السجلّ" ], [ "clearing", "🧾", "التصفير", "bnClrDot", "nbClrDot" ], [ "posbridge", "🖨", "الطابعة", "", "nbPbDot" ], [ "insurance", "🛡", "التأمين", "", "nbInsDot" ], [ "rating", "🏅", "التقييم" ], [ "ittihad", "🏪", "الاتحاد", "", "nbIttDot" ], [ "opsblock", "⛔", "الإيقاف", "bnObDot", "nbObDot" ] ];
+const MORE_TABS = [ [ "live", "radar", "الميدان" ], [ "orders", "receipt_long", "التقارير" ], [ "restaurants", "restaurant", "المطاعم" ], [ "drivers", "two_wheeler", "الأسطول" ], [ "advisor", "support_agent", "مستشارك", "bnAdvDot" ], [ "staff", "manage_accounts", "الموظفين", "bnStaffDot" ], [ "aiops", "bolt", "القيادة" ], [ "audit", "fact_check", "السجلّ" ], [ "clearing", "receipt", "التصفير", "bnClrDot", "nbClrDot" ], [ "posbridge", "print", "الطابعة", "", "nbPbDot" ], [ "insurance", "shield", "التأمين", "", "nbInsDot" ], [ "rating", "workspace_premium", "التقييم" ], [ "mgr", "waving_hand", "بلال" ], [ "ittihad", "storefront", "الاتحاد", "", "nbIttDot" ], [ "opsblock", "block", "الإيقاف", "bnObDot", "nbObDot" ] ];
 
 const MAIN_TABS = {
  live: 1,
@@ -11324,7 +12177,7 @@ function moreDotOf(t) {
 }
 
 window.moreOpen = function() {
- document.getElementById("moreGrid").innerHTML = MORE_TABS.map(t => `<button class="more-it${_curTab === t[0] ? " on" : ""}" onclick="clX('moreSheet');goTab('${t[0]}')"><span class="mi-ic">${t[1]}</span>${t[2]}<span class="mi-dot${moreDotOf(t) ? " on" : ""}"></span></button>`).join("");
+ document.getElementById("moreGrid").innerHTML = MORE_TABS.map(t => `<button class="more-it${_curTab === t[0] ? " on" : ""}" onclick="clX('moreSheet');goTab('${t[0]}')"><span class="mi-ic material-symbols-rounded">${t[1]}</span>${t[2]}<span class="mi-dot${moreDotOf(t) ? " on" : ""}"></span></button>`).join("");
  document.getElementById("moreSheet").classList.add("open");
 };
 

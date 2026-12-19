@@ -12233,6 +12233,10 @@ function nightNow_(src) {
   if (!(y > 0)) return null;
   const ai = nf.ai === undefined || nf.ai === null ? 1 : Number(nf.ai);
   if (src === "ai" && !(ai >= 1)) return null;
+  if (nf.x) {
+   const me = normalizeSystemPhone(regPhone || JSON.parse(localStorage.getItem("hut_res_session") || "{}").phone || "");
+   if (me && String(nf.x).split(",").indexOf(me) > -1) return null;
+  }
   const now = resNow(), h = new Date(now + 3 * 36e5).getUTCHours(), f = Math.round(Number(nf.f)), t = Math.round(Number(nf.t));
   const ok = x => Number.isInteger(x) && x >= 0 && x <= 23;
   const win = ok(f) && ok(t) && f !== t && (f < t ? h >= f && h < t : h >= f || h < t);
