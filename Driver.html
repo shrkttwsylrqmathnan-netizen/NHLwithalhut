@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.79-NahlaAdd";
+const CURRENT_APP_VERSION = "34.80-NahlaRcpt";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -8605,7 +8605,9 @@ function renderOrders() {
   const tags = _fw ? `<span class="pill p-warn">${o.fwd.way ? "🛵 على طريقك" : "⏭️ طلبك التالي"}</span>` : dbl ? `<span class="pill p-warn">🔥 مزدوج (${idx + 1}/${active.length})</span>` : "";
   const _rnTx = !o.readyForPickup && o.state !== "picked_up" ? resNeedTxt_(o.resNeed, srvNow()) : "";
   const ready = o.readyForPickup ? `<div class="ready">${ICO.bell}<span class="ready-t">🍽️ الطلبية جاهزة — توجّه للاستلام!</span></div>` : _rnTx ? `<div class="ready" style="background:#fff7ed;color:#9a3412">${ICO.clk}<span class="ready-t">🍳 ${esc(_rnTx)}</span></div>` : "";
-  const photo = o.photoUrl && /^https:\/\//.test(String(o.photoUrl)) ? `<button class="tbb" data-receipt="${esc(o.photoUrl)}" onclick="openReceipt(this.dataset.receipt)">${ICO.img}<span>صورة الوصل</span></button>` : "";
+  let photo = o.photoUrl && /^https:\/\//.test(String(o.photoUrl)) ? `<button class="tbb" data-receipt="${esc(o.photoUrl)}" onclick="openReceipt(this.dataset.receipt)">${ICO.img}<span>صورة الوصل</span></button>` : "";
+  const _rc = isItt ? ittRcpt_(o) : null;
+  if (_rc && _rc.items.length) photo = `<button class="tbb" onclick="openIttRcpt('${sid(o.id)}')">${ICO.img}<span>الوصل · ${_rc.n} ${_rc.n === 1 ? "صنف" : "أصناف"}</span></button>`;
   if (!o.resArea) enrichOrder(o);
   const S = cardStops_(o), aName = String(o.area || "").split("(")[0].trim() || String(o.area || "");
   const pinLL = cpin ? {
@@ -8621,7 +8623,8 @@ function renderOrders() {
   const areaQ = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(aName + " كركوك");
   const centerB = `<button class="mb dim" onclick="openLink('${jss(areaQ)}')">${ICO.map}مركز المنطقة</button>`;
   const locBox = pinLL ? `<div class="okb">${ICO.pin}<span>موقع الزبون دقيق</span></div>` : waT ? `<div class="wbox"><div class="wbox-t">الزبون بدون موقع على الخريطة. ${S.cur === "cust" ? "اطلبه منه الآن قبل ما توصل المنطقة." : "اطلبه منه الآن حتى يكون جاهزاً بعد الاستلام."}</div><button class="askb" onclick="askLoc('${jss(waT)}','${jss(o.resName)}')">${ICO.pin}اطلب موقعه</button></div>` : ctel ? `<div class="wbox"><div class="wbox-t">الزبون بدون موقع على الخريطة. اتصل بيه واسأله عن العنوان.</div><button class="askb" onclick="openLink('tel:${ctel}')">${ICO.call}اتصل بالزبون</button></div>` : `<div class="nophone">لا يوجد رقم للزبون — اسأل المطعم</div>`;
-  const custHd = `<div class="stn-n">${esc(aName)}</div>${detShow ? `<div class="stn-a">${esc(detShow).replace(/@[A-Za-z0-9._]{3,35}/g, u => '<span dir="ltr">' + u + "</span>")}</div>` : ""}`;
+  const detCard = _rc && _rc.items.length ? ittRcptCard_(_rc) : "";
+  const custHd = `<div class="stn-n">${esc(aName)}</div>${detCard ? detCard : detShow ? `<div class="stn-a">${esc(detShow).replace(/@[A-Za-z0-9._]{3,35}/g, u => '<span dir="ltr">' + u + "</span>")}</div>` : ""}`;
   let stops;
   if (sup) stops = supRoute(o, sup, rpn, rwa, mp); else if (S.cur === "res") {
    const eRC = pinLL ? navEta_(o.resLat, o.resLng, pinLL.lat, pinLL.lng) : null;
@@ -9661,6 +9664,204 @@ document.addEventListener("keydown", e => {
  }
 });
 
+const ITT_RC_END = "(?=\\s*(?:•|📝|📍|📌|➕|🎁|👥|الهاتف:|\\n|$))";
+
+function ittRcpt_(o) {
+ const det = String(o && o.details || "");
+ if (!/اتحاد المتاجر/.test(det)) return null;
+ const N = s => Number(String(s || "").replace(/[^\d]/g, "")) || 0, T = s => String(s || "").replace(/\s+/g, " ").trim();
+ const items = [], one = (s, add) => {
+  const m = String(s).match(/^\s*(\d+)\s*×\s*(.+?)\s*\(([\d,]+)\)\s*$/u);
+  if (m) items.push({
+   q: N(m[1]),
+   n: T(m[2]),
+   a: N(m[3]),
+   add: !!add
+  });
+ };
+ const reI = new RegExp("•\\s*(\\d+\\s*×\\s*.+?\\s*\\([\\d,]+\\))" + ITT_RC_END, "gmu");
+ let m;
+ while (m = reI.exec(det)) one(m[1], false);
+ const reA = new RegExp("➕[^:\\n]*:\\s*(.+?)(?=\\s*(?:📌|➕|\\n|$))", "gmu");
+ while (m = reA.exec(det)) String(m[1]).split(/\s+·\s+/).forEach(s => one(s, true));
+ const h = det.match(/يدفع\s*([\d,]+)\s*\(الطلب\s*([\d,]+)\s*\+\s*التوصيل\s*([\d,]+)(?:\s*لـ\s*([\d.]+)\s*كم)?\)/u);
+ const fee = h ? N(h[3]) : N((String(o.area || "").match(/توصيل:\s*([\d,]+)/) || [])[1]);
+ const sum = items.reduce((s, i) => s + i.a, 0), sub = Number(o.price) > 0 ? Number(o.price) : sum;
+ const g = re => {
+  const x = det.match(new RegExp(re + "\\s*(.+?)" + ITT_RC_END, "mu"));
+  return x ? T(x[1]) : "";
+ };
+ const ph = det.match(/الهاتف:\s*[\d\s+]+(?:\|\s*(.+?))?\s*(\(المستلم\))?(?=\s*(?:•|📝|📍|📌|➕|👥|\n|$))/u);
+ const nm = ph && ph[1] ? T(ph[1]) : "", rcv = !!(ph && ph[2]);
+ return {
+  store: T(o.resName) || "المتجر",
+  items: items,
+  n: items.length,
+  sub: sub,
+  fee: fee,
+  km: h && h[4] ? h[4] : "",
+  total: sub + fee,
+  add: items.some(i => i.add),
+  name: nm,
+  rcv: rcv,
+  note: g("📝\\s*ملاحظة:"),
+  lm: g("📍\\s*علامة دالّة:"),
+  disc: /🎁/.test(det) ? g("🎁") : ""
+ };
+}
+
+function ittRcptCard_(r) {
+ const f = n => Number(n || 0).toLocaleString("en-US"), L = [];
+ if (r.rcv) L.push("👥 المستلم" + (r.name ? ": " + r.name : "") + " — يدفع نقداً عند الباب"); else if (r.name) L.push("👤 " + r.name);
+ L.push("💵 يستلم من الزبون " + f(r.total) + " د.ع" + (r.add ? " (مع الإضافة)" : ""));
+ if (r.note) L.push("📝 " + r.note);
+ if (r.lm) L.push("📍 " + r.lm);
+ if (r.disc) L.push("🎁 " + r.disc);
+ return '<div class="stn-a">' + L.map(esc).join("<br>") + "</div>";
+}
+
+async function ittRcptImg_(r, id) {
+ try {
+  if (document.fonts && document.fonts.load) await Promise.race([ Promise.all([ document.fonts.load("900 22px Cairo"), document.fonts.load("600 15px Cairo") ]), new Promise(z => setTimeout(z, 1500)) ]);
+ } catch (_) {}
+ const W = 380, P = 22, S = Math.min(3, Math.max(2, window.devicePixelRatio || 2)), FF = "Cairo, 'Segoe UI', Tahoma, sans-serif";
+ const c = document.createElement("canvas"), x = c.getContext("2d"), ops = [];
+ let y = P;
+ const ft = (w, s) => w + " " + s + "px " + FF, f = n => Number(n || 0).toLocaleString("en-US");
+ const wrap = (t, font, mw) => {
+  x.font = font;
+  const out = [];
+  let cur = "";
+  String(t).split(/\s+/).forEach(w => {
+   const tr = cur ? cur + " " + w : w;
+   if (!cur || x.measureText(tr).width <= mw) cur = tr; else {
+    out.push(cur);
+    cur = w;
+   }
+  });
+  if (cur) out.push(cur);
+  return out.length ? out : [ "" ];
+ };
+ const center = (t, font, lh, col, ltr) => {
+  wrap(t, font, W - 2 * P).forEach(ln => {
+   ops.push({
+    t: ln,
+    font: font,
+    al: "center",
+    x: W / 2,
+    y: y + lh * .72,
+    col: col,
+    ltr: ltr
+   });
+   y += lh;
+  });
+ };
+ const row = (rt, lt, font, lh, col) => {
+  x.font = font;
+  const lw = lt ? x.measureText(lt).width + 16 : 0;
+  wrap(rt, font, W - 2 * P - lw).forEach((ln, i) => {
+   ops.push({
+    t: ln,
+    font: font,
+    al: "right",
+    x: W - P,
+    y: y + lh * .72,
+    col: col
+   });
+   if (!i && lt) ops.push({
+    t: lt,
+    font: font,
+    al: "left",
+    x: P,
+    y: y + lh * .72,
+    col: col,
+    ltr: /^[\d,.\s]+$/.test(lt) ? 1 : 0
+   });
+   y += lh;
+  });
+ };
+ const line = dash => {
+  y += 6;
+  ops.push({
+   ln: 1,
+   dash: dash,
+   y: y
+  });
+  y += 10;
+ };
+ center("اتحاد المتاجر", ft(700, 14), 22, "#555");
+ center(r.store, ft(900, 23), 34, "#111");
+ center("#" + id, ft(600, 12), 20, "#777", 1);
+ line(1);
+ r.items.filter(i => !i.add).forEach(i => row(i.q + " × " + i.n, f(i.a), ft(700, 16), 27));
+ if (r.add) {
+  y += 4;
+  row("أضافها الزبون بعد القبول", "", ft(800, 13), 22, "#8a5a00");
+  r.items.filter(i => i.add).forEach(i => row(i.q + " × " + i.n, f(i.a), ft(700, 16), 27));
+ }
+ line(1);
+ row("الطلب", f(r.sub), ft(600, 15), 25, "#333");
+ row("التوصيل" + (r.km ? " · " + r.km + " كم" : ""), f(r.fee), ft(600, 15), 25, "#333");
+ line(0);
+ row("يستلم من الزبون", f(r.total) + " د.ع", ft(900, 19), 34, "#111");
+ const ex = [];
+ if (r.rcv) ex.push("المستلم" + (r.name ? ": " + r.name : "") + " — يدفع عند الباب"); else if (r.name) ex.push("الزبون: " + r.name);
+ if (r.note) ex.push("ملاحظة: " + r.note);
+ if (r.lm) ex.push("علامة دالّة: " + r.lm);
+ if (ex.length) {
+  line(1);
+  ex.forEach(t => row(t, "", ft(700, 14), 23, "#222"));
+ }
+ line(1);
+ center("نقداً عند الاستلام", ft(700, 13), 22, "#555");
+ y += P - 6;
+ c.width = Math.ceil(W * S);
+ c.height = Math.ceil(y * S);
+ x.scale(S, S);
+ x.fillStyle = "#fff";
+ x.fillRect(0, 0, W, y);
+ x.textBaseline = "alphabetic";
+ ops.forEach(o => {
+  if (o.ln) {
+   x.save();
+   x.strokeStyle = o.dash ? "#9a9a9a" : "#222";
+   x.lineWidth = o.dash ? 1 : 1.6;
+   if (o.dash) x.setLineDash([ 5, 4 ]);
+   x.beginPath();
+   x.moveTo(P, o.y);
+   x.lineTo(W - P, o.y);
+   x.stroke();
+   x.restore();
+   return;
+  }
+  x.font = o.font;
+  x.fillStyle = o.col || "#111";
+  try {
+   x.direction = o.ltr ? "ltr" : "rtl";
+  } catch (_) {}
+  x.textAlign = o.al;
+  x.fillText(o.t, o.x, o.y);
+ });
+ return c.toDataURL("image/png");
+}
+
+window.openIttRcpt = async function(id) {
+ const o = (active || []).find(z => sid(z.id) === id);
+ const r = o ? ittRcpt_(o) : null;
+ if (!r || !r.items.length) {
+  toast("ما لگينا أصناف هذا الطلب — شوف تفاصيله", "warn");
+  return;
+ }
+ let u = "";
+ try {
+  u = await ittRcptImg_(r, sid(o.id));
+ } catch (e) {
+  toast("تعذّر عرض الوصل — جرّب مرّة ثانية", "warn");
+  return;
+ }
+ if (window.openReceipt) window.openReceipt(u, "🧾 وصل اتحاد المتاجر");
+};
+
 (function() {
  let sc = 1, tx = 0, ty = 0, sx = 0, sy = 0, stx = 0, sty = 0, pd = 0, ps = 1, lastTap = 0, drag = false, mode = null, bound = false;
  const im = () => document.getElementById("rvImg");
@@ -9753,7 +9954,7 @@ document.addEventListener("keydown", e => {
   });
  }
  window.openReceipt = function(url, title) {
-  if (!url || !String(url).startsWith("http")) return;
+  if (!url || !(String(url).startsWith("http") || String(url).startsWith("data:image/png;base64,"))) return;
   const v = document.getElementById("rv"), e = im(), sp = document.getElementById("rvSpin"), h = document.getElementById("rvHint");
   const tt = document.getElementById("rvTitle");
   if (tt) tt.textContent = title || "🧾 صورة الوصل";
