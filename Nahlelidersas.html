@@ -382,6 +382,18 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 .itt-box .itt-it{color:#4F635C;font-weight:600;font-size:.72rem;}
 .itt-box .itt-ref{margin-top:6px;border-radius:9px;background:#FDECEA;color:#B42318;padding:5px 9px;font-weight:800;}   
 .itt-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;}
+
+#ocx{position:fixed;inset:0;z-index:9600;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:12px;}
+#ocx .ocx-b{width:min(520px,100%);height:min(660px,100%);background:#fff;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+#ocx .ocx-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0B5D4B;color:#fff;}
+#ocx .ocx-h b{flex:1;font-size:15px;min-width:0;}
+#ocx .ocx-h small{display:block;font-size:11px;opacity:.88;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#ocx .ocx-h button{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:16px;cursor:pointer;flex:none;}
+#ocxMsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#F5F7F6;}
+#ocx .ocx-f{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid #e5e7eb;background:#fff;}
+#ocx .ocx-f textarea{flex:1;min-height:44px;max-height:120px;border:1px solid #d1d5db;border-radius:14px;padding:10px 12px;font:inherit;resize:none;outline:0;}
+#ocx .ocx-f button{height:44px;padding:0 16px;border-radius:12px;border:0;background:#0B5D4B;color:#fff;font-weight:800;font-family:inherit;cursor:pointer;}
+#ocx .ocx-n{align-self:center;font-size:12px;color:#6b7280;background:#eef0f2;border-radius:999px;padding:6px 12px;font-weight:700;text-align:center;line-height:1.6;}
 .itt-acts button{height:30px;border-radius:9px;border:1px solid #BFDCD1;background:#FFFFFF;color:#0B5D4B;font-weight:800;font-size:.7rem;padding:0 10px;cursor:pointer;font-family:inherit;}
 .stb-u{background:#0B5D4B;color:#FFFFFF;}
 
@@ -4165,7 +4177,7 @@ function renderRadar() {
     rp = _ccResPhone(oId);
    } catch (_) {}
    ittHead = `<div class="itt-band"><span>🏪 اتحاد المتاجر</span><span class="z">عمولة صفر</span></div>`;
-   ittBox = `<div class="itt-box"><div>الزبون يدفع <b>${(Number(itt.total) || 0).toLocaleString("en-US")}</b> د.ع · طلب ${(Number(itt.sub) || 0).toLocaleString("en-US")} + توصيل ${(Number(itt.fee) || 0).toLocaleString("en-US")}${itt.km ? " (" + itt.km + " كم)" : ""}</div>${its ? `<div class="itt-it">${its}</div>` : ""}${stage ? `<div>${stage}</div>` : ""}${itt.refused ? `<div class="itt-ref">📵 الكابتن أبلغ: الزبون رفض الاستلام — ${itt.refused.near ? "موقعه عند باب الزبون ✓" : "موقعه لا يؤكّد"} · قرّروا إرجاع الطلب للمطعم</div>` : ""}\n        <div class="itt-acts">${rp && st === "res_pending" ? `<button onclick="waOpen('0${ej(rp)}')">💬 واتساب المطعم</button>` : ""}${itt.cust ? `<button onclick="waOpen('${ej(itt.cust)}')">💬 واتساب الزبون</button>` : ""}</div></div>`;
+   ittBox = `<div class="itt-box"><div>الزبون يدفع <b>${(Number(itt.total) || 0).toLocaleString("en-US")}</b> د.ع · طلب ${(Number(itt.sub) || 0).toLocaleString("en-US")} + توصيل ${(Number(itt.fee) || 0).toLocaleString("en-US")}${itt.km ? " (" + itt.km + " كم)" : ""}</div>${its ? `<div class="itt-it">${its}</div>` : ""}${stage ? `<div>${stage}</div>` : ""}${itt.refused ? `<div class="itt-ref">📵 الكابتن أبلغ: الزبون رفض الاستلام — ${itt.refused.near ? "موقعه عند باب الزبون ✓" : "موقعه لا يؤكّد"} · قرّروا إرجاع الطلب للمطعم</div>` : ""}\n        <div class="itt-acts">${rp && st === "res_pending" ? `<button onclick="waOpen('0${ej(rp)}')">💬 واتساب المطعم</button>` : ""}<button onclick="ocxOpen('${ej(oId)}')">📲 راسل الزبون بالتطبيق</button>${itt.cust ? `<button onclick="waOpen('${ej(itt.cust)}')">💬 واتساب الزبون</button>` : ""}</div></div>`;
   }
   html += (_rv.heads[oId] || "") + `<div class="oc ${clsCls}${itt ? " oc-itt" : ""}">${ittHead}${delH}\n      <div class="oc-head" style="${delH ? "margin-top:24px" : ""}">\n        <div><div class="oc-id">#${esc(oId)} ${dblB}${sovB}${guestB}</div><div class="oc-tm">⏰ ${tF}${!delH && dMins > 0 ? ` · ${dMins} د` : ""}</div></div>\n      </div>\n      <div class="oc-acts">\n        <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">\n          <span class="stb ${sbCls}">${sbTxt}</span>\n          ${isReady ? '<span class="stb stb-g" style="font-size:.58rem">✔ جاهز</span>' : ""}\n        </div>\n        <div style="display:flex;align-items:center;gap:4px">\n          ${trackBtn}\n          <button class="ob b-tl" onclick="openTimeline('${jOId}')" title="مسار الطلب الزمني">📜</button>\n          ${advBtn}\n          ${jPU ? `<button class="ob b-img" onclick="opImg('${jPU}')" title="صورة">🖼</button>` : ""}\n          ${okBtn}\n          ${delBtn}\n        </div>\n      </div>\n      <div class="oc-body">\n        <div class="oc-row"><div class="oc-res">🍽 ${esc(rN)}</div><div class="oc-pr">${Number(oP) || 0} د.ع</div></div>\n\n        <div class="oc-dr">\n          <div class="oc-dn"><div class="ocd-av">${coopO ? coopAv(coopCap) || "🤝" : hD && drvAvatar(dp) || "🛵"}</div><span>${esc(dn)}${coopO ? ` <small style="color:var(--mut,#64748b)">· ${esc(coopCo)}</small>` : ""}</span></div>\n          <div class="oc-dc">\n            ${""}${hD ? `<button class="cb-sm" onclick="waOpen('${jDP}')" title="واتساب">💬</button>` : ""}\n            ${coopCap ? `<a class="cb-sm" href="tel:${ej(coopCap.ph)}" title="اتّصال بالكابتن" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">📞</a><button class="cb-sm" onclick="waOpen('${ej(coopCap.ph)}')" title="واتساب الكابتن">💬</button>` : ""}\n            ${msgBtn}\n            ${wdBtn}\n            ${asgBtn}\n          </div>\n        </div>\n\n        ${oA && oA !== "غير محدد" ? `<div class="oc-ar">📍 ${esc(oA)}${rejH}</div>` : ""}\n        ${evH}\n        ${ittBox}\n      </div>\n    </div>`;
  });
@@ -7043,6 +7055,134 @@ let _ihStarted = false, _ihBooted = false, _ihAlerts = {}, _ihRows = [], _ihLoad
 function _ihCo() {
  return IH_CO;
 }
+
+let _ocx = {
+ id: "",
+ t: null,
+ busy: false,
+ n: -1,
+ last: null
+};
+
+function _ocxEl() {
+ let el = document.getElementById("ocx");
+ if (el) return el;
+ el = document.createElement("div");
+ el.id = "ocx";
+ el.style.display = "none";
+ el.innerHTML = '<div class="ocx-b"><div class="ocx-h"><b>📲 محادثة الزبون بالتطبيق<small id="ocxS"></small></b><button type="button" onclick="ocxClose()" aria-label="إغلاق">✕</button></div>' + '<div id="ocxMsgs"></div><div class="ocx-f" id="ocxF"><textarea id="ocxIn" rows="2" maxlength="500" placeholder="اكتب للزبون… يوصله باسم «فريق دعم الاتحاد»"></textarea><button type="button" id="ocxSend" onclick="ocxSend()">إرسال</button></div></div>';
+ el.addEventListener("click", e => {
+  if (e.target === el) ocxClose();
+ });
+ document.body.appendChild(el);
+ el.querySelector("#ocxIn").addEventListener("keydown", e => {
+  const touch = window.matchMedia && window.matchMedia("(pointer:coarse)").matches;
+  if (e.key === "Enter" && !e.shiftKey && !touch) {
+   e.preventDefault();
+   ocxSend();
+  }
+  if (e.key === "Escape") ocxClose();
+ });
+ return el;
+}
+
+function _ocxPaint(r) {
+ const box = document.getElementById("ocxMsgs");
+ if (!box) return;
+ const msgs = r && r.msgs || [], open = !!(r && r.open);
+ let h = msgs.length ? "" : '<div class="ocx-n">لا رسائل بعد — اكتب للزبون ' + (r && r.app ? "ويوصله إشعار على هاتفه" : "ويشوفها حين يفتح صفحة طلبه (ما عنده إشعار التطبيق)") + "</div>";
+ msgs.forEach(m => {
+  const t = fmtHM(Number(m.ts) || Date.now());
+  if (m.f === "t") h += '<div class="cbb cbb-me"><div class="cbb-nm">👤 ' + esc(m.by || "الفريق") + "</div><div>" + esc(m.t) + '</div><div class="cbb-tm">' + esc(t) + "</div></div>"; else h += '<div class="cbb cbb-dr"><div class="cbb-nm">' + (m.f === "k" ? "🛵 " + esc(m.n || "الكابتن") : "🛒 الزبون") + "</div><div>" + esc(m.t) + '</div><div class="cbb-tm">' + esc(t) + "</div></div>";
+ });
+ if (r && !open) h += '<div class="ocx-n">انتهت محادثة هذا الطلب</div>';
+ box.innerHTML = h;
+ box.scrollTop = box.scrollHeight;
+ const f = document.getElementById("ocxF");
+ if (f) f.style.display = open && canDo("message") ? "" : "none";
+ const sb = document.getElementById("ocxS");
+ if (sb && r) sb.textContent = (r.store || "طلب الاتحاد") + (r.cap && r.cap.n ? " · 🛵 " + r.cap.n : "") + (r.app ? " · 🔔 يوصله إشعار" : " · بلا إشعار");
+}
+
+async function _ocxLoad() {
+ const id = _ocx.id;
+ if (!id) return;
+ const r = await ihCall({
+  op: "ochat_get",
+  id: id
+ });
+ if (id !== _ocx.id) return;
+ if (!r.ok) {
+  if (_ocx.n < 0) {
+   const b = document.getElementById("ocxMsgs");
+   if (b) b.innerHTML = '<div class="ocx-n">⚠️ ' + esc(r.msg || "تعذّر التحميل") + "</div>";
+  }
+  return;
+ }
+ if ((r.msgs || []).length !== _ocx.n || !_ocx.last || !!r.open !== !!_ocx.last.open) {
+  _ocx.n = (r.msgs || []).length;
+  _ocx.last = r;
+  _ocxPaint(r);
+ }
+}
+
+function _ocxPoll() {
+ clearTimeout(_ocx.t);
+ _ocx.t = setTimeout(async () => {
+  if (!_ocx.id) return;
+  if (!document.hidden && !_ocx.busy) await _ocxLoad();
+  if (_ocx.id && (!_ocx.last || _ocx.last.open)) _ocxPoll();
+ }, 6e3);
+}
+
+window.ocxOpen = async function(id) {
+ id = String(id || "").replace(/[^A-Za-z0-9_-]/g, "");
+ if (!id) return;
+ const el = _ocxEl();
+ _ocx.id = id;
+ _ocx.n = -1;
+ _ocx.last = null;
+ document.getElementById("ocxMsgs").innerHTML = '<div class="ocx-n">⏳ جارٍ التحميل…</div>';
+ const sb = document.getElementById("ocxS");
+ if (sb) sb.textContent = "…" + id.slice(-6);
+ el.style.display = "flex";
+ await _ocxLoad();
+ _ocxPoll();
+ const inp = document.getElementById("ocxIn");
+ if (inp && !(window.matchMedia && window.matchMedia("(pointer:coarse)").matches)) inp.focus();
+};
+
+window.ocxClose = function() {
+ clearTimeout(_ocx.t);
+ _ocx.id = "";
+ const el = document.getElementById("ocx");
+ if (el) el.style.display = "none";
+};
+
+window.ocxSend = async function() {
+ const inp = document.getElementById("ocxIn"), id = _ocx.id, t = String(inp && inp.value || "").trim();
+ if (!id || !t || _ocx.busy) return;
+ if (!canDo("message")) return toast("لا صلاحيّة للمراسلة", "e");
+ _ocx.busy = true;
+ const b = document.getElementById("ocxSend");
+ if (b) b.disabled = true;
+ const r = await ihCall({
+  op: "ochat_send",
+  id: id,
+  text: t.slice(0, 500),
+  by: String(EMP_NAME || "").slice(0, 40)
+ });
+ _ocx.busy = false;
+ if (b) b.disabled = false;
+ if (!r.ok) return toast(r.msg || "تعذّر الإرسال", "e");
+ if (inp) inp.value = "";
+ if (id === _ocx.id) {
+  _ocx.n = (r.msgs || []).length;
+  _ocx.last = Object.assign({}, _ocx.last || {}, r);
+  _ocxPaint(_ocx.last);
+ }
+ if (r.pushed === false) toast("وصلت — الزبون يشوفها حين يفتح صفحة طلبه (ما عنده إشعار)");
+};
 
 async function ihCall(data, _retry) {
  try {

@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.81-NahlaAuto";
+const CURRENT_APP_VERSION = "34.82-NahlaChat";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -121,6 +121,21 @@ body{
 }
 input,textarea,select{user-select:text!important;-webkit-user-select:text!important;}
 .dn{display:none!important;}
+
+.occb{width:100%;margin-top:8px;min-height:44px;border-radius:14px;border:1px solid #BFDCD1;background:#EEF6F3;color:#0B5D4B;font-weight:800;font-size:.9rem;font-family:inherit;cursor:pointer;}
+#occ{position:fixed;inset:0;z-index:47500;background:var(--bg,#F5F7F6);display:flex;flex-direction:column;}
+#occ.dn{display:none!important;}
+#occ .oc-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0B5D4B;color:#fff;}
+#occ .oc-hd h5{margin:0;font-size:1rem;flex:1;font-weight:800;}
+#occ .oc-hd small{display:block;font-size:.72rem;opacity:.85;font-weight:700;margin-top:2px;}
+#occBody{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;}
+.occ-q{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;background:#fff;border-top:1px solid var(--line,#e5e7eb);scrollbar-width:none;}
+.occ-q::-webkit-scrollbar{display:none;}
+.occ-q button{flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line,#e5e7eb);background:#fff;font-weight:700;font-size:.8rem;font-family:inherit;color:inherit;}
+#occFoot{display:flex;gap:8px;align-items:flex-end;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;}
+#occFoot textarea{flex:1;min-height:44px;max-height:110px;border:1px solid var(--line,#e5e7eb);border-radius:22px;padding:10px 14px;font:inherit;resize:none;outline:0;}
+#occFoot button{width:46px;height:46px;border-radius:50%;border:0;background:#0B5D4B;color:#fff;flex:none;display:flex;align-items:center;justify-content:center;}
+.occ-note{align-self:center;font-size:.76rem;color:#6b7280;background:#eef0f2;border-radius:999px;padding:6px 12px;font-weight:700;text-align:center;line-height:1.6;}
 ::-webkit-scrollbar{width:0;}
 .clay{background:var(--clay);border-radius:var(--r);box-shadow:var(--clay-up);}
 .clay-sm{background:var(--clay);border-radius:var(--r-sm);box-shadow:var(--clay-sm);}
@@ -3383,7 +3398,174 @@ function withTimeout(promise, ms = NET_TIMEOUT_MS, label = "timeout") {
 
 const DRV_ACTION_URL = "https://europe-west1-nahla-delivery-6b06f.cloudfunctions.net/driverAction";
 
-async function drvAction(action, orderId, why, ms) {
+let _occ = {
+ id: "",
+ t: null,
+ busy: false,
+ n: -1,
+ open: true
+};
+
+const OCC_Q = [ "وصلت المطعم وأنتظر الطلب", "استلمت الطلب وجاي بالطريق", "وصلت عند الباب", "أرسل لي موقعك رجاءً" ];
+
+function occEnsure_() {
+ let el = document.getElementById("occ");
+ if (el) return el;
+ el = document.createElement("div");
+ el.id = "occ";
+ el.className = "dn";
+ el.innerHTML = '<div class="oc-hd"><button class="hb" type="button" onclick="occClose()" aria-label="إغلاق"><svg class="si" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><h5>💬 محادثة الزبون<small id="occSub">زبون «اتحاد المتاجر» — يشوف رسالتك بالتطبيق</small></h5></div>' + '<div id="occBody"></div><div class="occ-q" id="occQ">' + OCC_Q.map(q => '<button type="button">' + esc(q) + "</button>").join("") + "</div>" + '<div id="occFoot"><textarea id="occIn" rows="1" maxlength="500" placeholder="اكتب للزبون..."></textarea><button type="button" id="occSend" aria-label="إرسال"><svg class="si" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>';
+ document.body.appendChild(el);
+ el.querySelector("#occQ").onclick = e => {
+  const b = e.target.closest("button");
+  if (b) occSend(b.textContent);
+ };
+ el.querySelector("#occSend").onclick = () => {
+  const t = document.getElementById("occIn");
+  const v = t.value;
+  t.value = "";
+  t.style.height = "auto";
+  occSend(v);
+ };
+ const inp = el.querySelector("#occIn");
+ inp.addEventListener("input", () => {
+  inp.style.height = "auto";
+  inp.style.height = Math.min(inp.scrollHeight, 110) + "px";
+ });
+ return el;
+}
+
+function occHm_(ts) {
+ try {
+  return ts ? new Date(ts).toLocaleTimeString("ar-IQ-u-nu-latn", {
+   hour: "numeric",
+   minute: "2-digit"
+  }) : "";
+ } catch (_) {
+  return "";
+ }
+}
+
+function occPaint_(d) {
+ const box = document.getElementById("occBody");
+ if (!box) return;
+ const msgs = d && d.msgs || [], open = !!(d && d.open);
+ let h = msgs.length ? "" : '<div class="occ-note">' + (open ? "ما في رسائل بعد — اكتب للزبون ويوصله إشعار بتطبيق «اتحاد المتاجر»" : "انتهت المحادثة لهذا الطلب") + "</div>";
+ msgs.forEach(m => {
+  const me = m.f === "k";
+  h += '<div class="bub ' + (me ? "bub-me" : "bub-ld") + '">' + (me ? "" : '<div class="bub-n">' + (m.f === "t" ? "🎧 الدعم" : "🛒 الزبون") + "</div>") + "<div>" + esc(m.t) + '</div><div class="bub-t">' + esc(occHm_(m.ts)) + (m.fail ? " · لم تُرسل" : "") + "</div></div>";
+ });
+ if (msgs.length && !open) h += '<div class="occ-note">انتهت المحادثة لهذا الطلب</div>';
+ box.innerHTML = h;
+ box.scrollTop = box.scrollHeight;
+ const q = document.getElementById("occQ"), f = document.getElementById("occFoot");
+ if (q) q.style.display = open ? "" : "none";
+ if (f) f.style.display = open ? "" : "none";
+}
+
+async function occLoad_() {
+ const id = _occ.id;
+ if (!id) return;
+ let d = null;
+ try {
+  d = await drvAction("ITT_CHAT_GET", id, "", 1e4);
+ } catch (_) {
+  if (_occ.n < 0) {
+   const b = document.getElementById("occBody");
+   if (b) b.innerHTML = '<div class="occ-note">تعذّر الاتصال — جرّب مرّة ثانية</div>';
+  }
+  return;
+ }
+ if (id !== _occ.id) return;
+ if (!d || !d.success) {
+  const b = document.getElementById("occBody");
+  if (b && _occ.n < 0) b.innerHTML = '<div class="occ-note">' + esc(d && d.msg || "تعذّر فتح المحادثة") + "</div>";
+  _occ.open = false;
+  return;
+ }
+ if ((d.msgs || []).length !== _occ.n || !!d.open !== _occ.open) {
+  _occ.n = (d.msgs || []).length;
+  _occ.open = !!d.open;
+  _occ.last = d;
+  occPaint_(d);
+ }
+}
+
+function occPoll_() {
+ clearTimeout(_occ.t);
+ _occ.t = setTimeout(async () => {
+  if (!_occ.id) return;
+  if (!document.hidden && !_occ.busy) await occLoad_();
+  if (_occ.id && _occ.open) occPoll_();
+ }, 7e3);
+}
+
+window.occOpen = async function(id) {
+ const el = occEnsure_();
+ _occ.id = String(id || "");
+ _occ.n = -1;
+ _occ.open = true;
+ _occ.last = null;
+ document.getElementById("occBody").innerHTML = '<div class="occ-note">جاري فتح المحادثة...</div>';
+ el.classList.remove("dn");
+ await occLoad_();
+ occPoll_();
+};
+
+window.occClose = function() {
+ clearTimeout(_occ.t);
+ _occ.id = "";
+ const el = document.getElementById("occ");
+ if (el) el.classList.add("dn");
+};
+
+window.occSend = async function(txt) {
+ const id = _occ.id, t = String(txt || "").trim().slice(0, 500);
+ if (!id || !t || _occ.busy) return;
+ _occ.busy = true;
+ const sb = document.getElementById("occSend");
+ if (sb) sb.disabled = true;
+ const base = _occ.last && _occ.last.msgs || [];
+ occPaint_({
+  open: true,
+  msgs: base.concat([ {
+   f: "k",
+   t: t,
+   ts: Date.now()
+  } ])
+ });
+ let d = null;
+ try {
+  d = await drvAction("ITT_CHAT", id, "", 12e3, {
+   text: t
+  });
+ } catch (_) {
+  d = null;
+ }
+ _occ.busy = false;
+ if (sb) sb.disabled = false;
+ if (id !== _occ.id) return;
+ if (d && d.success) {
+  _occ.n = (d.msgs || []).length;
+  _occ.open = !!d.open;
+  _occ.last = d;
+  occPaint_(d);
+  if (d.pushed === false) toast("وصلت رسالتك — الزبون يشوفها من يفتح التطبيق", "info");
+ } else {
+  occPaint_({
+   open: _occ.open,
+   msgs: base.concat([ {
+    f: "k",
+    t: t,
+    ts: Date.now(),
+    fail: true
+   } ])
+  });
+  toast(d && d.msg || "ما وصلت الرسالة — جرّب مرّة ثانية", "bad");
+ }
+};
+
+async function drvAction(action, orderId, why, ms, extra) {
  const send = async () => {
   const h = {
    "Content-Type": "application/json"
@@ -3398,13 +3580,13 @@ async function drvAction(action, orderId, why, ms) {
   return await gasFetch(DRV_ACTION_URL, {
    method: "POST",
    headers: h,
-   body: JSON.stringify({
+   body: JSON.stringify(Object.assign({
     action: action,
     orderId: String(orderId),
     phone: drv.phone,
     stoken: getStoken(),
     why: why || ""
-   })
+   }, extra || {}))
   }, ms || 1e4);
  };
  let r = await send();
@@ -8642,7 +8824,7 @@ function renderOrders() {
   } else {
    stops = `<div class="done-ln">${ICO.ok}<span>تمّ الاستلام من ${esc(o.resName)}</span>${rpn ? `<button class="dl-b" onclick="openLink('tel:${rpn}')">${ICO.call}اتصال</button>` : ""}</div>\n        <div class="stn-cur rp dn2">\n          <div class="stn-r"><div class="stn-k">المحطّة الحاليّة · التسليم</div><span class="chip">2 من 2</span></div>\n          ${custHd}${locBox}\n          ${pinLL ? nvBtn_(pinLL) : `<div class="mini">${centerB}</div>`}\n          ${ctel || swa || photo ? `<div class="tb3">\n            ${ctel ? `<button class="tbb" onclick="openLink('tel:${ctel}')">${ICO.call}<span>اتصال بالزبون</span></button>` : ""}\n            ${swa ? `<button class="tbb g" onclick="${swa}">${ICO.wa}<span>رسالة الزبون</span></button>` : ""}\n            ${photo}</div>` : ""}\n        </div>`;
   }
-  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
+  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        ${isItt ? `<button class="occb" onclick="occOpen('${sid(o.id)}')">💬 راسل الزبون من التطبيق</button>` : ""}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
  });
  if (lastHtml !== html) {
   box.innerHTML = html;
