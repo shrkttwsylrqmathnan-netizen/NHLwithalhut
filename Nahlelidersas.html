@@ -11109,4 +11109,186 @@ pwaPaintBtn();
  setTimeout(pwaOffer, pwaIOS ? 900 : 3500);
 })();
 </script>
+<script>
+(function() {
+ const EXE = "https://shrkttwsylrqmathnan-netizen.github.io/NHLwithalhut/NahlaOfficeBridge.exe";
+ const FN = "https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/officeBridge?op=paircode";
+ const ST = "https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/officeBridge?op=status";
+ const HIDE_KEY = "ob_paired_at", HIDE_MS = 12 * 36e5;
+ const FORCE = /[?&]office_bridge=1\b/.test(location.search);
+ async function bridgeStatus() {
+  try {
+   const u = auth.currentUser;
+   if (!u) return null;
+   const r = await fetch(ST, {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json",
+     "Authorization": "Bearer " + await u.getIdToken()
+    },
+    body: "{}"
+   });
+   const d = await r.json().catch(() => null);
+   return r.ok && d && d.ok ? d : null;
+  } catch (e) {
+   return null;
+  }
+ }
+ function markPaired() {
+  try {
+   localStorage.setItem(HIDE_KEY, String(Date.now()));
+  } catch (e) {}
+ }
+ function hideBtn() {
+  if (FORCE) return;
+  markPaired();
+  if (btn) {
+   btn.remove();
+   btn = null;
+  }
+ }
+ let poll = null, issuedAt = 0;
+ function stopPoll() {
+  if (poll) {
+   clearInterval(poll);
+   poll = null;
+  }
+ }
+ const isComputer = () => {
+  try {
+   const d = navigator.userAgentData;
+   if (d && d.mobile === true) return false;
+  } catch (e) {}
+  const ua = String(navigator.userAgent || "");
+  if (/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|; wv\)/i.test(ua)) return false;
+  if (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1) return false;
+  return /Windows NT/.test(ua);
+ };
+ if (!isComputer()) return;
+ let btn = null, box = null;
+ const el = (t, css, txt) => {
+  const e = document.createElement(t);
+  if (css) e.style.cssText = css;
+  if (txt != null) e.textContent = txt;
+  return e;
+ };
+ function close() {
+  stopPoll();
+  if (box) {
+   box.remove();
+   box = null;
+  }
+  if (issuedAt) {
+   issuedAt = 0;
+   bridgeStatus().then(d => {
+    if (d && d.paired) hideBtn();
+   });
+  }
+ }
+ function open() {
+  close();
+  box = el("div", "position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;direction:rtl");
+  box.onclick = e => {
+   if (e.target === box) close();
+  };
+  const c = el("div", "background:#fff;color:#0f172a;border-radius:14px;padding:20px 22px;width:min(460px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:.92rem;line-height:1.7");
+  c.appendChild(el("div", "font-weight:900;font-size:1.1rem;margin-bottom:6px", "🎙️ جسر المكتب"));
+  c.appendChild(el("div", "color:#475569;margin-bottom:12px", "أداةٌ تُثبَّت على حاسوب المكتب فتسجّل صوت المكتب لضمان جودة العمل، وتعمل مع تشغيل الحاسوب بلا لوحةٍ مفتوحة. الصمت لا يُرسل، وتظهر أيقونةٌ حمراء بجانب الساعة ما دامت تسجّل."));
+  const steps = el("ol", "margin:0 0 12px;padding-right:20px");
+  [ [ "حمّل الأداة من الزرّ الأخضر وافتحها." ], [ "إن ظهرت نافذة «حماية ويندوز» (Windows protected your PC) اضغط «مزيد من المعلومات» (More info) ثمّ «تشغيل على أيّ حال» (Run anyway)." ], [ "اضغط «أظهر رمز الربط» واكتب الرقم في الأداة، واختر الميكروفون وتكلّم لترى الشريط يتحرّك، ثمّ «ثبّت وابدأ»." ] ].forEach(t => steps.appendChild(el("li", "margin-bottom:4px", t[0])));
+  c.appendChild(steps);
+  const dl = el("a", "display:block;text-align:center;background:#15803d;color:#fff;font-weight:800;border-radius:10px;padding:11px;text-decoration:none;margin-bottom:10px", "⬇️ حمّل جسر المكتب");
+  dl.href = EXE;
+  dl.setAttribute("download", "NahlaOfficeBridge.exe");
+  c.appendChild(dl);
+  const codeBox = el("div", "text-align:center;margin:6px 0 10px");
+  const gb = el("button", "width:100%;background:#0f172a;color:#fff;font-weight:800;border:0;border-radius:10px;padding:11px;cursor:pointer;font-size:.95rem", "🔑 أظهر رمز الربط");
+  gb.onclick = async () => {
+   gb.disabled = true;
+   gb.textContent = "…";
+   try {
+    const u = auth.currentUser;
+    if (!u) throw new Error("ادخل إلى اللوحة أوّلاً");
+    const tok = await u.getIdToken();
+    const r = await fetch(FN, {
+     method: "POST",
+     headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + tok
+     },
+     body: "{}"
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.code) throw new Error(r.status === 403 ? "هذا الحساب لا يملك صلاحيّة الربط" : "تعذّر إصدار الرمز (" + r.status + ")");
+    codeBox.innerHTML = "";
+    codeBox.appendChild(el("div", "font-size:2.1rem;font-weight:900;letter-spacing:.35em;direction:ltr;font-family:Consolas,monospace;background:#f1f5f9;border-radius:10px;padding:8px 0", d.code));
+    const exp = new Date(d.exp);
+    codeBox.appendChild(el("div", "color:#64748b;font-size:.8rem;margin-top:4px", "صالحٌ حتى " + exp.toLocaleTimeString("ar-IQ", {
+     hour: "numeric",
+     minute: "2-digit"
+    }) + " — لمرّةٍ واحدة، وطلبُ رمزٍ جديد يُلغيه"));
+    gb.textContent = "🔑 رمزٌ جديد";
+    issuedAt = Date.now();
+    stopPoll();
+    const wait = el("div", "color:#475569;font-size:.85rem;margin-top:8px", "⏳ بانتظار الربط من الأداة…");
+    codeBox.appendChild(wait);
+    poll = setInterval(async () => {
+     if (!box || Date.now() - issuedAt > 30 * 6e4) {
+      stopPoll();
+      return;
+     }
+     const st = await bridgeStatus();
+     if (st && st.live && st.pairedAt >= issuedAt - 5e3) {
+      stopPoll();
+      issuedAt = 0;
+      codeBox.innerHTML = "";
+      codeBox.style.color = "";
+      codeBox.appendChild(el("div", "background:#dcfce7;color:#166534;font-weight:900;font-size:1.15rem;border-radius:10px;padding:12px 0", "✅ متصل"));
+      codeBox.appendChild(el("div", "color:#166534;font-size:.85rem;margin-top:6px", "جسر المكتب يعمل الآن على هذا الحاسوب، وسيختفي هذا الزرّ."));
+      gb.style.display = "none";
+      setTimeout(() => {
+       close();
+       hideBtn();
+      }, 5e3);
+     }
+    }, 6e3);
+   } catch (e) {
+    codeBox.textContent = "⚠️ " + (e && e.message || e);
+    codeBox.style.color = "#b91c1c";
+    gb.textContent = "🔑 أظهر رمز الربط";
+   }
+   gb.disabled = false;
+  };
+  c.appendChild(gb);
+  c.appendChild(codeBox);
+  const x = el("button", "width:100%;background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:10px;padding:8px;cursor:pointer", "إغلاق");
+  x.onclick = close;
+  c.appendChild(x);
+  box.appendChild(c);
+  document.body.appendChild(box);
+ }
+ let checked = false;
+ auth.onAuthStateChanged(async u => {
+  if (!u || btn || checked) return;
+  checked = true;
+  if (!FORCE) {
+   let at = 0;
+   try {
+    at = Number(localStorage.getItem(HIDE_KEY)) || 0;
+   } catch (e) {}
+   if (Date.now() - at < HIDE_MS) return;
+   const d = await bridgeStatus();
+   if (d && d.paired) {
+    markPaired();
+    return;
+   }
+  }
+  if (btn) return;
+  btn = el("button", "position:fixed;bottom:48px;left:10px;z-index:9997;border:0;border-radius:18px;padding:6px 12px;font-weight:800;font-size:.74rem;background:#334155;color:#fff;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);direction:rtl", "🎙️ جسر المكتب");
+  btn.id = "officeBridgeBtn";
+  btn.onclick = open;
+  document.body.appendChild(btn);
+ });
+})();
+</script>
 </html>
