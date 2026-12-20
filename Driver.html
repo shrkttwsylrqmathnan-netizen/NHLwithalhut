@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.82-NahlaChat";
+const CURRENT_APP_VERSION = "34.83-NahlaOcAl";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -122,6 +122,9 @@ body{
 input,textarea,select{user-select:text!important;-webkit-user-select:text!important;}
 .dn{display:none!important;}
 
+.occb.new{background:#FDECEC;border-color:#E5484D;color:#B42318;animation:occPulse 1.3s ease-in-out infinite;}
+.occb .occb-t{display:block;margin-top:3px;font-weight:600;font-size:.8rem;color:#7A271A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+@keyframes occPulse{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45);}50%{box-shadow:0 0 0 6px rgba(229,72,77,0);}}
 .occb{width:100%;margin-top:8px;min-height:44px;border-radius:14px;border:1px solid #BFDCD1;background:#EEF6F3;color:#0B5D4B;font-weight:800;font-size:.9rem;font-family:inherit;cursor:pointer;}
 #occ{position:fixed;inset:0;z-index:47500;background:var(--bg,#F5F7F6);display:flex;flex-direction:column;}
 #occ.dn{display:none!important;}
@@ -3500,7 +3503,35 @@ function occPoll_() {
  }, 7e3);
 }
 
+function occSeen_(id, v) {
+ const k = "occ_seen_" + id;
+ try {
+  if (v != null) {
+   const cur = Number(localStorage.getItem(k)) || 0;
+   if (Number(v) > cur) localStorage.setItem(k, String(Number(v)));
+   return Math.max(cur, Number(v));
+  }
+  return Number(localStorage.getItem(k)) || 0;
+ } catch (_) {
+  return 0;
+ }
+}
+
+function occNew_(o) {
+ const u = Number(o && o.ittOcu) || 0;
+ return u > 0 && u > occSeen_(o.id);
+}
+
 window.occOpen = async function(id) {
+ {
+  const mo = typeof active !== "undefined" && Array.isArray(active) ? active.find(x => String(x.id) === String(id)) : null;
+  if (mo && Number(mo.ittOcu) > 0 && occSeen_(id) < Number(mo.ittOcu)) {
+   occSeen_(id, mo.ittOcu);
+   try {
+    renderOrders();
+   } catch (_) {}
+  }
+ }
  const el = occEnsure_();
  _occ.id = String(id || "");
  _occ.n = -1;
@@ -7708,6 +7739,25 @@ function listenOrders() {
      mo.ittAuto = true;
      _ittChg = true;
     }
+    {
+     const ou = Number(f.itt && f.itt.ocu) || 0;
+     if (ou > (Number(mo.ittOcu) || 0)) {
+      mo.ittOcu = ou;
+      mo.ittOct = String(f.itt && f.itt.oct || "").slice(0, 140);
+      _ittChg = true;
+      if (_occ.id === String(mo.id) && _occ.open) {
+       occSeen_(mo.id, ou);
+       try {
+        occLoad_();
+       } catch (_) {}
+      } else if (ou > occSeen_(mo.id)) {
+       _ittMsg = "💬 الزبون كتب لك" + (mo.ittOct ? ": «" + esc(mo.ittOct.slice(0, 80)) + "»" : "") + " — اضغط «رسالة جديدة» على الطلب للردّ";
+       try {
+        play("ready");
+       } catch (_) {}
+      }
+     }
+    }
     const np = parseFloat(f.price);
     if (Number.isFinite(np) && np > 0 && np !== Number(mo.price)) {
      const up = np > Number(mo.price);
@@ -8824,7 +8874,7 @@ function renderOrders() {
   } else {
    stops = `<div class="done-ln">${ICO.ok}<span>تمّ الاستلام من ${esc(o.resName)}</span>${rpn ? `<button class="dl-b" onclick="openLink('tel:${rpn}')">${ICO.call}اتصال</button>` : ""}</div>\n        <div class="stn-cur rp dn2">\n          <div class="stn-r"><div class="stn-k">المحطّة الحاليّة · التسليم</div><span class="chip">2 من 2</span></div>\n          ${custHd}${locBox}\n          ${pinLL ? nvBtn_(pinLL) : `<div class="mini">${centerB}</div>`}\n          ${ctel || swa || photo ? `<div class="tb3">\n            ${ctel ? `<button class="tbb" onclick="openLink('tel:${ctel}')">${ICO.call}<span>اتصال بالزبون</span></button>` : ""}\n            ${swa ? `<button class="tbb g" onclick="${swa}">${ICO.wa}<span>رسالة الزبون</span></button>` : ""}\n            ${photo}</div>` : ""}\n        </div>`;
   }
-  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        ${isItt ? `<button class="occb" onclick="occOpen('${sid(o.id)}')">💬 راسل الزبون من التطبيق</button>` : ""}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
+  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        ${isItt ? occNew_(o) ? `<button class="occb new" onclick="occOpen('${sid(o.id)}')">🔴 رسالة جديدة من الزبون — اضغط للردّ${o.ittOct ? `<span class="occb-t">«${esc(o.ittOct)}»</span>` : ""}</button>` : `<button class="occb" onclick="occOpen('${sid(o.id)}')">💬 راسل الزبون من التطبيق</button>` : ""}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
  });
  if (lastHtml !== html) {
   box.innerHTML = html;
