@@ -246,6 +246,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 .drv-marker.has-photo.busy{--mk-ring:var(--red);}
 .drv-marker.has-photo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;}
 
+#imgFull.face{width:min(92vw,76vh,620px);aspect-ratio:1;object-fit:cover!important;border-radius:22px!important;background:#E6EBF2}
 .av-fill{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;}
 .hof-who{display:flex;align-items:center;gap:9px;margin-bottom:2px;}
 .hof-av{width:46px;height:46px;border-radius:50%;flex-shrink:0;overflow:hidden;background:#fff;
@@ -457,7 +458,7 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 
 #imgModal{position:fixed;inset:0;background:rgba(10,10,10,.94);z-index:50000;
   display:none;align-items:center;justify-content:center;padding:18px;}
-.img-cl{position:absolute;top:11px;right:11px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);
+.img-cl{position:absolute;top:11px;right:11px;width:40px;height:40px;border-radius:50%;background:rgba(14,23,41,.62);
   color:#fff;border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;}
 
 .sheet-bg{position:fixed;inset:0;background:rgba(17,17,17,.45);z-index:40000;
@@ -1000,6 +1001,27 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 #bcModal{position:fixed;inset:0;background:rgba(8,15,30,.62);
   display:none;align-items:center;justify-content:center;z-index:120;padding:16px;}
 #bcModal.open{display:flex;}
+
+.dok-btn{border-color:#FADF95;background:#FFF8E1;color:#1e3a8a;white-space:nowrap}
+.dok-btn b{display:inline-block;min-width:18px;padding:0 5px;margin-inline-start:3px;border-radius:999px;background:#94a3b8;color:#fff;text-align:center}
+.dok-btn.has b{background:#dc2626}
+#dokModal{position:fixed;inset:0;background:rgba(8,15,30,.62);display:none;align-items:center;justify-content:center;z-index:39000;padding:16px}
+@media(max-width:560px){.crew-head{align-items:flex-start}.crew-ttl{flex-wrap:wrap;row-gap:7px;min-width:0}.crew-ttl .crew-ins-hdr{margin-inline-end:0;white-space:nowrap}.crew-ttl .crew-count{white-space:nowrap}.crew-toggle{flex-shrink:0;white-space:nowrap}}
+#dokModal.open{display:flex}
+#dokModal .bc-box{display:flex;flex-direction:column;overflow:hidden}
+.dok-list{overflow-y:auto;margin-top:10px;min-height:0}
+.dok-r{border:1.5px solid #e7ecf4;border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.dok-n{font-size:.9rem;font-weight:900;color:#0f172a}
+.dok-m{font-size:.72rem;font-weight:700;color:#64748b;margin-top:3px;line-height:1.7}
+.dok-m .in{color:#b45309;font-weight:900}
+.dok-m .cm{color:#0f172a;font-weight:900}
+.dok-tabs{display:flex;gap:7px;margin-bottom:12px}
+.dok-tabs button{flex:1;font:inherit;font-size:.82rem;font-weight:900;border-radius:11px;padding:9px;cursor:pointer;border:1.5px solid #dbe3ef;background:#fff;color:#475569}
+.dok-tabs button.on{border-color:#1d4ed8;background:#1d4ed8;color:#fff}
+.dok-a{display:flex;gap:7px;margin-top:9px}
+.dok-a a,.dok-a button{font:inherit;font-size:.78rem;font-weight:900;border-radius:10px;padding:9px 10px;cursor:pointer;text-align:center;text-decoration:none;border:1.5px solid #dbe3ef;background:#fff;color:#1e293b}
+.dok-a .ok{flex:1;border-color:#15803d;background:#15803d;color:#fff}
+.dok-a .ok:disabled{opacity:.55;cursor:default}
 .bc-box{background:#fff;border-radius:20px;width:min(470px,100%);max-height:88vh;overflow-y:auto;
   padding:20px;box-shadow:0 28px 70px rgba(8,15,30,.4);}
 .bc-h{font-size:1.02rem;font-weight:900;color:#0f172a;margin-bottom:3px;}
@@ -1262,6 +1284,7 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
   <div style="position:relative" onclick="event.stopPropagation()">
     <div class="img-cl" onclick="clImg()">✕</div>
     <img id="imgFull" style="max-width:96vw;max-height:88vh;object-fit:contain;display:block;border-radius:12px" src="" alt="">
+    <div id="imgCap" style="display:none;color:#fff;text-align:center;font-weight:800;font-size:1.15rem;margin-top:14px"></div>
   </div>
 </div>
 
@@ -1395,7 +1418,7 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
     <div class="crew reveal" id="crewBox" style="animation-delay:.08s">
       <div class="crew-head">
         <div class="crew-ttl">👥 كباتن اليوم
-          <button class="crew-ins-hdr" id="insPayBtn" onclick="event.stopPropagation();insPayOpen()" style="display:none" title="استلام تأمينٍ ماليّ من أيّ كابتن برقمه">💵 استلام تأمين</button><span class="crew-count" id="crewCount">0 متصل</span>
+          <button class="crew-ins-hdr" id="insPayBtn" onclick="event.stopPropagation();insPayOpen()" style="display:none" title="استلام تأمينٍ ماليّ من أيّ كابتن برقمه">💵 استلام تأمين</button><button class="crew-ins-hdr dok-btn" id="joinBtn" onclick="event.stopPropagation();joinOpen()" style="display:none" title="سجّلوا وينتظرون الموافقة"><span id="joinBtnT">كباتن جدد</span> <b id="joinN">0</b></button><span class="crew-count" id="crewCount">0 متصل</span>
         </div>
         <button class="crew-toggle" id="crewToggle" onclick="toggleCrew()">▲ إخفاء</button>
       </div>
@@ -1620,6 +1643,16 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
 </div>
 
 <button type="button" class="ai-esc-bar" id="aiEscBar" onclick="aiEscOpen()"></button>   
+<div id="dokModal" onclick="if(event.target.id==='dokModal')joinClose()">   
+  <div class="bc-box">
+    <div class="dok-tabs" id="dokTabs" style="display:none"></div>
+    <div class="bc-h" id="dokH"></div>
+    <div class="bc-s" id="dokS"></div>
+    <input class="bc-in" id="dokQ" placeholder="ابحث بالاسم أو الرقم" oninput="joinPaint()" autocomplete="off">
+    <div class="dok-list" id="dokList"></div>
+    <div class="bc-acts"><button class="bc-cx" onclick="joinClose()">إغلاق</button></div>
+  </div>
+</div>
 <div id="bcModal" onclick="if(event.target.id==='bcModal')bcClose()">
   <div class="bc-box">
     <div class="bc-h">📣 بثّ موجّه للكباتن</div>
@@ -1701,7 +1734,7 @@ let STOKEN = "", EMP_NAME = "", EMP_PHONE = "";
 let EMP_PERMS = null, EMP_PERMS_ALL = true, _permsLoaded = false;
 
 function canDo(p) {
- if (p === "ins") return Array.isArray(EMP_PERMS) && EMP_PERMS.indexOf("ins") > -1;
+ if (p === "ins" || p === "drvok" || p === "resok") return Array.isArray(EMP_PERMS) && EMP_PERMS.indexOf(p) > -1;
  if (EMP_PERMS_ALL) return true;
  if (!Array.isArray(EMP_PERMS)) return true;
  return EMP_PERMS.indexOf(p) > -1;
@@ -1827,7 +1860,7 @@ let drvPhoto = {};
 
 function coopAv(cap) {
  const u = cap && String(cap.img || "");
- return /^https:\/\/firebasestorage\.googleapis\.com\//.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy" class="av-fill">` : "";
+ return /^https:\/\/firebasestorage\.googleapis\.com\//.test(u) ? `<img src="${esc(u)}" alt="" loading="lazy" class="av-fill"${avTap("", cap.n)}>` : "";
 }
 
 function coopLoc(c) {
@@ -1919,10 +1952,28 @@ window.coopTrack = function(oId) {
  }
 };
 
-function drvAvatar(phone) {
+function drvAvatar(phone, flat) {
  const u = drvPhoto[nP(phone)];
  if (!u || !/^https:\/\//.test(u)) return "";
- return `<img src="${esc(u)}" alt="" loading="lazy" class="av-fill">`;
+ return `<img src="${esc(u)}" alt="صورة الكابتن" loading="lazy" class="av-fill"${flat ? "" : avTap(phone)}>`;
+}
+
+const avTap = (phone, name) => ` data-avp="${esc(nP(phone || ""))}" data-avn="${esc(name || "")}" onclick="event.stopPropagation();event.preventDefault();avBig(this)" style="cursor:zoom-in"`;
+
+function avBig(el) {
+ const u = el.currentSrc || el.src, p = el.dataset.avp, n = el.dataset.avn || (p ? dN(p) : ""), f = document.getElementById("imgFull"), c = document.getElementById("imgCap");
+ if (!u) return;
+ opImg(u);
+ f.classList.add("face");
+ c.textContent = n && n !== "غير محدد" ? n : "";
+ c.style.display = c.textContent ? "" : "none";
+ const m = /^(https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/[^/]+\/o\/driver_photos%2F\d+)\.jpg(\?.*)$/.exec(u);
+ if (!m) return;
+ const b = new Image;
+ b.onload = () => {
+  if (f.src === u) f.src = b.src;
+ };
+ b.src = m[1] + "_l.jpg" + m[2];
 }
 
 const _nPCache = new Map;
@@ -2025,7 +2076,10 @@ function toast(m, t = "s") {
 
 function opImg(u) {
  if (!u) return;
- document.getElementById("imgFull").src = u;
+ const f = document.getElementById("imgFull");
+ f.classList.remove("face");
+ document.getElementById("imgCap").style.display = "none";
+ f.src = u;
  document.getElementById("imgModal").style.display = "flex";
 }
 
@@ -2299,6 +2353,9 @@ function applyPermsToUi() {
  const cf = document.getElementById("chatFab");
  if (cf && _ccStarted) cf.style.display = msg ? "flex" : "none"; else if (cf && !msg) cf.style.display = "none";
  _tog("bcOpenBtn", msg);
+ try {
+  joinSync();
+ } catch (_) {}
  _tog("insPayBtn", canDo("ins"));
  _tog("ofPayBtn", canDo("opsfee"));
  _tog("ctBar", msg);
@@ -2460,9 +2517,9 @@ function updateMap() {
   const stateClass = isBusy ? "busy" : "free";
   const initial = nameStr !== "غير محدد" ? nameStr.charAt(0) : "🛵";
   const latLng = [ parseFloat(d.lat), parseFloat(d.lng) ];
-  const _ph = drvAvatar(cleanP);
+  const _ph = drvAvatar(cleanP), _phPin = drvAvatar(cleanP, true);
   const _dblB = carried > 1 ? `<span class="drv-n">${carried}</span>` : "";
-  const iconHtml = `<div class="drv-wrap">` + (_ph ? `<div class="drv-marker ${stateClass} has-photo">${_ph}</div>` : `<div class="drv-marker ${stateClass}">${initial}</div>`) + _dblB + `</div>`;
+  const iconHtml = `<div class="drv-wrap">` + (_ph ? `<div class="drv-marker ${stateClass} has-photo">${_phPin}</div>` : `<div class="drv-marker ${stateClass}">${initial}</div>`) + _dblB + `</div>`;
   const icon = L.divIcon({
    className: "custom-div-icon",
    html: iconHtml,
@@ -2636,7 +2693,7 @@ function attachDataListeners() {
  if (EMP_PHONE) listen("staff_perms/" + EMP_PHONE, snap => {
   const v = snap.val();
   if (v && typeof v === "object") {
-   EMP_PERMS = [ "assign", "withdraw", "delete", "complete", "message", "opsfee", "ins" ].filter(k => v[k] === true);
+   EMP_PERMS = [ "assign", "withdraw", "delete", "complete", "message", "opsfee", "ins", "drvok", "resok" ].filter(k => v[k] === true);
    EMP_PERMS_ALL = false;
    _permsLoaded = true;
    applyPermsToUi();
@@ -3127,6 +3184,280 @@ function insCrewRow(p) {
   return `<button class="crew-ins-b${on ? " on" : ""}" ${can ? `onclick="insItemTog('${q}','${k}')"` : "disabled"} title="${l}${on ? " — مُسلَّم" : " — لم يُسلَّم"}">${e}${on ? "<small>✓</small>" : ""}</button>`;
  }).join("")}${can ? `<button class="crew-ins-pay" onclick="insPayOpen('${q}')" title="استلام تأمينٍ ماليّ من الكابتن">💵 تأمين</button>` : ""}</div>`;
 }
+
+const JOIN = {
+ d: {
+  perm: "drvok",
+  node: "drivers_pending/list",
+  act: "STAFF_DRV_OK",
+  f: "driverPhone",
+  btn: "كباتن جدد",
+  tab: "كباتن",
+  none: "لا كابتن ينتظر الآن",
+  h: "كباتن ينتظرون الموافقة",
+  s: "اتّصل به وتأكّد منه أوّلاً. بعد الموافقة يدخل التطبيق فوراً.",
+  nw: n => n === 2 ? "كابتنان جديدان ينتظران الموافقة" : n + (n <= 10 ? " كباتن جدد ينتظرون" : " كابتناً جديداً ينتظرون") + " الموافقة",
+  one: "كابتن جديد ينتظر الموافقة: "
+ },
+ r: {
+  perm: "resok",
+  node: "restaurants_pending/list",
+  act: "STAFF_RES_OK",
+  f: "resPhone",
+  btn: "مطاعم جديدة",
+  tab: "مطاعم",
+  none: "لا مطعم ينتظر الآن",
+  h: "مطاعم تنتظر الموافقة",
+  s: "اتّصل به وتأكّد من العمولة والموقع أوّلاً. بعد الموافقة يدخل لوحته ويرسل الطلبات فوراً.",
+  nw: n => n === 2 ? "مطعمان جديدان ينتظران الموافقة" : n + (n <= 10 ? " مطاعم جديدة تنتظر" : " مطعماً جديداً تنتظر") + " الموافقة",
+  one: "مطعم جديد ينتظر الموافقة: "
+ }
+};
+
+const _join = {
+ d: {
+  L: null,
+  map: {},
+  seen: null,
+  busy: {}
+ },
+ r: {
+  L: null,
+  map: {},
+  seen: null,
+  busy: {}
+ }
+};
+
+let _joinCur = "d";
+
+let _idst = {}, _idOn = false, _idAt = 0;
+
+async function idLoad(force) {
+ if (!canDo("drvok") || !force && Date.now() - _idAt < 12e4) return;
+ _idAt = Date.now();
+ try {
+  const [c, s] = await Promise.all([ db.ref("system_settings/drv_id/on").once("value"), db.ref("driver_ids/st").once("value") ]);
+  _idOn = Number(c.val()) === 1;
+  _idst = s.val() || {};
+  joinPaint();
+ } catch (e) {
+  _idAt = 0;
+  console.warn("idLoad:", e && e.message);
+ }
+}
+
+async function idCall(body) {
+ const u = auth.currentUser;
+ if (!u) return {
+  success: false,
+  msg: "انتهت الجلسة. أعد الدخول."
+ };
+ const r = await fetch("https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/captainId", {
+  method: "POST",
+  headers: {
+   "Content-Type": "application/json",
+   "Authorization": "Bearer " + await u.getIdToken()
+  },
+  body: JSON.stringify(body)
+ });
+ return r.json();
+}
+
+window.idOpen = async function(p) {
+ try {
+  if (!window.IDREV) await new Promise((ok, no) => {
+   const e = document.createElement("script");
+   e.src = "idcard/review.js?v=35190";
+   e.onload = ok;
+   e.onerror = () => {
+    e.remove();
+    no(new Error("load"));
+   };
+   document.head.appendChild(e);
+  });
+ } catch (e) {
+  alert("تعذّر فتح المراجعة. أعد المحاولة.");
+  return;
+ }
+ IDREV.open({
+  phone: p,
+  name: (_join.d.map[p] || {}).n || "",
+  admin: false,
+  call: idCall,
+  done: (s, msg) => {
+   _idst[p] = {
+    s: s,
+    at: Date.now(),
+    sh: (_idst[p] || {}).sh || ""
+   };
+   toast(esc(msg));
+   joinPaint();
+  }
+ });
+};
+
+const joinCan = () => [ "d", "r" ].filter(k => canDo(JOIN[k].perm));
+
+function joinSync() {
+ [ "d", "r" ].forEach(k => {
+  const J = JOIN[k], S = _join[k], on = canDo(J.perm);
+  if (on && !(S.L && fbL.indexOf(S.L) > -1)) {
+   const ref = db.ref(J.node), cb = snap => {
+    S.map = snap.val() || {};
+    joinOnData(k);
+   };
+   S.L = {
+    ref: ref,
+    cb: cb
+   };
+   fbL.push(S.L);
+   ref.on("value", cb, () => {
+    S.map = {};
+    joinPaint();
+   });
+  } else if (!on && S.L) {
+   try {
+    S.L.ref.off("value", S.L.cb);
+   } catch (_) {}
+   fbL = fbL.filter(x => x !== S.L);
+   S.L = null;
+   S.map = {};
+   S.seen = null;
+  }
+ });
+ const ks = joinCan(), b = document.getElementById("joinBtn"), t = document.getElementById("joinBtnT");
+ if (b) b.style.display = ks.length ? "" : "none";
+ if (t) t.textContent = ks.length > 1 ? "طلبات الانضمام" : ks.length ? JOIN[ks[0]].btn : "";
+ if (!ks.length) joinClose(); else if (ks.indexOf(_joinCur) < 0) _joinCur = ks[0];
+ joinPaint();
+}
+
+function joinOnData(k) {
+ const J = JOIN[k], S = _join[k], ks = Object.keys(S.map);
+ if (S.seen) {
+  const nw = ks.filter(x => !S.seen.has(x));
+  if (nw.length) toast(nw.length === 1 ? J.one + esc((S.map[nw[0]] || {}).n || "") : J.nw(nw.length));
+ }
+ S.seen = new Set(ks);
+ joinPaint();
+}
+
+function joinAgo(t) {
+ const m = Math.floor((Date.now() - Number(t || 0)) / 6e4);
+ if (!(Number(t) > 0) || m < 0) return "";
+ if (m < 60) return m < 2 ? "الآن" : m === 2 ? "قبل دقيقتين" : "قبل " + m + (m <= 10 ? " دقائق" : " دقيقة");
+ const h = Math.floor(m / 60);
+ if (h < 24) return h === 1 ? "قبل ساعة" : h === 2 ? "قبل ساعتين" : "قبل " + h + (h <= 10 ? " ساعات" : " ساعة");
+ const d = Math.floor(h / 24);
+ return d === 1 ? "أمس" : d === 2 ? "قبل يومين" : "قبل " + d + (d <= 10 ? " أيّام" : " يوماً");
+}
+
+function joinComm(c) {
+ const s = String(c == null ? "" : c).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+ if (!s || s === "0") return "غير مكتوبة";
+ const num = x => {
+  const t = String(x || "").trim(), v = Number(t.replace(/,/g, ""));
+  return /^[\d,.]+$/.test(t) && v > 0 ? v.toLocaleString("en-US") : esc(t || "؟");
+ };
+ if (s.indexOf("شهري") > -1) return "اشتراك شهريّ " + num(s.replace("شهري", "")) + " د.ع";
+ if (s.indexOf("/") > -1) {
+  const p = s.split("/");
+  return "مناصفة: السائق " + num(p[0]) + " والمطعم " + num(p[1]);
+ }
+ return /^[\d,.]+$/.test(s) ? num(s) + " د.ع على كلّ طلب" : esc(s);
+}
+
+const joinNoLoc = x => !(Number(x.la) && Number(x.ln));
+
+function joinPaint() {
+ const can = joinCan(), n = can.reduce((a, k) => a + Object.keys(_join[k].map).length, 0), c = document.getElementById("joinN"), b = document.getElementById("joinBtn");
+ if (c) c.textContent = n;
+ if (b) b.classList.toggle("has", n > 0);
+ const m = document.getElementById("dokModal"), l = document.getElementById("dokList");
+ if (!m || !l || !m.classList.contains("open")) return;
+ const k = _joinCur, J = JOIN[k], S = _join[k];
+ document.getElementById("dokH").textContent = J.h;
+ document.getElementById("dokS").textContent = J.s;
+ const tb = document.getElementById("dokTabs");
+ tb.style.display = can.length > 1 ? "" : "none";
+ tb.innerHTML = can.map(x => '<button class="' + (x === k ? "on" : "") + '" onclick="joinTab(\'' + x + "')\">" + JOIN[x].tab + " <b>" + Object.keys(_join[x].map).length + "</b></button>").join("");
+ const q = String((document.getElementById("dokQ") || {}).value || "").trim(), qd = q.replace(/\D/g, "").replace(/^0/, "");
+ const all = Object.keys(S.map).filter(p => !q || String(S.map[p].n || "").indexOf(q) > -1 || qd.length > 2 && p.indexOf(qd) > -1).sort((x, y) => (Number(S.map[y].at) || 0) - (Number(S.map[x].at) || 0));
+ if (!all.length) {
+  l.innerHTML = '<div class="bc-none">' + (q ? "لا أحد بهذا الاسم أو الرقم" : J.none) + "</div>";
+  return;
+ }
+ l.innerHTML = all.slice(0, 40).map(p => {
+  const x = S.map[p] || {}, ago = joinAgo(x.at), no = k === "r" && joinNoLoc(x), bz = !!S.busy[p], is = k === "d" ? (_idst[p] || {}).s || "" : "";
+  return '<div class="dok-r"><div class="dok-n">' + esc(x.n || "بلا اسم") + '</div><div class="dok-m"><span dir="ltr">0' + esc(p) + "</span>" + (ago ? " · سجّل " + ago : "") + (k === "d" ? ((_idst[p] || {}).sh ? "<br>الشفت: " + esc(_idst[p].sh) : "") + (drvLocs[p] ? '<br><span class="in">دخل التطبيق سابقاً قبل أن يُوافَق عليه</span>' : "") : (x.ar ? " · " + esc(x.ar) : "") + '<br>العمولة: <b class="cm">' + joinComm(x.cm) + "</b>" + (x.py ? " · " + esc(x.py) : "") + (Number(x.pl) > 0 ? "" : '<br><span class="in">لم يكتب قائمة أسعار التوصيل</span>') + (no ? '<br><span class="in">موقعه غير محدّد — تضبطه الإدارة أوّلاً</span>' : "")) + (k === "d" && (_idOn || is) ? '<br><span class="' + (is === "ok" ? "cm" : "in") + '">' + (is === "ok" ? "هويّته موثّقة" : is === "sent" ? "هويّته تنتظر مراجعتك" : is === "bad" ? "طُلب منه تصوير هويّته من جديد" : "لم يصوّر هويّته بعد") + "</span>" : "") + '</div><div class="dok-a">' + (is === "sent" ? '<button class="ok" onclick="idOpen(\'' + esc(p) + "')\">راجع هويّته</button>" : "") + (is === "sent" && _idOn ? "" : '<button class="ok" ' + (bz || no || k === "d" && _idOn && is !== "ok" ? "disabled" : "") + " onclick=\"joinGo('" + k + "','" + esc(p) + "')\">" + (bz ? "جارٍ الحفظ…" : "موافقة") + "</button>") + (k === "r" && !no ? '<a href="https://www.google.com/maps?q=' + Number(x.la) + "," + Number(x.ln) + '" target="_blank" rel="noopener">الموقع</a>' : "") + '<a href="tel:0' + esc(p) + '">اتّصال</a><button onclick="waOpen(\'' + esc(p) + "')\">واتساب</button></div></div>";
+ }).join("") + (all.length > 40 ? '<div class="bc-none">و' + (all.length - 40) + " أقدم منهم — ابحث بالاسم أو الرقم</div>" : "");
+}
+
+window.joinTab = function(k) {
+ if (!JOIN[k] || !canDo(JOIN[k].perm)) return;
+ _joinCur = k;
+ const q = document.getElementById("dokQ");
+ if (q) q.value = "";
+ joinPaint();
+};
+
+window.joinOpen = function() {
+ const ks = joinCan();
+ if (!ks.length) return;
+ if (ks.indexOf(_joinCur) < 0 || !Object.keys(_join[_joinCur].map).length) _joinCur = ks.find(k => Object.keys(_join[k].map).length) || ks[0];
+ const q = document.getElementById("dokQ");
+ if (q) q.value = "";
+ document.getElementById("dokModal").classList.add("open");
+ joinPaint();
+ idLoad(true);
+};
+
+window.joinClose = function() {
+ const m = document.getElementById("dokModal");
+ if (m) m.classList.remove("open");
+};
+
+window.joinGo = async function(k, p) {
+ const J = JOIN[k], S = _join[k];
+ if (!J || !canDo(J.perm) || S.busy[p]) return;
+ const x = S.map[p] || {}, nm = x.n || "0" + p;
+ if (!confirm(k === "d" ? "الموافقة على الكابتن «" + nm + "»؟\nيدخل التطبيق فوراً ويستلم الطلبات." : "الموافقة على مطعم «" + nm + "»؟\nالعمولة: " + joinComm(x.cm).replace(/&[a-z#0-9]+;/g, " ") + "\nيدخل لوحته ويرسل الطلبات فوراً.")) return;
+ S.busy[p] = 1;
+ joinPaint();
+ try {
+  const call = async () => {
+   const ctrl = new AbortController, tm = setTimeout(() => ctrl.abort(), 3e4);
+   try {
+    const r = await fetch(STAFF_CF_URL, {
+     method: "POST",
+     headers: {
+      "Content-Type": "application/json"
+     },
+     body: JSON.stringify({
+      action: J.act,
+      [J.f]: p,
+      stoken: STOKEN
+     }),
+     signal: ctrl.signal
+    });
+    return await r.json();
+   } finally {
+    clearTimeout(tm);
+   }
+  };
+  let d = await call();
+  if (d && d.success === false && /الجلسة/.test(d.msg || "") && await healAuth()) d = await call();
+  if (d && d.success) {
+   delete S.map[p];
+   toast(d.already ? "مقبولٌ من قبل: " + esc(nm) : "تمّت الموافقة على " + esc(nm));
+  } else alert(d && d.msg || "تعذّر الحفظ — أعد المحاولة.");
+ } catch (e) {
+  alert("تعذّر الاتّصال. إن بقي الاسم في القائمة بعد دقيقة فأعد المحاولة.");
+ }
+ delete S.busy[p];
+ joinPaint();
+};
 
 window.insItemTog = async function(p, k) {
  if (!canDo("ins")) {
