@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.87-NahlaFace";
+const CURRENT_APP_VERSION = "34.88-NahlaGate";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -4020,10 +4020,58 @@ async function idLoad_() {
   if (idPlan(c, ph, srvNow()).ask) _id.st = (await withTimeout(get(ref(db, "driver_ids/st/" + ph)), NET_TIMEOUT_MS, "id_st")).val();
   _id.cfg = c;
   _id.at = Date.now();
+  idKeepLast_();
  } catch (_) {} finally {
   _id.busy = false;
  }
  idCard_();
+}
+
+function idKeepLast_() {
+ try {
+  localStorage.setItem("nahla_id_last", JSON.stringify({
+   p: String(drv.phone),
+   c: _id.cfg,
+   s: _id.st && {
+    s: _id.st.s || "",
+    w: _id.st.w || "",
+    o: _id.st.o || "",
+    f: _id.st.f || 0
+   }
+  }));
+ } catch (_) {}
+}
+
+function idUseLast_() {
+ try {
+  const x = JSON.parse(localStorage.getItem("nahla_id_last") || "null");
+  if (x && x.p === String(drv.phone) && x.c) {
+   _id.cfg = x.c;
+   _id.st = x.s || null;
+  }
+ } catch (_) {}
+}
+
+function idReady_() {
+ if (_id.at) return Promise.resolve();
+ return _id.rdy || (_id.rdy = Promise.race([ new Promise(r => setTimeout(r, 5e3)), (async () => {
+  for (let i = 0; i < 8 && !_id.at; i++) {
+   if (auth.currentUser) await idLoad_();
+   if (!_id.at) await new Promise(r => setTimeout(r, 600));
+  }
+ })() ]).then(() => {
+  _id.rdy = null;
+  if (!_id.at) _id.miss = Date.now();
+ }));
+}
+
+function idMustWait_() {
+ if (_id.at || active.length) return false;
+ if (!_id.cfg) idUseLast_();
+ if (_id.miss && Date.now() - _id.miss < 6e4) return false;
+ if (!_id.cfg) return true;
+ const n = idNeed_();
+ return !!(n && (n.must || n.why));
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -4198,6 +4246,7 @@ function idOpen_(o) {
    _id.st = st || {
     s: "sent"
    };
+   if (drv && drv.phone && _id.cfg) idKeepLast_();
    track("id_sent");
   },
   close: () => {
@@ -4489,20 +4538,22 @@ function checkSession() {
     try {
      const des = await withTimeout(get(ref(db, `drivers_desired/${d.phone}/online`)), NET_TIMEOUT_MS, "mydesire");
      const dv = des.val();
-     if (dv === true || dv === false) {
+     if (window._tapAt) track("boot_paint", {
+      reason: "tapped"
+     }); else if (dv === true || dv === false) {
       paintToggle(dv === true);
       track("boot_paint", {
        reason: dv ? "desire_on" : "desire_off"
       });
      } else {
       const st = await withTimeout(get(ref(db, `drivers_locations/${d.phone}/status`)), NET_TIMEOUT_MS, "mystatus");
-      paintToggle(String(st.val() || "") === "active");
+      if (!window._tapAt) paintToggle(String(st.val() || "") === "active");
       track("boot_paint", {
        reason: "status_fallback"
       });
      }
     } catch (e) {
-     paintToggle(false);
+     if (!window._tapAt) paintToggle(false);
      track("boot_paint", {
       reason: "read_fail"
      });
@@ -5882,6 +5933,14 @@ window.toggleOnline = async function() {
   return;
  }
  if (_tog && _tog.checked && drv) {
+  if (idMustWait_()) {
+   const _my = _id.seq = (_id.seq || 0) + 1, _t0 = Date.now(), _lb = document.getElementById("togLbl"), _lt = _lb && _lb.innerText;
+   if (_lb) _lb.innerText = "لحظة…";
+   await idReady_();
+   if (_lb && _lb.innerText === "لحظة…") _lb.innerText = _lt;
+   if (_my !== _id.seq || (window._tapAt || 0) > _t0) return;
+   _tog.checked = true;
+  }
   const _in = idNeed_();
   if (_in && !(_in.face && !_in.why) && !active.length && (_in.must || !idLater_())) {
    _tog.checked = false;
