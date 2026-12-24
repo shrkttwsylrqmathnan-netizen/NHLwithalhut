@@ -3001,7 +3001,7 @@ let staffSessions = {}, staffLog = [], staffRoster = [], _stInit = false, stEdit
 
 let staffPerms = {};
 
-const ST_PERMS = [ [ "assign", "👑 التعيين السياديّ" ], [ "withdraw", "↩️ سحب الطلبات" ], [ "delete", "🗑 حذف الطلبات" ], [ "message", "💬 التواصل مع الكباتن" ], [ "complete", "✅ الإتمام القسريّ" ], [ "drvok", "🧑‍✈️ قبول الكباتن الجدد" ], [ "resok", "🍽 قبول المطاعم الجديدة" ], [ "opsfee", "💵 قبول تسديد العمولة التشغيليّة" ], [ "ins", "🛡 التأمينات (المعدّات + استلام المال)" ] ];
+const ST_PERMS = [ [ "assign", "👑 التعيين السياديّ" ], [ "withdraw", "↩️ سحب الطلبات" ], [ "delete", "🗑 حذف الطلبات" ], [ "message", "💬 التواصل مع الكباتن" ], [ "complete", "✅ الإتمام القسريّ" ], [ "drvok", "🧑‍✈️ الكباتن: قبول وشفت ومركبة وهويّة" ], [ "resok", "🍽 قبول المطاعم الجديدة" ], [ "opsfee", "💵 قبول تسديد العمولة التشغيليّة" ], [ "ins", "🛡 التأمينات (المعدّات + استلام المال)" ] ];
 
 function stPermsEff(e) {
  const rec = staffPerms[nP(e.phone)];
@@ -12854,6 +12854,9 @@ function renderStaffLog() {
   DELETE: "🗑",
   WITHDRAW: "↩",
   DRIVER_OK: "🧑‍✈️",
+  DRIVER_VEH: "🛵",
+  DRIVER_SHIFT: "🕐",
+  DRIVER_ID: "🪪",
   RES_OK: "🍽"
  };
  const nmMap = {
@@ -12864,6 +12867,9 @@ function renderStaffLog() {
   DELETE: "حذف طلب",
   WITHDRAW: "سحب طلب",
   DRIVER_OK: "قبول كابتن جديد",
+  DRIVER_VEH: "تغيير مركبة كابتن",
+  DRIVER_SHIFT: "تعديل شفت كابتن",
+  DRIVER_ID: "فتح هويّة كابتن",
   RES_OK: "قبول مطعم جديد"
  };
  const q = asQ(document.getElementById("staffLogSch")?.value || "");
@@ -14212,6 +14218,9 @@ window.opStaffPerf = function(phone) {
   DELETE: "🗑",
   WITHDRAW: "↩",
   DRIVER_OK: "🧑‍✈️",
+  DRIVER_VEH: "🛵",
+  DRIVER_SHIFT: "🕐",
+  DRIVER_ID: "🪪",
   RES_OK: "🍽"
  };
  let recentHtml = recent.length ? recent.map(e => `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line2)"><span>${icoMap[e.action] || "⚡"}</span><span style="flex:1;font-size:.74rem;font-weight:700;color:var(--ink3)">${esc(e.details || e.action)}</span><span style="font-size:.64rem;color:var(--ink4)">${fmtTime(e.timestamp)}</span></div>`).join("") : `<div style="text-align:center;color:var(--ink4);font-size:.78rem;padding:14px">لا أفعال بعد</div>`;
@@ -14846,7 +14855,7 @@ function joinWhoHtml() {
  const L = staffRoster.filter(e => e.status === "active");
  if (!L.length) return '<div class="empty-s"><div class="es-t">' + (MP ? "جارٍ جلب أسماء الليدرز…" : "سجّل الدخول من جديد") + "</div></div>";
  const eff = new Map(L.map(e => [ e, stPermsEff(e).o ])), sc = e => (eff.get(e).drvok ? 2 : 0) + (eff.get(e).resok ? 1 : 0);
- return '<div class="jn-tip">اضغط على الصلاحيّة لتمنحها أو تسحبها. تسري على لوحة الليدر فوراً، ومن لا يملكها لا يرى الطلبات أصلاً.</div><div class="jn-w">' + L.sort((a, b) => sc(b) - sc(a)).map(e => {
+ return '<div class="jn-tip">اضغط على الصلاحيّة لتمنحها أو تسحبها. تسري على لوحة الليدر فوراً، ومن لا يملكها لا يرى الطلبات أصلاً. وصلاحيّة «الكباتن» فيها أيضاً تعديل شفت أيّ كابتن ومركبته وعرض هويّته، وكلّ فعلٍ يُسجَّل باسم الليدر.</div><div class="jn-w">' + L.sort((a, b) => sc(b) - sc(a)).map(e => {
   const o = eff.get(e), pj = ej(e.phone);
   return `<div class="jn-wr"><div class="jn-wn">${esc(e.name || e.phone)}</div>${[ "d", "r" ].map(k => {
    const on = !!o[JN[k].perm];

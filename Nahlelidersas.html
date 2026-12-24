@@ -1005,10 +1005,26 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 .dok-btn{border-color:#FADF95;background:#FFF8E1;color:#1e3a8a;white-space:nowrap}
 .dok-btn b{display:inline-block;min-width:18px;padding:0 5px;margin-inline-start:3px;border-radius:999px;background:#94a3b8;color:#fff;text-align:center}
 .dok-btn.has b{background:#dc2626}
-#dokModal{position:fixed;inset:0;background:rgba(8,15,30,.62);display:none;align-items:center;justify-content:center;z-index:39000;padding:16px}
+.dok-ov,#dokModal{position:fixed;inset:0;background:rgba(8,15,30,.62);display:none;align-items:center;justify-content:center;z-index:39000;padding:16px}
 @media(max-width:560px){.crew-head{align-items:flex-start}.crew-ttl{flex-wrap:wrap;row-gap:7px;min-width:0}.crew-ttl .crew-ins-hdr{margin-inline-end:0;white-space:nowrap}.crew-ttl .crew-count{white-space:nowrap}.crew-toggle{flex-shrink:0;white-space:nowrap}}
-#dokModal.open{display:flex}
-#dokModal .bc-box{display:flex;flex-direction:column;overflow:hidden}
+.dok-ov.open,#dokModal.open{display:flex}
+.cp-t{display:flex;gap:11px;align-items:center}
+.cp-av{position:relative;width:48px;height:48px;border-radius:50%;overflow:hidden;flex:none;background:var(--blue-l);color:var(--blue-d);display:flex;align-items:center;justify-content:center;font-weight:900}
+.cp-i{flex:1;min-width:0}
+.dok-a.cp-a button{flex:1;padding:10px 6px;min-height:42px}
+.dok-a.cp-a button:disabled{opacity:.45;cursor:default}
+.dok-a.cp-a button.on,.cp-s button.on{border-color:var(--blue-d);background:var(--blue-l);color:var(--blue-d)}
+.cp-s{border-top:1px solid #e7ecf4;margin-top:11px;padding-top:11px;display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.cp-s button{font:inherit;font-size:.82rem;font-weight:900;border-radius:11px;padding:9px;min-height:50px;cursor:pointer;border:1.5px solid #dbe3ef;background:#fff;color:#1e293b;line-height:1.5}
+.cp-s button small{display:block;font-size:.7rem;font-weight:700;color:#64748b}
+.cp-s button:disabled{opacity:.5;cursor:default}
+.cp-s>button:nth-child(5){grid-column:1/-1}
+.cp-o{grid-column:1/-1;display:flex;gap:7px;align-items:flex-end}
+.cp-o label{flex:1;font-size:.68rem;font-weight:900;color:#64748b}
+.cp-o select{display:block;width:100%;margin-top:4px;font:inherit;font-size:.82rem;font-weight:800;padding:9px 8px;min-height:44px;border-radius:11px;border:1.5px solid #dbe3ef;background:#fff;color:#1e293b}
+.cp-o button{min-height:44px;padding:9px 16px}
+.cp-n{text-align:center;font-size:.72rem;font-weight:700;color:#64748b;padding:6px 0 2px}
+.dok-ov .bc-box,#dokModal .bc-box{display:flex;flex-direction:column;overflow:hidden}
 .dok-list{overflow-y:auto;margin-top:10px;min-height:0}
 .dok-r{border:1.5px solid #e7ecf4;border-radius:14px;padding:11px 12px;margin-bottom:8px}
 .dok-n{font-size:.9rem;font-weight:900;color:#0f172a}
@@ -1418,7 +1434,7 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
     <div class="crew reveal" id="crewBox" style="animation-delay:.08s">
       <div class="crew-head">
         <div class="crew-ttl">👥 كباتن اليوم
-          <button class="crew-ins-hdr" id="insPayBtn" onclick="event.stopPropagation();insPayOpen()" style="display:none" title="استلام تأمينٍ ماليّ من أيّ كابتن برقمه">💵 استلام تأمين</button><button class="crew-ins-hdr dok-btn" id="joinBtn" onclick="event.stopPropagation();joinOpen()" style="display:none" title="سجّلوا وينتظرون الموافقة"><span id="joinBtnT">كباتن جدد</span> <b id="joinN">0</b></button><span class="crew-count" id="crewCount">0 متصل</span>
+          <button class="crew-ins-hdr" id="insPayBtn" onclick="event.stopPropagation();insPayOpen()" style="display:none" title="استلام تأمينٍ ماليّ من أيّ كابتن برقمه">💵 استلام تأمين</button><button class="crew-ins-hdr dok-btn" id="joinBtn" onclick="event.stopPropagation();joinOpen()" style="display:none" title="سجّلوا وينتظرون الموافقة"><span id="joinBtnT">كباتن جدد</span> <b id="joinN">0</b></button><button class="crew-ins-hdr dok-btn" id="cpBtn" onclick="event.stopPropagation();cpOpen()" style="display:none" title="الشفت والمركبة والهويّة لأيّ كابتن">تعديل كابتن</button><span class="crew-count" id="crewCount">0 متصل</span>
         </div>
         <button class="crew-toggle" id="crewToggle" onclick="toggleCrew()">▲ إخفاء</button>
       </div>
@@ -1651,6 +1667,15 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
     <input class="bc-in" id="dokQ" placeholder="ابحث بالاسم أو الرقم" oninput="joinPaint()" autocomplete="off">
     <div class="dok-list" id="dokList"></div>
     <div class="bc-acts"><button class="bc-cx" onclick="joinClose()">إغلاق</button></div>
+  </div>
+</div>
+<div id="cpModal" class="dok-ov" onclick="if(event.target.id==='cpModal')cpClose()">   
+  <div class="bc-box">
+    <div class="bc-h">تعديل كابتن</div>
+    <div class="bc-s">غيّر شفته أو مركبته، أو افتح هويّته. كلّ تعديلٍ يُسجَّل باسمك.</div>
+    <input class="bc-in" id="cpQ" placeholder="ابحث بالاسم أو الرقم" oninput="cpType()" autocomplete="off">
+    <div class="dok-list" id="cpList"></div>
+    <div class="bc-acts"><button class="bc-cx" onclick="cpClose()">إغلاق</button></div>
   </div>
 </div>
 <div id="bcModal" onclick="if(event.target.id==='bcModal')bcClose()">
@@ -3154,7 +3179,7 @@ function renderCrew() {
    const stTxt = c.busy ? "🔴 مشغول" : c.online ? "🟢 متصل" : "⚫ غير متصل";
    const initial = c.name !== "غير محدد" ? c.name.charAt(0) : "🛵";
    const trackBtn = c.online ? `<button class="crew-b crew-b-track" onclick="trackDriver('${ej(c.phone)}','')" title="تتبع على الخريطة">📍</button>` : "";
-   html += `<div class="crew-card ${stCls}${c.leftEarlyMins !== undefined ? " left-early" : ""}">\n        <div class="crew-top">\n          <div class="crew-av">${drvAvatar(c.phone) || esc(initial)}</div>\n          <div class="crew-id">\n            <div class="crew-nm">${esc(c.name)}</div>\n            <div class="crew-ph">${esc(c.phone)}</div>\n          </div>\n          ${c.carry > 1 ? `<button class="crew-dbl" onclick="rfFocusDriver('${ej(c.phone)}')" title="اعرض طلباته في الرادار">🔁 ${rfOrdN(c.carry)}</button>` : ""}\n          <span class="crew-st ${stCls}">${stTxt}</span>\n        </div>\n        <div class="crew-stats">\n          <div class="crew-stat"><div class="crew-sv g">${c.completed}</div><div class="crew-sl">منجز اليوم</div></div>\n          <div class="crew-stat"><div class="crew-sv r">${c.rejected}</div><div class="crew-sl">رفض</div></div>\n          <div class="crew-stat"><div class="crew-sv b">${c.avg || "—"}</div><div class="crew-sl">د/طلب</div></div>\n        </div>\n        <div class="crew-times">\n          <div class="crew-time"><div class="crew-time-l">🕐 فتح</div><div class="crew-time-v">${fmtClock(c.openTime)}</div></div>\n          <div class="crew-time"><div class="crew-time-l">👁 آخر ظهور</div><div class="crew-time-v">${fmtClock(c.lastSeen)}</div></div>\n        </div>\n        <div class="crew-dur">⏱️ ${c.realTime ? "عملٌ فعليّ" : "مدة العمل اليوم"}: ${fmtDur(c.workedMin)}${c.realTime ? ` · استراحة ${fmtDur(c.breakMin || 0)} · منذ الفتح ${fmtDur(c.sinceOpenMin || 0)}` : ""}</div>\n        ${""}${shiftChipHtml(c)}\n        ${""}${_ofCrewLine(c.phone)}\n        ${insCrewRow(c.phone)}\n        <div class="crew-acts">\n          ${""}<button class="crew-b crew-b-call" onclick="waOpen('${ej(c.phone)}')">💬 واتساب</button>\n          ${""}${canDo("message") ? `<button class="crew-b crew-b-msg" onclick="msgCaptain('${ej(c.phone)}','${ej(c.name)}')">💬 رسالة</button>` : ""}\n          ${""}${_ofCrewBtn(c.phone)}\n          ${trackBtn}\n        </div>\n      </div>`;
+   html += `<div class="crew-card ${stCls}${c.leftEarlyMins !== undefined ? " left-early" : ""}">\n        <div class="crew-top">\n          <div class="crew-av">${drvAvatar(c.phone) || esc(initial)}</div>\n          <div class="crew-id">\n            <div class="crew-nm">${esc(c.name)}</div>\n            <div class="crew-ph">${esc(c.phone)}</div>\n          </div>\n          ${c.carry > 1 ? `<button class="crew-dbl" onclick="rfFocusDriver('${ej(c.phone)}')" title="اعرض طلباته في الرادار">🔁 ${rfOrdN(c.carry)}</button>` : ""}\n          <span class="crew-st ${stCls}">${stTxt}</span>\n        </div>\n        <div class="crew-stats">\n          <div class="crew-stat"><div class="crew-sv g">${c.completed}</div><div class="crew-sl">منجز اليوم</div></div>\n          <div class="crew-stat"><div class="crew-sv r">${c.rejected}</div><div class="crew-sl">رفض</div></div>\n          <div class="crew-stat"><div class="crew-sv b">${c.avg || "—"}</div><div class="crew-sl">د/طلب</div></div>\n        </div>\n        <div class="crew-times">\n          <div class="crew-time"><div class="crew-time-l">🕐 فتح</div><div class="crew-time-v">${fmtClock(c.openTime)}</div></div>\n          <div class="crew-time"><div class="crew-time-l">👁 آخر ظهور</div><div class="crew-time-v">${fmtClock(c.lastSeen)}</div></div>\n        </div>\n        <div class="crew-dur">⏱️ ${c.realTime ? "عملٌ فعليّ" : "مدة العمل اليوم"}: ${fmtDur(c.workedMin)}${c.realTime ? ` · استراحة ${fmtDur(c.breakMin || 0)} · منذ الفتح ${fmtDur(c.sinceOpenMin || 0)}` : ""}</div>\n        ${""}${shiftChipHtml(c)}\n        ${""}${_ofCrewLine(c.phone)}\n        ${insCrewRow(c.phone)}\n        <div class="crew-acts">\n          ${""}<button class="crew-b crew-b-call" onclick="waOpen('${ej(c.phone)}')">💬 واتساب</button>\n          ${""}${canDo("message") ? `<button class="crew-b crew-b-msg" onclick="msgCaptain('${ej(c.phone)}','${ej(c.name)}')">💬 رسالة</button>` : ""}\n          ${""}${_ofCrewBtn(c.phone)}\n          ${canDo("drvok") ? `<button class="crew-b crew-b-track" onclick="cpOpen('${ej(c.phone)}')" title="الشفت والمركبة والهويّة">تعديل</button>` : ""}\n          ${trackBtn}\n        </div>\n      </div>`;
   });
  }
  if (_crewHtml !== html) {
@@ -3241,6 +3266,7 @@ async function idLoad(force) {
   _idOn = Number(c.val()) === 1;
   _idst = s.val() || {};
   joinPaint();
+  cpPaint();
  } catch (e) {
   _idAt = 0;
   console.warn("idLoad:", e && e.message);
@@ -3268,7 +3294,7 @@ window.idOpen = async function(p) {
  try {
   if (!window.IDREV) await new Promise((ok, no) => {
    const e = document.createElement("script");
-   e.src = "idcard/review.js?v=35190";
+   e.src = "idcard/review.js?v=35193";
    e.onload = ok;
    e.onerror = () => {
     e.remove();
@@ -3282,7 +3308,7 @@ window.idOpen = async function(p) {
  }
  IDREV.open({
   phone: p,
-  name: (_join.d.map[p] || {}).n || "",
+  name: (_join.d.map[p] || {}).n || (drvLocs[p] || {}).name || "",
   admin: false,
   call: idCall,
   done: (s, msg) => {
@@ -3293,6 +3319,7 @@ window.idOpen = async function(p) {
    };
    toast(esc(msg));
    joinPaint();
+   cpPaint();
   }
  });
 };
@@ -3329,6 +3356,9 @@ function joinSync() {
  const ks = joinCan(), b = document.getElementById("joinBtn"), t = document.getElementById("joinBtnT");
  if (b) b.style.display = ks.length ? "" : "none";
  if (t) t.textContent = ks.length > 1 ? "طلبات الانضمام" : ks.length ? JOIN[ks[0]].btn : "";
+ const cb = document.getElementById("cpBtn"), cpOn = canDo("drvok");
+ if (cb) cb.style.display = cpOn ? "" : "none";
+ if (!cpOn) cpClose();
  if (!ks.length) joinClose(); else if (ks.indexOf(_joinCur) < 0) _joinCur = ks[0];
  joinPaint();
 }
@@ -3418,6 +3448,185 @@ window.joinClose = function() {
  if (m) m.classList.remove("open");
 };
 
+async function staffCf(body) {
+ const call = async () => {
+  const ctrl = new AbortController, tm = setTimeout(() => ctrl.abort(), 3e4);
+  try {
+   const r = await fetch(STAFF_CF_URL, {
+    method: "POST",
+    headers: {
+     "Content-Type": "application/json"
+    },
+    body: JSON.stringify(Object.assign({}, body, {
+     stoken: STOKEN
+    })),
+    signal: ctrl.signal
+   });
+   return await r.json();
+  } finally {
+   clearTimeout(tm);
+  }
+ };
+ let d = await call();
+ if (d && d.success === false && /الجلسة/.test(d.msg || "") && await healAuth()) d = await call();
+ return d;
+}
+
+const CP_SH = [ [ "m", "الصباح", 6, 10 ], [ "n", "الظهر", 9, 10 ], [ "a", "العصر", 12, 10 ], [ "e", "المساء", 15, 10 ], [ "x", "الليل", 18, 12 ] ];
+
+const _cp = {
+ sh: "",
+ busy: {},
+ slots: null
+};
+
+const cpH = x => (x % 12 || 12) + (x < 12 ? "ص" : "م"), cpT = (h, l) => cpH(h) + " إلى " + cpH((h + l) % 24);
+
+const cpNum = (v, a, b) => typeof v === "number" && v >= a && v <= b;
+
+function cpDay() {
+ return new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+}
+
+function cpCur(p) {
+ const d = drvLocs[p] || {}, s = d.slot, nx = d.shift_next;
+ if (_cp.slots >= 1 && s && s.d === cpDay() && cpNum(s.h, 0, 23) && cpNum(s.len, 1, 16)) return {
+  h: s.h,
+  l: s.len,
+  seat: true
+ };
+ if (nx && nx.from && cpNum(nx.h, 0, 23) && cpNum(nx.len, 1, 16) && new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 10) >= String(nx.from)) return {
+  h: nx.h,
+  l: nx.len
+ };
+ return cpNum(d.shift_h, 0, 23) && cpNum(d.shift_len, 1, 16) ? {
+  h: d.shift_h,
+  l: d.shift_len
+ } : null;
+}
+
+const cpSame = (c, x) => !!c && c.h === x[2] && c.l === x[3];
+
+const cpName = p => {
+ const n = (drvLocs[p] || {}).name;
+ return n ? String(n) : dN(p);
+};
+
+window.cpOpen = function(phone) {
+ if (!canDo("drvok")) return;
+ const p = nP(phone || ""), q = document.getElementById("cpQ");
+ if (q) q.value = p ? "0" + p : "";
+ _cp.sh = "";
+ document.getElementById("cpModal").classList.add("open");
+ cpPaint();
+ idLoad();
+ db.ref("system_settings/tunables/SHIFT_SLOTS").once("value").then(s => {
+  _cp.slots = Math.round(Number(s.val()) || 0);
+  cpPaint();
+ }, e => console.warn("cpOpen:", e && e.message));
+};
+
+window.cpClose = function() {
+ const m = document.getElementById("cpModal");
+ if (m) m.classList.remove("open");
+ _cp.sh = "";
+};
+
+window.cpType = function() {
+ _cp.sh = "";
+ cpPaint();
+};
+
+window.cpShift = function(p) {
+ _cp.sh = _cp.sh === p ? "" : p;
+ cpPaint();
+};
+
+function cpFind() {
+ const raw = String((document.getElementById("cpQ") || {}).value || "").trim(), q = rfNorm(raw), qd = q.replace(/\D/g, "").replace(/^0/, "");
+ if (!q) return {
+  q: q,
+  L: crewToday().sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0)).map(c => nP(c.phone)).filter(p => drvLocs[p])
+ };
+ return {
+  q: q,
+  L: Object.keys(drvLocs).filter(p => /^7\d{9}$/.test(p) && (drvLocs[p] || {}).account_status !== "deleted" && (rfNorm(cpName(p)).includes(q) || qd.length > 2 && p.includes(qd)))
+ };
+}
+
+function cpPaint() {
+ const m = document.getElementById("cpModal"), l = document.getElementById("cpList");
+ if (!m || !l || !m.classList.contains("open")) return;
+ const {q: q, L: L} = cpFind();
+ if (!L.length) {
+  l.innerHTML = '<div class="bc-none">' + (q ? "لا كابتن بهذا الاسم أو الرقم" : "لم يفتح أيّ كابتن تطبيقه اليوم. ابحث بالاسم أو الرقم.") + "</div>";
+  return;
+ }
+ const N = q ? 40 : 20;
+ l.innerHTML = L.slice(0, N).map(p => {
+  const d = drvLocs[p] || {}, nm = cpName(p), car = d.vehicle === "car", c = cpCur(p), k = c && CP_SH.find(x => cpSame(c, x)), bz = !!_cp.busy[p], off = d.account_status === "banned", is = (_idst[p] || {}).s || "";
+  const id = is === "ok" ? "هويّته موثّقة" : is === "sent" ? "هويّته تنتظر مراجعة الإدارة" : is === "bad" ? '<span class="in">طُلب منه تصوير هويّته من جديد</span>' : _idOn ? '<span class="in">لم يرسل هويّته</span>' : "";
+  return '<div class="dok-r"><div class="cp-t"><div class="cp-av">' + (drvAvatar(p) || esc(nm.charAt(0))) + '</div><div class="cp-i"><div class="dok-n">' + esc(nm) + '</div><div class="dok-m"><span dir="ltr">0' + esc(p) + "</span> · " + (car ? "سيارة" : "دراجة") + (off ? ' · <span class="in">موقوف من الإدارة</span>' : "") + "<br>" + (c ? (c.seat ? "شفت اليوم: " : "الشفت: ") + (k ? k[1] + "، " : "") + cpT(c.h, c.l) : "بلا شفتٍ محدّد") + (id ? "<br>" + id : "") + "</div></div></div>" + '<div class="dok-a cp-a">' + (off ? "" : "<button" + (bz ? " disabled" : "") + (_cp.sh === p ? ' class="on"' : "") + " onclick=\"cpShift('" + p + "')\">تعديل الشفت</button><button" + (bz ? " disabled" : "") + " onclick=\"cpVeh('" + p + "')\">" + (car ? "حوّله لدراجة" : "حوّله لسيارة") + "</button>") + "<button" + (is ? "" : " disabled") + " onclick=\"idOpen('" + p + "')\">الهويّة</button></div>" + (_cp.sh === p && !off ? '<div class="cp-s">' + CP_SH.map(x => "<button" + (bz ? " disabled" : "") + (cpSame(c, x) ? ' class="on"' : "") + " onclick=\"cpSet('" + p + "'," + x[2] + "," + x[3] + ')">' + x[1] + "<small>" + cpT(x[2], x[3]) + "</small></button>").join("") + (_cp.slots >= 1 ? "" : '<div class="cp-o"><label>وقتٌ آخر، يبدأ<select id="cpHr">' + Array.from({
+   length: 24
+  }, (_, h) => '<option value="' + h + '"' + (h === (c ? c.h : 16) ? " selected" : "") + ">" + cpH(h) + "</option>").join("") + '</select></label><label>المدّة<select id="cpLn">' + Array.from({
+   length: 12
+  }, (_, i) => i + 1).map(n => '<option value="' + n + '"' + (n === Math.min(12, c ? c.l : 10) ? " selected" : "") + ">" + (n === 1 ? "ساعة" : n === 2 ? "ساعتان" : n + (n <= 10 ? " ساعات" : " ساعة")) + "</option>").join("") + "</select></label><button" + (bz ? " disabled" : "") + " onclick=\"cpSet('" + p + "',Number(document.getElementById('cpHr').value),Number(document.getElementById('cpLn').value))\">حفظ</button></div>") + "</div>" : "") + "</div>";
+ }).join("") + (L.length > N ? '<div class="cp-n">اكتب الاسم أو الرقم لتجد بقيّة الكباتن</div>' : "");
+}
+
+async function cpSend(p, body, done) {
+ if (_cp.busy[p]) return;
+ _cp.busy[p] = 1;
+ cpPaint();
+ try {
+  const d = await staffCf(Object.assign({
+   driverPhone: p
+  }, body));
+  if (d && d.success) done(d); else alert(d && d.msg || "لم يُحفظ. أعد المحاولة.");
+ } catch (e) {
+  alert("تعذّر الاتّصال ولم نعرف هل حُفظ. افتح الكابتن من جديد بعد دقيقة لتتأكّد.");
+ }
+ delete _cp.busy[p];
+ cpPaint();
+ try {
+  renderCrew();
+ } catch (_) {}
+}
+
+window.cpVeh = function(p) {
+ if (!canDo("drvok")) return;
+ const nm = cpName(p), v = (drvLocs[p] || {}).vehicle === "car" ? "bike" : "car";
+ if (!confirm(v === "car" ? "تحويل «" + nm + "» إلى سيارة؟\nتصله طلبات السيارة، والطلبات العاديّة كغيره." : "تحويل «" + nm + "» إلى دراجة؟\nلا تصله طلبات السيارة بعدها.")) return;
+ cpSend(p, {
+  action: "STAFF_DRV_VEHICLE",
+  vehicle: v
+ }, () => {
+  if (drvLocs[p]) drvLocs[p].vehicle = v;
+  toast(esc(nm) + (v === "car" ? " صار كابتن سيارة" : " صار كابتن دراجة"));
+ });
+};
+
+window.cpSet = function(p, h, l) {
+ if (!canDo("drvok")) return;
+ const nm = cpName(p), k = CP_SH.find(x => x[2] === h && x[3] === l), t = (k ? k[1] + "، من " : "من ") + cpT(h, l), hr = Math.floor((Date.now() / 36e5 + 3) % 24), out = (hr - h + 24) % 24 >= l;
+ if (!confirm("تغيير شفت «" + nm + "» إلى " + t + "؟" + (out && window._shOff !== true && _ccIsOnline(p) ? "\n\nانتبه: هو متّصلٌ الآن، والساعة الآن خارج هذا الشفت، فتتوقّف طلباته حتى يبدأ." : ""))) return;
+ cpSend(p, {
+  action: "STAFF_DRV_SHIFT",
+  h: h,
+  len: l
+ }, d => {
+  const o = drvLocs[p];
+  if (o) {
+   o.shift_h = h;
+   o.shift_len = l;
+   delete o.shift_next;
+   if (d.slot) o.slot = d.slot;
+  }
+  _cp.sh = "";
+  if (d.seat === "full") alert("تغيّر شفت «" + nm + "»، لكنّ مقاعد هذا الشفت ممتلئة اليوم، فبقي حجزه اليوم كما كان."); else if (d.seat === "closed") alert("تغيّر شفت «" + nm + "» ويبدأ من الغد: انتهى وقت الحجز لهذا الشفت اليوم، فبقي حجزه اليوم كما كان."); else if (d.seat === "keep" || d.seat === "err") alert("تغيّر شفت «" + nm + "»، وبقي حجزه اليوم كما كان."); else toast("تغيّر شفت " + esc(nm) + " إلى " + t);
+ });
+};
+
 window.joinGo = async function(k, p) {
  const J = JOIN[k], S = _join[k];
  if (!J || !canDo(J.perm) || S.busy[p]) return;
@@ -3426,28 +3635,10 @@ window.joinGo = async function(k, p) {
  S.busy[p] = 1;
  joinPaint();
  try {
-  const call = async () => {
-   const ctrl = new AbortController, tm = setTimeout(() => ctrl.abort(), 3e4);
-   try {
-    const r = await fetch(STAFF_CF_URL, {
-     method: "POST",
-     headers: {
-      "Content-Type": "application/json"
-     },
-     body: JSON.stringify({
-      action: J.act,
-      [J.f]: p,
-      stoken: STOKEN
-     }),
-     signal: ctrl.signal
-    });
-    return await r.json();
-   } finally {
-    clearTimeout(tm);
-   }
-  };
-  let d = await call();
-  if (d && d.success === false && /الجلسة/.test(d.msg || "") && await healAuth()) d = await call();
+  const d = await staffCf({
+   action: J.act,
+   [J.f]: p
+  });
   if (d && d.success) {
    delete S.map[p];
    toast(d.already ? "مقبولٌ من قبل: " + esc(nm) : "تمّت الموافقة على " + esc(nm));
