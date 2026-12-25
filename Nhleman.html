@@ -7706,13 +7706,11 @@ window.rateSetF = function(t) {
 
 window.rateRender = function() {
  const cnt = [ 0, 0, 0, 0, 0 ];
- let bon = 0;
  rateRows.forEach(r => {
   cnt[r.t]++;
-  bon += r.bonus;
  });
  const tile = (i, cls) => `<div class="ak ${cls}"><div class="ak-ic">${RATE_T[i][0]}</div><div class="ak-n">${cnt[i]}</div><div class="ak-l">${RATE_T[i][1]}</div></div>`;
- document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">payments</span></div><div class="ak-n">${Math.round(bon).toLocaleString("en")}</div><div class="ak-l">مكافآت الأسبوع (د.ع)</div></div>` + (rateRows.some(r => r.ln) ? `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">stairs</span></div><div class="ak-n">${rateRows.filter(r => r.ln).length}</div><div class="ak-l">على الراتب الشهريّ</div></div>` : "");
+ document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + (rateRows.some(r => r.ln) ? `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">stairs</span></div><div class="ak-n">${rateRows.filter(r => r.ln).length}</div><div class="ak-l">على الراتب الشهريّ</div></div>` : "");
  document.getElementById("rateFbar").innerHTML = `<button class="fp${rateF < 0 ? " on" : ""}" onclick="rateSetF(-1)">الكلّ ${rateRows.length}</button>` + [ 3, 2, 1, 0, 4 ].map(i => `<button class="fp${rateF === i ? " on" : ""}" onclick="rateSetF(${i})">${RATE_T[i][0]} ${RATE_T[i][1]} ${cnt[i]}</button>`).join("");
  const q = (document.getElementById("rateSch").value || "").trim();
  const L = rateRows.filter(r => (rateF < 0 || r.t === rateF) && (!q || r.name.indexOf(q) > -1 || r.p.indexOf(q.replace(/^0/, "")) > -1)).sort((a, b) => (b.t === 4 ? -1 : b.t) - (a.t === 4 ? -1 : a.t) || b.n - a.n);
@@ -7733,26 +7731,7 @@ function insName(p) {
 
 const GL_URL = "https://europe-west4-nahla-delivery-6b06f.cloudfunctions.net/salOffice";
 
-const glCapN = n => {
- n = +n || 0;
- const r = n % 100;
- return n === 1 ? "كابتن واحد" : n === 2 ? "كابتنان" : n + (r >= 3 && r <= 10 ? " كباتن" : r >= 11 ? " كابتناً" : " كابتن");
-};
-
-const glPer = k => {
- const m = /^(\d{4})-(\d{2})-([ab])$/.exec(String(k || ""));
- return m ? "النصف " + (m[3] === "a" ? "الأوّل" : "الثاني") + " من شهر " + +m[2] + "-" + m[1] : String(k || "");
-};
-
-const GL_ST = {
- prep: "⏳ ينتظر اعتماد المالك",
- run: "⚙️ يُنفَّذ",
- ok: "✅ اعتُمد",
- no: "✖️ مرفوض أو مسحوب"
-};
-
 let GL = {
- R: "sal_dry",
  live: false,
  tab: "pay",
  A: {},
@@ -7785,11 +7764,13 @@ window.glStart = async function() {
  if (GL.busy) return;
  GL.busy = true;
  try {
-  const c = (await db.ref("sal_cfg").once("value")).val() || {}, on = +c.on || 0, start = c.start || "2027-01-01";
-  GL.R = on === 2 && glDay() >= start ? "sal" : "sal_dry";
-  GL.live = GL.R === "sal";
-  GL.A = (await db.ref(GL.R + "/acct").once("value")).val() || {};
-  document.getElementById("glHead").innerHTML = "💵 " + (GL.live ? "الرواتب" : "الرواتب — تجربةٌ بلا مال حتى " + esc(start)) + '<br><span style="font-weight:400">يُصرف من 1 إلى 5 (عن 16–آخر الشهر) ومن 16 إلى 20 (عن 1–15). الإدارة تُعدّ الكشف، والمالك يعتمده، ثمّ يُسلَّم الصافي نقداً برمز الكابتن.</span>';
+  const [cS, r] = await Promise.all([ db.ref("sal_cfg/start").once("value"), glPost({
+   action: "GL_PAY"
+  }) ]), start = cS.val() || "2027-01-01";
+  if (!r.success) throw new Error(r.msg || "تعذّر");
+  GL.live = !!r.live;
+  GL.A = r.l || {};
+  document.getElementById("glHead").innerHTML = "💵 " + (GL.live ? "الرواتب" : "الرواتب — تجربةٌ بلا مال حتى " + esc(start)) + '<br><span style="font-weight:400">يُصرف من 1 إلى 5 (عن 16–آخر الشهر) ومن 16 إلى 20 (عن 1–15). يُسلَّم الراتب المعتمد نقداً برمز الكابتن.</span>';
   glTab(GL.tab);
  } catch (e) {
   document.getElementById("glHead").innerText = "تعذّر التحميل — " + (e && e.message || e);
@@ -7800,12 +7781,11 @@ window.glStart = async function() {
 
 window.glTab = function(t) {
  GL.tab = t;
- document.getElementById("glTabs").innerHTML = [ [ "pay", "راتب الكباتن" ], [ "batch", "كشف الفترة" ], [ "hand", "تسليم الراتب" ] ].map(x => `<button class="fp${x[0] === t ? " on" : ""}" onclick="glTab('${x[0]}')">${x[1]}</button>`).join("");
+ document.getElementById("glTabs").innerHTML = [ [ "pay", "راتب الكباتن" ], [ "hand", "تسليم الراتب" ] ].map(x => `<button class="fp${x[0] === t ? " on" : ""}" onclick="glTab('${x[0]}')">${x[1]}</button>`).join("");
  const B = document.getElementById("glBody");
  B.innerHTML = '<div style="padding:14px;color:var(--ink2)">جاري التحميل…</div>';
  ({
   pay: glPay,
-  batch: glBatch,
   hand: glHand
  })[t]().catch(e => {
   B.innerHTML = '<div style="padding:14px">تعذّر — ' + esc(e && e.message || e) + "</div>";
@@ -7827,8 +7807,8 @@ window.glPayRender = function() {
  const q = (document.getElementById("glQ").value || "").trim().replace(/^0/, "");
  const L = Object.keys(GL.A).map(p => ({
   p: p,
-  earn: +(GL.A[p] || {}).earn || 0,
-  due: +(GL.A[p] || {}).due || 0,
+  earn: +(GL.A[p] || [])[0] || 0,
+  due: +(GL.A[p] || [])[1] || 0,
   name: rateName(p)
  })).filter(r => (r.earn > 0 || r.due > 0) && (!q || r.name.indexOf(q) > -1 || r.p.indexOf(q) > -1)).sort((a, b) => b.earn - a.earn);
  document.getElementById("glPl").innerHTML = L.length ? L.slice(0, 400).map(r => a3XCard("gl:" + r.p, {
@@ -7843,20 +7823,6 @@ window.glPayRender = function() {
   num: (r.due ? `<div class="k-v g-rd">${glN(r.due)}<small>للتسليم</small></div>` : "") + `<div class="k-v">${glN(r.earn)}<small>متراكم</small></div>`
  })).join("") : '<div style="padding:14px;color:var(--ink2)">لا أحد.</div>';
 };
-
-async function glBatch() {
- const all = (await db.ref(GL.R + "/gl/batch").once("value")).val() || {};
- const ids = Object.keys(all).sort().reverse().slice(0, 6);
- let h = `<div class="arch-alert" style="display:block;line-height:1.8;margin-bottom:10px">الكشف = راتب الكابتن عن الفترة المنتهية، تُخصم منه أوّلاً الأجور التي بيده للشركة، والصافي يُسلَّم نقداً.<br>${glBtn("إعداد كشف الفترة المنتهية", "glPrep()")} <span style="font-weight:400">ثمّ يعتمده المالك.</span></div>`;
- h += ids.length ? ids.map(id => {
-  const b = all[id] || {}, t = b.tot || {};
-  const L = Object.keys(b.l || {}).map(p => Object.assign({
-   p: p
-  }, b.l[p])).sort((x, y) => y.g - x.g);
-  return `<div style="border:1px solid var(--line2);border-radius:12px;padding:10px;margin-bottom:10px">\n      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center"><b>${esc(glPer(b.per || id))}</b><span>${GL_ST[b.st] || esc(b.st)}</span>\n      <span>${glCapN(t.c)}</span><span>الراتب ${glN(t.g)}</span><span>المقاصّة ${glN(t.d)}</span><span>الصافي نقداً <b>${glN(t.n)}</b></span>\n      ${b.st === "prep" ? glBtn("سحب الكشف", "glBatchCancel('" + id + "')", "lt") : ""}</div>\n      <details style="margin-top:6px"><summary>الكباتن</summary>${L.map(x => glRow(`<b style="min-width:120px">${esc(rateName(x.p) || "—")}</b><span style="direction:ltr;color:var(--ink2)">0${x.p}</span><span>راتب ${glN(x.g)}</span><span>مقاصّة ${glN(x.d)}</span><span>صافٍ <b>${glN(x.n)}</b></span>${b.skip && b.skip[x.p] ? `<span style="color:var(--bad-dp,#b00)">لم يُصرف: ${esc(b.skip[x.p])}</span>` : ""}`)).join("")}</details></div>`;
- }).join("") : '<div style="padding:10px;color:var(--ink2)">لا كشوف بعد.</div>';
- document.getElementById("glBody").innerHTML = h;
-}
 
 function glAsk(o) {
  return new Promise(done => {
@@ -7890,41 +7856,6 @@ const glSay = (t, n, rows) => glAsk({
  one: 1
 });
 
-window.glPrep = async function() {
- if (!await glAsk({
-  t: "إعداد كشف الرواتب؟",
-  n: "يُحسب راتب كلّ كابتنٍ عن الفترة المنتهية ويُرسل إلى المالك. لا يتحرّك أيّ مالٍ قبل أن يعتمده ببصمته.",
-  ok: "أعدّ الكشف"
- })) return;
- try {
-  const r = await glPost({
-   action: "GL_BATCH_PREP"
-  });
-  if (r.success) await glSay("أُعدّ كشف رواتب " + glPer(r.per), "ينتظر الآن بصمة المالك في «مركز الحوت».", [ [ "الكباتن", r.tot.c ], [ "الراتب", glN(r.tot.g) ], [ "يُخصم من الأجور التي بأيديهم", glN(r.tot.d) ], [ "الصافي نقداً", glN(r.tot.n) ] ]); else await glSay("لم يُعدّ الكشف", r.msg || "تعذّر");
- } catch (e) {
-  await glSay("لم نتأكّد من الإعداد", "انقطع الاتّصال. انظر الكشوف أدناه قبل أن تعيد.");
- }
- glTab("batch");
-};
-
-window.glBatchCancel = async function(id) {
- if (!await glAsk({
-  t: "سحب كشف " + glPer((id.match(/^\d{4}-\d{2}-[ab]/) || [ id ])[0]) + "؟",
-  n: "لن يستطيع المالك اعتماده. يبقى مكتوباً في السجلّ أنّك سحبته، وتستطيع إعداد غيره.",
-  ok: "اسحب الكشف"
- })) return;
- try {
-  const r = await glPost({
-   action: "GL_BATCH_CANCEL",
-   id: id
-  });
-  if (r.success) toast("سُحب الكشف", "s"); else await glSay("لم يُسحب الكشف", r.msg || "تعذّر");
- } catch (e) {
-  await glSay("لم نتأكّد من السحب", "انقطع الاتّصال. انظر حال الكشف أدناه.");
- }
- glTab("batch");
-};
-
 let GLH = null;
 
 const glPend = v => {
@@ -7938,7 +7869,7 @@ const glPend = v => {
 async function glHand() {
  GLH = null;
  const pd = glPend();
- document.getElementById("glBody").innerHTML = (pd ? `<div class="arch-alert" style="display:block;line-height:1.8;margin-bottom:10px"><b>لم نتأكّد من تسجيل ${glN(pd.amt)} دينار لـ${esc(pd.name)}.</b><br>لا تسلّمه المال مرّةً ثانية. ${glBtn("تحقّق وأكمل التسجيل", "glHandRetry()")}</div>` : "") + `<div class="arch-alert" style="display:block;line-height:1.8;margin-bottom:10px">يفتح الكابتن «راتبي» في تطبيقه ويطلب رمزاً (6 أرقام لعشر دقائق) ويعطيك إيّاه. الرمز إثبات أنّه حضر واستلم. لا يُسلَّم إلّا الصافي الذي اعتمده المالك.</div>\n    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${glIn("glHc", "رمز الكابتن", "number", 150)}${glBtn("بحث", "glHandLook()")}</div><div id="glHr" style="margin-top:10px"></div>`;
+ document.getElementById("glBody").innerHTML = (pd ? `<div class="arch-alert" style="display:block;line-height:1.8;margin-bottom:10px"><b>لم نتأكّد من تسجيل ${glN(pd.amt)} دينار لـ${esc(pd.name)}.</b><br>لا تسلّمه المال مرّةً ثانية. ${glBtn("تحقّق وأكمل التسجيل", "glHandRetry()")}</div>` : "") + `<div class="arch-alert" style="display:block;line-height:1.8;margin-bottom:10px">يفتح الكابتن «راتبي» في تطبيقه ويطلب رمزاً (6 أرقام لعشر دقائق) ويعطيك إيّاه. الرمز إثبات أنّه حضر واستلم. لا يُسلَّم إلّا الراتب المعتمد.</div>\n    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${glIn("glHc", "رمز الكابتن", "number", 150)}${glBtn("بحث", "glHandLook()")}</div><div id="glHr" style="margin-top:10px"></div>`;
 }
 
 const glBad = m => {
@@ -8016,7 +7947,10 @@ async function glHandSend(h) {
   await glSay("سُجّل تسليم الراتب", GL.live ? "وصل الكابتنَ إشعارٌ بالمبلغ." : "تجربة: لا مال حقيقيّ.", [ [ "الكابتن", h.name ], [ "المبلغ", glN(h.amt) + " دينار" ], [ "رقم العمليّة", String(r.k || "").slice(-8).toUpperCase() ] ]);
  } else await glSay("لم يُسجَّل التسليم", (r.msg || "تعذّر") + " إن كنت سلّمته المال فاطلب منه رمزاً جديداً وسجّله.");
  try {
-  GL.A = (await db.ref(GL.R + "/acct").once("value")).val() || {};
+  const r = await glPost({
+   action: "GL_PAY"
+  });
+  if (r.success) GL.A = r.l || {};
  } catch (e) {}
  glTab("hand");
 }
