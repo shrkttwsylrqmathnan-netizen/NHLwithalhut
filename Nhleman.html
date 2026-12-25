@@ -3001,7 +3001,7 @@ let staffSessions = {}, staffLog = [], staffRoster = [], _stInit = false, stEdit
 
 let staffPerms = {};
 
-const ST_PERMS = [ [ "assign", "👑 التعيين السياديّ" ], [ "withdraw", "↩️ سحب الطلبات" ], [ "delete", "🗑 حذف الطلبات" ], [ "message", "💬 التواصل مع الكباتن" ], [ "complete", "✅ الإتمام القسريّ" ], [ "drvok", "🧑‍✈️ الكباتن: قبول وشفت ومركبة وهويّة" ], [ "resok", "🍽 قبول المطاعم الجديدة" ], [ "opsfee", "💵 قبول تسديد العمولة التشغيليّة" ], [ "ins", "🛡 التأمينات (المعدّات + استلام المال)" ] ];
+const ST_PERMS = [ [ "assign", "👑 التعيين السياديّ" ], [ "withdraw", "↩️ سحب الطلبات" ], [ "delete", "🗑 حذف الطلبات" ], [ "message", "💬 التواصل مع الكباتن" ], [ "complete", "✅ الإتمام القسريّ" ], [ "drvok", "🧑‍✈️ الكباتن: قبول وشفت ومركبة وهويّة وكلمة مرور" ], [ "resok", "🍽 المطاعم: قبول وكلمة مرور" ], [ "emg", "🆘 التعيين والإتمام في الطوارئ (10 و10 في اليوم)" ], [ "opsfee", "💵 قبول تسديد العمولة التشغيليّة" ], [ "ins", "🛡 التأمينات (المعدّات + استلام المال)" ] ];
 
 function stPermsEff(e) {
  const rec = staffPerms[nP(e.phone)];
@@ -3016,7 +3016,7 @@ function stPermsEff(e) {
  const raw = Array.isArray(e.perms) ? e.perms.map(x => String(x).toLowerCase()) : [];
  const all = raw.indexOf("*") > -1;
  const o = {};
- ST_PERMS.forEach(([k]) => o[k] = k === "ins" || k === "drvok" || k === "resok" ? raw.indexOf(k) > -1 : all || raw.indexOf(k) > -1);
+ ST_PERMS.forEach(([k]) => o[k] = k === "ins" || k === "drvok" || k === "resok" || k === "emg" ? raw.indexOf(k) > -1 : all || raw.indexOf(k) > -1);
  return {
   o: o,
   legacy: true
@@ -7605,7 +7605,7 @@ function rateWkKey(day, c) {
  return a < f ? f : a;
 }
 
-const rateRoot = (c, wk) => c.on === 2 && rateAdd(wk, 6) >= c.start ? "sal" : "sal_dry";
+const rateRoot = (c, wk) => c.on === 2 && wk >= c.start ? "sal" : "sal_dry";
 
 function rateTier(r, c) {
  if (r.n < c.occ[0] || r.d < c.occ[1]) return 4;
@@ -7668,10 +7668,11 @@ window.rateLoad = async function(wk) {
    h: Math.round((+w.h || 0) * 10) / 10,
    pk: +w.pk || 0,
    nos: +w.nos || 0,
-   acc: off >= c.acc_min_off ? (+w.c || 0) / off : null
+   acc: off >= c.acc_min_off ? (+w.c || 0) / off : null,
+   ln: +w.ln || 0
   };
   r.t = w.t != null ? +w.t : rateTier(r, c);
-  r.bonus = w.bonus != null ? +w.bonus : r.t === 4 ? 0 : c.bonus[r.t] * r.n;
+  r.bonus = w.bonus != null ? +w.bonus : r.t === 4 ? 0 : c.bonus[r.t] * Math.max(0, r.n - r.ln);
   r.name = rateName(p);
   return r;
  });
@@ -7685,7 +7686,7 @@ function a3RateRow(r) {
  const t = RATE_T[r.t], c = r.t === 0 ? [ "#fbe4e2", "#c4271d" ] : [ "#e9e9ee", "#3c3c43" ];
  return a3XCard("rt:" + r.p, {
   parts: [ {
-   info: [ [ "الهاتف", `<span dir="ltr">0${esc(r.p)}</span>` ], [ "طلبات", r.n ], [ "أيّام", r.d ], [ "ساعات", r.h ], [ "مساءً", r.pk ], [ "الغياب", r.nos ? String(r.nos) : "" ], [ "القبول", r.acc != null ? Math.round(r.acc * 100) + "%" : "" ], [ "المكافأة", r.bonus ? a3N(r.bonus) + " د.ع" : "—" ] ],
+   info: [ [ "الهاتف", `<span dir="ltr">0${esc(r.p)}</span>` ], [ "طلبات", r.n ], [ "أيّام", r.d ], [ "ساعات", r.h ], [ "مساءً", r.pk ], [ "الغياب", r.nos ? String(r.nos) : "" ], [ "القبول", r.acc != null ? Math.round(r.acc * 100) + "%" : "" ], [ "المكافأة", r.bonus ? a3N(r.bonus) + " د.ع" : "—" ], [ "النظام", r.ln ? r.ln >= r.n ? "الراتب الشهريّ" : "الراتب الشهريّ في " + r.ln + " من طلباته" : "" ] ],
    acts: [ [ "call", "اتّصال", a3Tel("0" + r.p) ] ]
   } ]
  }, {
@@ -7693,7 +7694,7 @@ function a3RateRow(r) {
    c: c
   }),
   t: esc(r.name || "—"),
-  sub: `<b style="color:${c[1]}">${esc(t[1])}</b> · ${r.d} أيّام · ${r.h} ساعة` + (r.nos ? ` · <b class="g-rd">غياب ${r.nos}</b>` : ""),
+  sub: `<b style="color:${c[1]}">${esc(t[1])}</b> · ${r.d} أيّام · ${r.h} ساعة` + (r.nos ? ` · <b class="g-rd">غياب ${r.nos}</b>` : "") + (r.ln ? " · <b>الراتب الشهريّ</b>" : ""),
   num: `<div class="k-v">${r.n}<small>طلب</small></div>` + (r.bonus ? `<div class="k-v">${a3N(r.bonus)}<small>مكافأة</small></div>` : "")
  });
 }
@@ -7711,7 +7712,7 @@ window.rateRender = function() {
   bon += r.bonus;
  });
  const tile = (i, cls) => `<div class="ak ${cls}"><div class="ak-ic">${RATE_T[i][0]}</div><div class="ak-n">${cnt[i]}</div><div class="ak-l">${RATE_T[i][1]}</div></div>`;
- document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">payments</span></div><div class="ak-n">${Math.round(bon).toLocaleString("en")}</div><div class="ak-l">مكافآت الأسبوع (د.ع)</div></div>`;
+ document.getElementById("rateKpi").innerHTML = tile(3, "akb") + tile(2, "aka") + tile(1, "akg") + tile(0, "akr") + tile(4, "") + `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">payments</span></div><div class="ak-n">${Math.round(bon).toLocaleString("en")}</div><div class="ak-l">مكافآت الأسبوع (د.ع)</div></div>` + (rateRows.some(r => r.ln) ? `<div class="ak"><div class="ak-ic"><span class="material-symbols-rounded">stairs</span></div><div class="ak-n">${rateRows.filter(r => r.ln).length}</div><div class="ak-l">على الراتب الشهريّ</div></div>` : "");
  document.getElementById("rateFbar").innerHTML = `<button class="fp${rateF < 0 ? " on" : ""}" onclick="rateSetF(-1)">الكلّ ${rateRows.length}</button>` + [ 3, 2, 1, 0, 4 ].map(i => `<button class="fp${rateF === i ? " on" : ""}" onclick="rateSetF(${i})">${RATE_T[i][0]} ${RATE_T[i][1]} ${cnt[i]}</button>`).join("");
  const q = (document.getElementById("rateSch").value || "").trim();
  const L = rateRows.filter(r => (rateF < 0 || r.t === rateF) && (!q || r.name.indexOf(q) > -1 || r.p.indexOf(q.replace(/^0/, "")) > -1)).sort((a, b) => (b.t === 4 ? -1 : b.t) - (a.t === 4 ? -1 : a.t) || b.n - a.n);
@@ -12856,6 +12857,8 @@ function renderStaffLog() {
   DRIVER_OK: "🧑‍✈️",
   DRIVER_VEH: "🛵",
   DRIVER_SHIFT: "🕐",
+  DRIVER_OPEN: "🔓",
+  PASS_SET: "🔑",
   DRIVER_ID: "🪪",
   RES_OK: "🍽"
  };
@@ -12869,6 +12872,8 @@ function renderStaffLog() {
   DRIVER_OK: "قبول كابتن جديد",
   DRIVER_VEH: "تغيير مركبة كابتن",
   DRIVER_SHIFT: "تعديل شفت كابتن",
+  DRIVER_OPEN: "فتح شفت كابتن",
+  PASS_SET: "كلمة مرورٍ جديدة",
   DRIVER_ID: "فتح هويّة كابتن",
   RES_OK: "قبول مطعم جديد"
  };
@@ -14220,6 +14225,8 @@ window.opStaffPerf = function(phone) {
   DRIVER_OK: "🧑‍✈️",
   DRIVER_VEH: "🛵",
   DRIVER_SHIFT: "🕐",
+  DRIVER_OPEN: "🔓",
+  PASS_SET: "🔑",
   DRIVER_ID: "🪪",
   RES_OK: "🍽"
  };
@@ -14310,6 +14317,7 @@ window.svStaff = async function() {
      opsfee: false,
      drvok: false,
      resok: false,
+     emg: false,
      updated_at: (new Date).toISOString(),
      updated_by: "admin"
     });
@@ -14679,6 +14687,40 @@ function idListHtml(q) {
  }).join("") + "</div>";
 }
 
+const _pwq = {
+ d: {},
+ r: {}
+};
+
+[ "d", "r" ].forEach(k => listen(() => db.ref("pass_req/" + k), s => {
+ _pwq[k] = s.val() || {};
+ joinBadge();
+ joinPaint();
+}));
+
+function pwqAll() {
+ const w = Date.now() - 48 * 36e5;
+ return [ "d", "r" ].reduce((a, k) => a.concat(Object.keys(_pwq[k]).map(p => Object.assign({
+  k: k,
+  p: p
+ }, _pwq[k][p]))), []).filter(x => Number(x.at) > w).sort((a, b) => Number(a.at) - Number(b.at));
+}
+
+function pwqHtml(q) {
+ const L = pwqAll().filter(x => !q.on || asScore(q, [ x.n ], [ x.p ]) > 0);
+ if (!L.length) return '<div class="empty-s"><div class="es-ic"><span class="material-symbols-rounded">key</span></div><div class="es-t">' + (q.on ? "لا أحد بهذا الاسم أو الرقم" : "لا أحد ينتظر كلمة مرور") + "</div></div>";
+ return '<div class="jn-tip">ضغطوا «نسيت كلمة المرور؟» في شاشة الدخول. يعالجها الليدر الذي يوافق على الكباتن أو المطاعم. وإن أردت أن تعالجها أنت: اتّصل به، ثمّ غيّر كلمته من «تعديل» وأزل الطلب.</div><div class="eg">' + L.map(x => {
+  const ago = joinAgo(x.at);
+  return '<div class="jn-c"><div class="jn-n">' + esc(x.n || "بلا اسم") + '</div><div class="jn-p">' + (x.k === "d" ? "كابتن" : "مطعم") + ' · <span dir="ltr">0' + esc(x.p) + "</span>" + (ago ? " · طلبها " + ago : "") + '</div><div class="jn-a"><button class="ok" onclick="joinEdit(\'' + x.k + "','" + ej(x.p) + "')\">تعديل</button><button onclick=\"pwqDrop('" + x.k + "','" + ej(x.p) + "')\">أزل الطلب</button></div></div>";
+ }).join("") + "</div>";
+}
+
+window.pwqDrop = function(k, p) {
+ const nm = (_pwq[k][p] || {}).n || "0" + p;
+ if (!confirm("إزالة طلب «" + nm + "»؟\nلا يتغيّر شيء في حسابه.")) return;
+ db.ref("pass_req/" + k + "/" + p).remove().then(() => toast("أُزيل طلب " + esc(nm)), () => toast("تعذّر الحذف. أعد المحاولة", "e"));
+};
+
 const joinOn = () => {
  const p = document.getElementById("pg-joins");
  return !!p && p.classList.contains("on");
@@ -14698,6 +14740,7 @@ function joinBadge() {
  const w = Date.now() - 7 * 864e5;
  let n = [ "d", "r" ].reduce((a, k) => a + Object.keys(_jn[k].map).filter(p => Number(_jn[k].map[p].at) > w).length, 0);
  n += Object.values(_idq).filter(x => !x.new).length;
+ n += pwqAll().length;
  const b = document.getElementById("nbJoin");
  if (b) {
   b.textContent = n;
@@ -14752,10 +14795,14 @@ window.joinTab = function(k) {
 function joinPaint() {
  if (!joinOn()) return;
  const bar = document.getElementById("jnBar"), box = document.getElementById("jnBox"), k = _jnTab || "d";
- bar.innerHTML = [ "d", "r" ].map(x => `<button class="fp${x === k ? " on" : ""}" onclick="joinTab('${x}')">${JN[x].lbl} <span class="fc">${Object.keys(_jn[x].map).length}</span></button>`).join("") + `<button class="fp${k === "i" ? " on" : ""}" onclick="joinTab('i')">الهويّات <span class="fc">${Object.keys(_idq).length}</span></button>` + `<button class="fp${k === "w" ? " on" : ""}" onclick="joinTab('w')">من يوافق من الليدرز</button>`;
+ bar.innerHTML = [ "d", "r" ].map(x => `<button class="fp${x === k ? " on" : ""}" onclick="joinTab('${x}')">${JN[x].lbl} <span class="fc">${Object.keys(_jn[x].map).length}</span></button>`).join("") + `<button class="fp${k === "i" ? " on" : ""}" onclick="joinTab('i')">الهويّات <span class="fc">${Object.keys(_idq).length}</span></button>` + (pwqAll().length || k === "p" ? `<button class="fp${k === "p" ? " on" : ""}" onclick="joinTab('p')">نسوا كلمة المرور <span class="fc">${pwqAll().length}</span></button>` : "") + `<button class="fp${k === "w" ? " on" : ""}" onclick="joinTab('w')">من يوافق من الليدرز</button>`;
  document.getElementById("jnSrchW").style.display = k === "w" ? "none" : "";
  if (k === "w") {
   box.innerHTML = joinWhoHtml();
+  return;
+ }
+ if (k === "p") {
+  box.innerHTML = pwqHtml(asQ(document.getElementById("jnQ").value || ""));
   return;
  }
  if (k === "i") {
@@ -14855,7 +14902,7 @@ function joinWhoHtml() {
  const L = staffRoster.filter(e => e.status === "active");
  if (!L.length) return '<div class="empty-s"><div class="es-t">' + (MP ? "جارٍ جلب أسماء الليدرز…" : "سجّل الدخول من جديد") + "</div></div>";
  const eff = new Map(L.map(e => [ e, stPermsEff(e).o ])), sc = e => (eff.get(e).drvok ? 2 : 0) + (eff.get(e).resok ? 1 : 0);
- return '<div class="jn-tip">اضغط على الصلاحيّة لتمنحها أو تسحبها. تسري على لوحة الليدر فوراً، ومن لا يملكها لا يرى الطلبات أصلاً. وصلاحيّة «الكباتن» فيها أيضاً تعديل شفت أيّ كابتن ومركبته وعرض هويّته، وكلّ فعلٍ يُسجَّل باسم الليدر.</div><div class="jn-w">' + L.sort((a, b) => sc(b) - sc(a)).map(e => {
+ return '<div class="jn-tip">اضغط على الصلاحيّة لتمنحها أو تسحبها. تسري على لوحة الليدر فوراً، ومن لا يملكها لا يرى الطلبات أصلاً. وصلاحيّة «الكباتن» فيها أيضاً تعديل شفت أيّ كابتن وفتحه إن انتهى، ومركبته، وعرض هويّته، وكلمة مرورٍ جديدة لمن نسيها. وصلاحيّة «المطاعم» فيها كلمة مرورٍ جديدة لمن نسيها. وكلّ فعلٍ يُسجَّل باسم الليدر.</div><div class="jn-w">' + L.sort((a, b) => sc(b) - sc(a)).map(e => {
   const o = eff.get(e), pj = ej(e.phone);
   return `<div class="jn-wr"><div class="jn-wn">${esc(e.name || e.phone)}</div>${[ "d", "r" ].map(k => {
    const on = !!o[JN[k].perm];

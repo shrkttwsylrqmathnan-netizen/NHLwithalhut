@@ -1024,6 +1024,13 @@ button,input,select,textarea{font-family:'Cairo',sans-serif;}
 .cp-o select{display:block;width:100%;margin-top:4px;font:inherit;font-size:.82rem;font-weight:800;padding:9px 8px;min-height:44px;border-radius:11px;border:1.5px solid #dbe3ef;background:#fff;color:#1e293b}
 .cp-o button{min-height:44px;padding:9px 16px}
 .cp-n{text-align:center;font-size:.72rem;font-weight:700;color:#64748b;padding:6px 0 2px}
+.pw-f{display:flex;gap:7px;margin-top:9px}
+.pw-f input{flex:1;min-width:0;font:inherit;font-size:1.15rem;font-weight:900;letter-spacing:3px;text-align:center;direction:ltr;padding:9px;min-height:46px;border-radius:11px;border:1.5px solid #cbd5e1;background:#fff;color:#0f172a}
+.pw-f button{font:inherit;font-size:.82rem;font-weight:900;border-radius:11px;padding:9px 18px;border:0;background:#15803d;color:#fff;cursor:pointer}
+.pw-f button:disabled{opacity:.55}
+.dok-r.pw-ok{border-color:#15803d}
+.pw-a>*{flex:1;display:flex;align-items:center;justify-content:center}
+.pw-v{direction:ltr;text-align:center;font-size:1.7rem;font-weight:900;letter-spacing:5px;color:#0f172a;padding:10px 0 4px;user-select:all}
 .dok-ov .bc-box,#dokModal .bc-box{display:flex;flex-direction:column;overflow:hidden}
 .dok-list{overflow-y:auto;margin-top:10px;min-height:0}
 .dok-r{border:1.5px solid #e7ecf4;border-radius:14px;padding:11px 12px;margin-bottom:8px}
@@ -1434,7 +1441,7 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
     <div class="crew reveal" id="crewBox" style="animation-delay:.08s">
       <div class="crew-head">
         <div class="crew-ttl">👥 كباتن اليوم
-          <button class="crew-ins-hdr" id="insPayBtn" onclick="event.stopPropagation();insPayOpen()" style="display:none" title="استلام تأمينٍ ماليّ من أيّ كابتن برقمه">💵 استلام تأمين</button><button class="crew-ins-hdr dok-btn" id="joinBtn" onclick="event.stopPropagation();joinOpen()" style="display:none" title="سجّلوا وينتظرون الموافقة"><span id="joinBtnT">كباتن جدد</span> <b id="joinN">0</b></button><button class="crew-ins-hdr dok-btn" id="cpBtn" onclick="event.stopPropagation();cpOpen()" style="display:none" title="الشفت والمركبة والهويّة لأيّ كابتن">تعديل كابتن</button><span class="crew-count" id="crewCount">0 متصل</span>
+          <button class="crew-ins-hdr" id="insPayBtn" onclick="event.stopPropagation();insPayOpen()" style="display:none" title="استلام تأمينٍ ماليّ من أيّ كابتن برقمه">💵 استلام تأمين</button><button class="crew-ins-hdr dok-btn" id="joinBtn" onclick="event.stopPropagation();joinOpen()" style="display:none" title="سجّلوا وينتظرون الموافقة"><span id="joinBtnT">كباتن جدد</span> <b id="joinN">0</b></button><button class="crew-ins-hdr dok-btn" id="cpBtn" onclick="event.stopPropagation();cpOpen()" style="display:none" title="الشفت والمركبة والهويّة لأيّ كابتن">تعديل كابتن</button><button class="crew-ins-hdr dok-btn has" id="pwBtn" onclick="event.stopPropagation();pwOpen()" style="display:none" title="ضغطوا «نسيت كلمة المرور؟»">نسوا كلمة المرور <b id="pwN">0</b></button><span class="crew-count" id="crewCount">0 متصل</span>
         </div>
         <button class="crew-toggle" id="crewToggle" onclick="toggleCrew()">▲ إخفاء</button>
       </div>
@@ -1669,10 +1676,18 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
     <div class="bc-acts"><button class="bc-cx" onclick="joinClose()">إغلاق</button></div>
   </div>
 </div>
+<div id="pwModal" class="dok-ov" onclick="if(event.target.id==='pwModal')pwClose()">   
+  <div class="bc-box">
+    <div class="bc-h">نسوا كلمة المرور</div>
+    <div class="bc-s">اتّصل به على رقمه المكتوب هنا وتأكّد أنّه هو، ثمّ ضع له كلمة مرورٍ جديدة وقلها له. يُسجَّل باسمك.</div>
+    <div class="dok-list" id="pwList"></div>
+    <div class="bc-acts"><button class="bc-cx" onclick="pwClose()">إغلاق</button></div>
+  </div>
+</div>
 <div id="cpModal" class="dok-ov" onclick="if(event.target.id==='cpModal')cpClose()">   
   <div class="bc-box">
     <div class="bc-h">تعديل كابتن</div>
-    <div class="bc-s">غيّر شفته أو مركبته، أو افتح هويّته. كلّ تعديلٍ يُسجَّل باسمك.</div>
+    <div class="bc-s">غيّر شفته أو افتحه إن انتهى، وغيّر مركبته، واعرض هويّته. كلّ تعديلٍ يُسجَّل باسمك.</div>
     <input class="bc-in" id="cpQ" placeholder="ابحث بالاسم أو الرقم" oninput="cpType()" autocomplete="off">
     <div class="dok-list" id="cpList"></div>
     <div class="bc-acts"><button class="bc-cx" onclick="cpClose()">إغلاق</button></div>
@@ -1759,7 +1774,7 @@ let STOKEN = "", EMP_NAME = "", EMP_PHONE = "";
 let EMP_PERMS = null, EMP_PERMS_ALL = true, _permsLoaded = false;
 
 function canDo(p) {
- if (p === "ins" || p === "drvok" || p === "resok") return Array.isArray(EMP_PERMS) && EMP_PERMS.indexOf(p) > -1;
+ if (p === "ins" || p === "drvok" || p === "resok" || p === "emg") return Array.isArray(EMP_PERMS) && EMP_PERMS.indexOf(p) > -1;
  if (EMP_PERMS_ALL) return true;
  if (!Array.isArray(EMP_PERMS)) return true;
  return EMP_PERMS.indexOf(p) > -1;
@@ -2381,6 +2396,12 @@ function applyPermsToUi() {
  try {
   joinSync();
  } catch (_) {}
+ try {
+  pwSync();
+  emgSync();
+ } catch (e) {
+  console.warn("V35.203:", e && e.message);
+ }
  _tog("insPayBtn", canDo("ins"));
  _tog("ofPayBtn", canDo("opsfee"));
  _tog("ctBar", msg);
@@ -2718,7 +2739,7 @@ function attachDataListeners() {
  if (EMP_PHONE) listen("staff_perms/" + EMP_PHONE, snap => {
   const v = snap.val();
   if (v && typeof v === "object") {
-   EMP_PERMS = [ "assign", "withdraw", "delete", "complete", "message", "opsfee", "ins", "drvok", "resok" ].filter(k => v[k] === true);
+   EMP_PERMS = [ "assign", "withdraw", "delete", "complete", "message", "opsfee", "ins", "drvok", "resok", "emg" ].filter(k => v[k] === true);
    EMP_PERMS_ALL = false;
    _permsLoaded = true;
    applyPermsToUi();
@@ -3505,6 +3526,21 @@ function cpCur(p) {
  } : null;
 }
 
+function cpOver(p) {
+ if (window._shOff === true) return false;
+ const d = drvLocs[p] || {}, e = Date.parse(d.shift_end || ""), f = Date.parse(d.shift_free_until || ""), now = Date.now(), c = cpCur(p);
+ if (e < now) return true;
+ if (f > now || !c) return false;
+ return (Math.floor((now / 36e5 + 3) % 24) - c.h + 24) % 24 >= c.l;
+}
+
+const cpLen = p => {
+ const l = (drvLocs[p] || {}).shift_len;
+ return cpNum(l, 1, 16) ? Math.min(12, l) : 10;
+};
+
+const cpHrs = n => n === 1 ? "ساعة" : n === 2 ? "ساعتان" : n + (n <= 10 ? " ساعات" : " ساعة");
+
 const cpSame = (c, x) => !!c && c.h === x[2] && c.l === x[3];
 
 const cpName = p => {
@@ -3563,10 +3599,10 @@ function cpPaint() {
   return;
  }
  const N = q ? 40 : 20;
- l.innerHTML = L.slice(0, N).map(p => {
+ l.innerHTML = (window._shOff === true ? '<div class="cp-n">الشفتات متوقّفة الآن بسبب وضع الطوارئ، فكلّ كابتنٍ يستطيع العمل في أيّ وقت بلا فتح شفته.</div>' : "") + L.slice(0, N).map(p => {
   const d = drvLocs[p] || {}, nm = cpName(p), car = d.vehicle === "car", c = cpCur(p), k = c && CP_SH.find(x => cpSame(c, x)), bz = !!_cp.busy[p], off = d.account_status === "banned", is = (_idst[p] || {}).s || "";
   const id = is === "ok" ? "هويّته موثّقة" : is === "sent" ? "هويّته تنتظر مراجعة الإدارة" : is === "bad" ? '<span class="in">طُلب منه تصوير هويّته من جديد</span>' : _idOn ? '<span class="in">لم يرسل هويّته</span>' : "";
-  return '<div class="dok-r"><div class="cp-t"><div class="cp-av">' + (drvAvatar(p) || esc(nm.charAt(0))) + '</div><div class="cp-i"><div class="dok-n">' + esc(nm) + '</div><div class="dok-m"><span dir="ltr">0' + esc(p) + "</span> · " + (car ? "سيارة" : "دراجة") + (off ? ' · <span class="in">موقوف من الإدارة</span>' : "") + "<br>" + (c ? (c.seat ? "شفت اليوم: " : "الشفت: ") + (k ? k[1] + "، " : "") + cpT(c.h, c.l) : "بلا شفتٍ محدّد") + (id ? "<br>" + id : "") + "</div></div></div>" + '<div class="dok-a cp-a">' + (off ? "" : "<button" + (bz ? " disabled" : "") + (_cp.sh === p ? ' class="on"' : "") + " onclick=\"cpShift('" + p + "')\">تعديل الشفت</button><button" + (bz ? " disabled" : "") + " onclick=\"cpVeh('" + p + "')\">" + (car ? "حوّله لدراجة" : "حوّله لسيارة") + "</button>") + "<button" + (is ? "" : " disabled") + " onclick=\"idOpen('" + p + "')\">الهويّة</button></div>" + (_cp.sh === p && !off ? '<div class="cp-s">' + CP_SH.map(x => "<button" + (bz ? " disabled" : "") + (cpSame(c, x) ? ' class="on"' : "") + " onclick=\"cpSet('" + p + "'," + x[2] + "," + x[3] + ')">' + x[1] + "<small>" + cpT(x[2], x[3]) + "</small></button>").join("") + (_cp.slots >= 1 ? "" : '<div class="cp-o"><label>وقتٌ آخر، يبدأ<select id="cpHr">' + Array.from({
+  return '<div class="dok-r"><div class="cp-t"><div class="cp-av">' + (drvAvatar(p) || esc(nm.charAt(0))) + '</div><div class="cp-i"><div class="dok-n">' + esc(nm) + '</div><div class="dok-m"><span dir="ltr">0' + esc(p) + "</span> · " + (car ? "سيارة" : "دراجة") + (off ? ' · <span class="in">موقوف من الإدارة</span>' : "") + "<br>" + (c ? (c.seat ? "شفت اليوم: " : "الشفت: ") + (k ? k[1] + "، " : "") + cpT(c.h, c.l) : "بلا شفتٍ محدّد") + (id ? "<br>" + id : "") + (cpOver(p) && !off ? '<br><span class="in">خارج وقت شفته الآن</span>' : Date.parse(d.shift_free_until || "") > Date.now() && window._shOff !== true ? "<br>شفته مفتوح له حتى " + cpClock(d.shift_free_until) : "") + "</div></div></div>" + (cpOver(p) && !off ? '<div class="dok-a"><button class="ok"' + (bz ? " disabled" : "") + " onclick=\"cpFree('" + p + "')\">" + (bz ? "جارٍ الحفظ…" : "افتح شفته الآن") + "</button></div>" : "") + '<div class="dok-a cp-a">' + (off ? "" : "<button" + (bz ? " disabled" : "") + (_cp.sh === p ? ' class="on"' : "") + " onclick=\"cpShift('" + p + "')\">تعديل الشفت</button><button" + (bz ? " disabled" : "") + " onclick=\"cpVeh('" + p + "')\">" + (car ? "حوّله لدراجة" : "حوّله لسيارة") + "</button>") + "<button" + (is ? "" : " disabled") + " onclick=\"idOpen('" + p + "')\">الهويّة</button></div>" + (_cp.sh === p && !off ? '<div class="cp-s">' + CP_SH.map(x => "<button" + (bz ? " disabled" : "") + (cpSame(c, x) ? ' class="on"' : "") + " onclick=\"cpSet('" + p + "'," + x[2] + "," + x[3] + ')">' + x[1] + "<small>" + cpT(x[2], x[3]) + "</small></button>").join("") + (_cp.slots >= 1 ? "" : '<div class="cp-o"><label>وقتٌ آخر، يبدأ<select id="cpHr">' + Array.from({
    length: 24
   }, (_, h) => '<option value="' + h + '"' + (h === (c ? c.h : 16) ? " selected" : "") + ">" + cpH(h) + "</option>").join("") + '</select></label><label>المدّة<select id="cpLn">' + Array.from({
    length: 12
@@ -3592,6 +3628,27 @@ async function cpSend(p, body, done) {
   renderCrew();
  } catch (_) {}
 }
+
+const cpClock = t => {
+ const x = new Date(Date.parse(t) + 3 * 36e5), h = x.getUTCHours();
+ return (h % 12 || 12) + ":" + String(x.getUTCMinutes()).padStart(2, "0") + (h < 12 ? " ص" : " م");
+};
+
+window.cpFree = function(p) {
+ if (!canDo("drvok")) return;
+ const nm = cpName(p), n = cpHrs(cpLen(p));
+ if (!confirm("فتح شفت «" + nm + "»؟\nيبدأ شفتاً جديداً (" + n + ") متى ضغط «متاح»، ولو كان خارج موعده.")) return;
+ cpSend(p, {
+  action: "STAFF_DRV_OPEN"
+ }, d => {
+  const o = drvLocs[p];
+  if (o) {
+   delete o.shift_end;
+   o.shift_free_until = new Date(d.until).toISOString();
+  }
+  toast("فُتح شفت " + esc(nm) + ". قل له يضغط «متاح»");
+ });
+};
 
 window.cpVeh = function(p) {
  if (!canDo("drvok")) return;
@@ -3624,6 +3681,199 @@ window.cpSet = function(p, h, l) {
   }
   _cp.sh = "";
   if (d.seat === "full") alert("تغيّر شفت «" + nm + "»، لكنّ مقاعد هذا الشفت ممتلئة اليوم، فبقي حجزه اليوم كما كان."); else if (d.seat === "closed") alert("تغيّر شفت «" + nm + "» ويبدأ من الغد: انتهى وقت الحجز لهذا الشفت اليوم، فبقي حجزه اليوم كما كان."); else if (d.seat === "keep" || d.seat === "err") alert("تغيّر شفت «" + nm + "»، وبقي حجزه اليوم كما كان."); else toast("تغيّر شفت " + esc(nm) + " إلى " + t);
+ });
+};
+
+const PWQ = {
+ d: {
+  perm: "drvok",
+  lbl: "كابتن",
+  of: "الكابتن"
+ },
+ r: {
+  perm: "resok",
+  lbl: "مطعم",
+  of: "مطعم"
+ }
+};
+
+const _pw = {
+ d: {
+  L: null,
+  map: {},
+  seen: null
+ },
+ r: {
+  L: null,
+  map: {},
+  seen: null
+ },
+ at: "",
+ val: "",
+ busy: "",
+ done: null
+};
+
+function pwSync() {
+ [ "d", "r" ].forEach(k => {
+  const S = _pw[k], on = canDo(PWQ[k].perm);
+  if (on && !(S.L && fbL.indexOf(S.L) > -1)) {
+   const ref = db.ref("pass_req/" + k), cb = s => {
+    S.map = s.val() || {};
+    const ks = Object.keys(S.map);
+    if (S.seen) ks.filter(p => !S.seen.has(p)).slice(0, 2).forEach(p => toast(PWQ[k].lbl + " نسي كلمة المرور: " + esc((S.map[p] || {}).n || "0" + p)));
+    S.seen = new Set(ks);
+    pwPaint();
+   };
+   S.L = {
+    ref: ref,
+    cb: cb
+   };
+   fbL.push(S.L);
+   ref.on("value", cb, () => {
+    S.map = {};
+    pwPaint();
+   });
+  } else if (!on && S.L) {
+   try {
+    S.L.ref.off("value", S.L.cb);
+   } catch (_) {}
+   fbL = fbL.filter(x => x !== S.L);
+   S.L = null;
+   S.map = {};
+   S.seen = null;
+  }
+ });
+ pwPaint();
+}
+
+function pwAll() {
+ const w = Date.now() - 48 * 36e5;
+ return [ "d", "r" ].reduce((a, k) => a.concat(Object.keys(_pw[k].map).map(p => Object.assign({
+  k: k,
+  p: p
+ }, _pw[k].map[p]))), []).filter(x => Number(x.at) > w).sort((a, b) => Number(a.at) - Number(b.at));
+}
+
+function pwNew() {
+ for (;;) {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  const s = String(1e5 + a[0] % 9e5);
+  if (!/(\d)\1\1/.test(s) && !"0123456789876543210".includes(s)) return s;
+ }
+}
+
+function pwPaint() {
+ const L = pwAll(), b = document.getElementById("pwBtn"), n = document.getElementById("pwN"), m = document.getElementById("pwModal"), l = document.getElementById("pwList");
+ if (n) n.textContent = L.length;
+ if (b) b.style.display = L.length || _pw.done ? "" : "none";
+ if (!m || !l || !m.classList.contains("open")) return;
+ const fo = document.activeElement && document.activeElement.id === "pwIn", D = _pw.done;
+ const call = p => '<a href="tel:0' + esc(p) + '">اتّصال</a><button onclick="waOpen(\'' + esc(p) + "')\">واتساب</button>";
+ l.innerHTML = (D ? '<div class="dok-r pw-ok"><div class="dok-n">' + esc(D.n) + '</div><div class="dok-m">كلمة مروره الجديدة. قلها له الآن، فلن تظهر مرّةً ثانية.</div><div class="pw-v">' + esc(D.pw) + '</div><div class="dok-a"><button class="ok" onclick="pwCopy()">نسخ</button>' + call(D.p) + '<button onclick="pwDone()">تمّ</button></div></div>' : "") + (L.map(x => {
+  const id = x.k + x.p, op = _pw.at === id, bz = _pw.busy === id, ago = joinAgo(x.at);
+  return '<div class="dok-r"><div class="dok-n">' + esc(x.n || "بلا اسم") + '</div><div class="dok-m">' + PWQ[x.k].lbl + ' · <span dir="ltr">0' + esc(x.p) + "</span>" + (ago ? " · طلبها " + ago : "") + (Number(x.c) > 1 ? ' · <span class="in">' + (Number(x.c) === 2 ? "مرّتين" : Number(x.c) + " مرّات") + "</span>" : "") + "</div>" + (op ? '<div class="pw-f"><input id="pwIn" value="' + esc(_pw.val) + '" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="كلمة المرور الجديدة" oninput="_pwVal(this.value)"><button' + (bz ? " disabled" : "") + " onclick=\"pwSave('" + x.k + "','" + esc(x.p) + "')\">" + (bz ? "جارٍ الحفظ…" : "احفظ") + '</button></div><div class="cp-n">اكتب غيرها إن أردت: 6 أحرفٍ أو أرقامٍ إنجليزيّة فأكثر</div>' : "") + (op ? "" : '<div class="dok-a"><button class="ok" onclick="pwPick(\'' + x.k + "','" + esc(x.p) + "')\">كلمة مرور جديدة</button></div>") + '<div class="dok-a pw-a">' + call(x.p) + "<button" + (bz ? " disabled" : "") + " onclick=\"pwDrop('" + x.k + "','" + esc(x.p) + "')\">تذكّرها</button></div></div>";
+ }).join("") || (D ? "" : '<div class="bc-none">لا أحد ينتظر كلمة مرور</div>'));
+ if (fo) {
+  const i = document.getElementById("pwIn");
+  if (i) {
+   i.focus();
+   try {
+    i.setSelectionRange(i.value.length, i.value.length);
+   } catch (_) {}
+  }
+ }
+}
+
+window._pwVal = v => {
+ _pw.val = v;
+};
+
+window.pwOpen = function() {
+ document.getElementById("pwModal").classList.add("open");
+ pwPaint();
+};
+
+window.pwClose = function() {
+ const m = document.getElementById("pwModal");
+ if (m) m.classList.remove("open");
+ _pw.at = "";
+ _pw.val = "";
+ _pw.done = null;
+ pwPaint();
+};
+
+window.pwDone = function() {
+ _pw.done = null;
+ pwPaint();
+ if (!pwAll().length) pwClose();
+};
+
+window.pwPick = function(k, p) {
+ _pw.at = k + p;
+ _pw.val = pwNew();
+ pwPaint();
+};
+
+window.pwCopy = async function() {
+ const D = _pw.done;
+ if (!D) return;
+ try {
+  await navigator.clipboard.writeText(D.pw);
+  toast("نُسخت كلمة المرور");
+ } catch (e) {
+  toast("لم تُنسخ. اضغط على الكلمة مطوّلاً وانسخها", "e");
+ }
+};
+
+async function pwSend(k, p, body, ok) {
+ const id = k + p;
+ if (_pw.busy || !canDo(PWQ[k].perm)) return;
+ _pw.busy = id;
+ pwPaint();
+ try {
+  const d = await staffCf(Object.assign({
+   action: "STAFF_PASS_SET",
+   kind: k,
+   phone: p
+  }, body));
+  if (d && d.success) {
+   delete _pw[k].map[p];
+   _pw.at = "";
+   _pw.val = "";
+   ok(d);
+  } else alert(d && d.msg || "لم تُحفظ. أعد المحاولة.");
+ } catch (e) {
+  alert("تعذّر الاتّصال ولم نعرف هل حُفظت. إن بقي اسمه في القائمة بعد دقيقة فأعد المحاولة.");
+ }
+ _pw.busy = "";
+ pwPaint();
+}
+
+window.pwSave = function(k, p) {
+ const pw = String(_pw.val || "").trim(), x = _pw[k].map[p] || {}, nm = x.n || "0" + p;
+ if (!/^[A-Za-z0-9٠-٩]{6,20}$/.test(pw)) return alert("اكتب من 6 إلى 20 حرفاً أو رقماً إنجليزيّاً، بلا فراغات ولا رموز.");
+ if (!confirm("هل تأكّدت أنّ المتّصل هو صاحب الحساب؟\n\nتغيير كلمة مرور " + PWQ[k].of + " «" + nm + "» إلى: " + pw + "\nالكلمة القديمة تتوقّف فوراً.")) return;
+ pwSend(k, p, {
+  password: pw
+ }, () => {
+  _pw.done = {
+   p: p,
+   n: nm,
+   pw: pw.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) & 15))
+  };
+ });
+};
+
+window.pwDrop = function(k, p) {
+ const nm = (_pw[k].map[p] || {}).n || "0" + p;
+ if (!confirm("تذكّر «" + nm + "» كلمته ولا يحتاج كلمةً جديدة؟\nيُزال طلبه من القائمة ولا يتغيّر شيء في حسابه.")) return;
+ pwSend(k, p, {
+  drop: true
+ }, () => {
+  toast("أُزيل طلب " + esc(nm));
+  if (!pwAll().length && !_pw.done) pwClose();
  });
 };
 
@@ -4658,8 +4908,8 @@ function renderRadar() {
   const trackBtn = hD ? `<button class="ob" style="width:auto;padding:0 8px;background:var(--blue-l);color:var(--blue-d);font-size:.68rem;font-weight:800;border:1px solid #c8dbfb;" onclick="trackDriver('${jDP}','${jRN}')">📍 مسار</button>` : coopO && (coopLoc(coopO) || coopO.state === "on") ? `<button class="ob" style="width:auto;padding:0 8px;background:var(--blue-l);color:var(--blue-d);font-size:.68rem;font-weight:800;border:1px solid #c8dbfb;" onclick="coopTrack('${jOId}')">📍 مسار</button>` : "";
   const msgBtn = hD && canDo("message") ? `<button class="ob b-msg" onclick="msgCaptain('${jDP}','${ej(dn)}','','${jOId}')" title="رسالة مباشرة">💬</button>` : coopO && coopO.state === "on" && canDo("message") ? `<button class="ob b-msg${cxDot(oId)}" onclick="cxOpen('${jOId}')" title="محادثة كابتن الطلب — تصله في تطبيقه ويعود جوابه">💬</button>` : "";
   const wdBtn = hD && canDo("withdraw") ? `<button class="ob b-del" style="width:auto;padding:0 8px;font-size:.68rem;font-weight:800;height:32px" onclick="wdOrder('${jOId}','${jDP}',this)">${isSov ? "👑↩ سحب سيادي" : "↩ سحب"}</button>` : "";
-  const okBtn = canDo("complete") && !window._emerg && !coopO ? `<button class="ob b-ok" onclick="forceComplete('${jOId}',this)" title="إكمال">✓</button>` : "";
-  let evH = hD && !window._emerg ? evChip(doneEv(String(oId))) : "";
+  const okBtn = canCmp() && !coopO ? `<button class="ob b-ok" onclick="forceComplete('${jOId}',this)" title="إكمال">✓</button>` : "";
+  let evH = hD && (!window._emerg || emgMine()) ? evChip(doneEv(String(oId))) : "";
   try {
    const _r = rawOrders[oId] || {};
    if (!hD && _r.eta_band === "defer") evH += evChip({
@@ -4672,7 +4922,7 @@ function renderRadar() {
   } catch (_) {}
   if (coopO && coopO.state === "on") evH += evChip(coopEv(coopO, rawOrders[oId] || {}));
   const delBtn = canDo("delete") ? `<button class="ob b-del" onclick="delOrder('${jOId}',this)" title="إلغاء">✕</button>` : "";
-  const asgBtn = canDo("assign") && !window._emerg && !coopO && !(itt && ittWait(o)) ? `<button class="asel" style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px" onclick="openAssign('${jOId}')">👑 تعيين كابتن</button>` : "";
+  const asgBtn = canAsg() && !coopO && !(itt && ittWait(o)) ? `<button class="asel" style="cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px" onclick="openAssign('${jOId}')">👑 تعيين كابتن</button>` : "";
   let advBtn = "";
   try {
    const rp = _ccResPhone(oId);
@@ -5192,9 +5442,73 @@ function paintPz() {
  if (isFinite(next)) _pzT = setTimeout(paintPz, Math.min(Math.max(next, 5e3), 2147e6));
 }
 
+const EMG_MAX = 10;
+
+let _emgUse = {}, _emgL = null, _emgTxt = "";
+
+const emgDay = () => new Date(Date.now() - 36e5).toISOString().slice(0, 10);
+
+const emgLeft = k => _emgUse.d === emgDay() ? Math.max(0, EMG_MAX - (Number(_emgUse[k]) || 0)) : EMG_MAX;
+
+const emgMine = () => !!window._emerg && canDo("emg");
+
+const canAsg = () => window._emerg ? canDo("emg") && emgLeft("a") > 0 : canDo("assign");
+
+const canCmp = () => window._emerg ? canDo("emg") && emgLeft("c") > 0 : canDo("complete");
+
+const emgAct = b => window._emerg ? staffCf(b) : staffAction(b);
+
+function emgSeen(d, k) {
+ if (!d || !d.emg) return "";
+ _emgUse = {
+  d: emgDay(),
+  a: d.emg.a,
+  c: d.emg.c
+ };
+ paintEmg();
+ radarHtml = "";
+ try {
+  scheduleRadar();
+ } catch (_) {}
+ const n = emgLeft(k);
+ return n ? " · باقي لك اليوم " + n : " · انتهت حصّتك اليوم";
+}
+
+function emgSync() {
+ const on = canDo("emg") && !!EMP_PHONE;
+ if (on && !(_emgL && fbL.indexOf(_emgL) > -1)) {
+  const ref = db.ref("staff_emg/" + EMP_PHONE), cb = s => {
+   _emgUse = s.val() || {};
+   paintEmg();
+   radarHtml = "";
+   try {
+    scheduleRadar();
+   } catch (_) {}
+  };
+  _emgL = {
+   ref: ref,
+   cb: cb
+  };
+  fbL.push(_emgL);
+  ref.on("value", cb, () => {});
+ } else if (!on && _emgL) {
+  try {
+   _emgL.ref.off("value", _emgL.cb);
+  } catch (_) {}
+  fbL = fbL.filter(x => x !== _emgL);
+  _emgL = null;
+  _emgUse = {};
+ }
+ paintEmg();
+}
+
 function paintEmg() {
  const b = document.getElementById("emgBar");
- if (b) b.style.display = window._emerg ? "" : "none";
+ if (!b) return;
+ if (!_emgTxt) _emgTxt = b.innerHTML;
+ const h = emgMine() ? "🆘 وضع الطوارئ مفعّل والتوزيع آليّ. تستطيع التدخّل عند الحاجة. الباقي لك اليوم: تعيين <b>" + emgLeft("a") + "</b> من " + EMG_MAX + "، وإتمام <b>" + emgLeft("c") + "</b> من " + EMG_MAX + "." : _emgTxt;
+ if (b.innerHTML !== h) b.innerHTML = h;
+ b.style.display = window._emerg ? "" : "none";
 }
 
 function paintGreen(ids) {
@@ -5254,11 +5568,14 @@ window.completeAllGreen = async function(el) {
 };
 
 window.forceComplete = async function(oId, el) {
- if (window._emerg) return toast("وضع الطوارئ: إنهاء الطلبات آليّ الآن — لا إنهاء من اللوحة", "e");
- if (!needPerm("complete", "إنهاء الطلبات")) return;
+ if (window._emerg && !emgMine()) return toast("وضع الطوارئ: إنهاء الطلبات آليّ الآن — لا إنهاء من اللوحة", "e");
+ if (window._emerg && !emgLeft("c")) return toast("وصلت إلى حدّك اليوم في الطوارئ: " + EMG_MAX + " طلبات أتممتها. يتجدّد الساعة 4 فجراً.", "e");
+ if (!window._emerg && !needPerm("complete", "إنهاء الطلبات")) return;
  const _ev = doneEv(String(oId));
  if (_ev && _ev.k === "red") {
   if (!confirm("⚠️ الكابتن ما زال عند المطعم — الطلب لم يُسلَّم غالباً.\nإنهاؤه الآن يجعل النظام يرسل له طلباً جديداً وهو يحمل هذا.\n\nهل سلّمه فعلاً؟")) return;
+ } else if (window._emerg) {
+  if (!confirm("إتمام هذا الطلب؟\nالباقي لك اليوم في الطوارئ: " + emgLeft("c") + " من " + EMG_MAX + ".")) return;
  } else if (!(_ev && _ev.k === "green")) {
   if (!confirm("تأكيد إكمال الطلب؟")) return;
  }
@@ -5270,13 +5587,13 @@ window.forceComplete = async function(oId, el) {
   const order = liveOrd.find(o => String(o[O.ID]) === String(oId));
   const comm = order && order[O.COMM] != null ? order[O.COMM] : 0;
   const payType = order ? order[O.PAY] || "" : "";
-  const d = await staffAction({
+  const d = await emgAct({
    action: "STAFF_COMPLETE",
    orderId: oId,
    comm: comm,
    payType: payType
-  });
-  if (d.success) toast("✅ تم إكمال الطلب"); else toast(d.msg || "فشل الإكمال", "e");
+  }), m = emgSeen(d, "c");
+  if (d.success) toast("✅ تم إكمال الطلب" + m); else toast(d.msg || "فشل الإكمال", "e");
  } catch (e) {
   toast("خطأ في الإكمال", "e");
  } finally {
@@ -5313,21 +5630,22 @@ window.delOrder = async function(oId, el) {
 window.asgnDrv = async function(oId, dPhone) {
  if (!dPhone) return;
  try {
-  let d = await staffAction({
+  let d = await emgAct({
    action: "STAFF_ASSIGN",
    orderId: oId,
    driverPhone: dPhone
   });
   if (d && d.needsConfirm) {
    if (!confirm(d.msg || "الكابتن غير متاح — أتؤكّد التعيين القسري؟")) return;
-   d = await staffAction({
+   d = await emgAct({
     action: "STAFF_ASSIGN",
     orderId: oId,
     driverPhone: dPhone,
     force: "true"
    });
   }
-  if (d.success) toast("تم التعيين 👑"); else toast(d.msg || "فشل", "e");
+  const m = emgSeen(d, "a");
+  if (d.success) toast("تم التعيين 👑" + m); else toast(d.msg || "فشل", "e");
  } catch (e) {
   toast("خطأ", "e");
  }
@@ -5336,8 +5654,9 @@ window.asgnDrv = async function(oId, dPhone) {
 let _assignOrderId = "", _assignSearch = "";
 
 window.openAssign = function(oId) {
- if (window._emerg) return toast("وضع الطوارئ: التوزيع آليّ الآن — لا تعيين من اللوحة", "e");
- if (!needPerm("assign", "تعيين الكباتن")) return;
+ if (window._emerg && !emgMine()) return toast("وضع الطوارئ: التوزيع آليّ الآن — لا تعيين من اللوحة", "e");
+ if (window._emerg && !emgLeft("a")) return toast("وصلت إلى حدّك اليوم في الطوارئ: " + EMG_MAX + " تعيينات. يتجدّد الساعة 4 فجراً.", "e");
+ if (!window._emerg && !needPerm("assign", "تعيين الكباتن")) return;
  _assignOrderId = oId;
  _assignSearch = "";
  document.getElementById("assignOrderId").textContent = "#" + oId;
@@ -5422,7 +5741,7 @@ function renderAssignList() {
 
 window.doAssign = async function(dPhone) {
  if (!_assignOrderId || !dPhone) return;
- if (window._emerg) {
+ if (window._emerg && !emgMine()) {
   clSheet("assignModal");
   return toast("وضع الطوارئ: التوزيع آليّ الآن", "e");
  }
@@ -6351,7 +6670,7 @@ function renderCtx() {
    const price = Number(o[O.PRICE] || 0).toLocaleString("en-US");
    const mins = o[O.CREATED] ? Math.floor((Date.now() - new Date(o[O.CREATED]).getTime()) / 6e4) : null;
    const dblC = o[O.DOUBLE] === true ? `<span class="stb" style="background:var(--violet);color:#fff;font-size:.55rem">مزدوج</span>` : "";
-   h += `<div class="ctx-ord ${meta.cls}">\n        <div class="co-top">\n          <span class="co-id">#${esc(oid)} ${dblC}</span>\n          <span class="stb ${meta.chip}">${meta.txt}</span>\n          <span class="co-tm">⏰ ${esc(fmtHM(o[O.CREATED]))}${mins !== null && mins > 0 ? ` · ${mins} د` : ""}</span>\n        </div>\n        <div class="co-mid">\n          <span class="co-res">${rawOrders[o[O.ID]] && rawOrders[o[O.ID]].vehicle === "car" ? '<b style="color:#0ea5e9">🚗 سيارة · </b>' : ""}🍽 ${esc(o[O.RES] || "—")}</span>\n          <span class="co-pr">${price} د.ع</span>\n        </div>\n        ${o[O.AREA] && o[O.AREA] !== "غير محدد" ? `<div class="co-ar">📍 ${esc(o[O.AREA])}</div>` : ""}\n        <div class="co-acts">\n          <button class="co-b cust" ${cust ? "" : "disabled"} onclick="event.stopPropagation();ccDial('${ej(cust)}')">💬 الزبون</button>\n          <button class="co-b res"  ${resPh ? "" : "disabled"} onclick="event.stopPropagation();ccDial('${ej(resPh)}')">💬 المطعم</button>\n          ${""}\n          ${canDo("withdraw") ? `<button class="co-b wd"   onclick="event.stopPropagation();ccWithdraw('${ej(oid)}','${ej(p)}')">↩ سحب</button>` : ""}\n          ${canDo("complete") ? `<button class="co-b fin"  onclick="event.stopPropagation();ccFinish('${ej(oid)}')">✔ إنهاء</button>` : ""}\n        </div>\n        ${resPh && canDo("message") ? `<button class="co-b adv" onclick="event.stopPropagation();avOpenForRes('${ej(resPh)}','${ej(oid)}')">🐳 محادثة المطعم</button>` : ""}\n      </div>`;
+   h += `<div class="ctx-ord ${meta.cls}">\n        <div class="co-top">\n          <span class="co-id">#${esc(oid)} ${dblC}</span>\n          <span class="stb ${meta.chip}">${meta.txt}</span>\n          <span class="co-tm">⏰ ${esc(fmtHM(o[O.CREATED]))}${mins !== null && mins > 0 ? ` · ${mins} د` : ""}</span>\n        </div>\n        <div class="co-mid">\n          <span class="co-res">${rawOrders[o[O.ID]] && rawOrders[o[O.ID]].vehicle === "car" ? '<b style="color:#0ea5e9">🚗 سيارة · </b>' : ""}🍽 ${esc(o[O.RES] || "—")}</span>\n          <span class="co-pr">${price} د.ع</span>\n        </div>\n        ${o[O.AREA] && o[O.AREA] !== "غير محدد" ? `<div class="co-ar">📍 ${esc(o[O.AREA])}</div>` : ""}\n        <div class="co-acts">\n          <button class="co-b cust" ${cust ? "" : "disabled"} onclick="event.stopPropagation();ccDial('${ej(cust)}')">💬 الزبون</button>\n          <button class="co-b res"  ${resPh ? "" : "disabled"} onclick="event.stopPropagation();ccDial('${ej(resPh)}')">💬 المطعم</button>\n          ${""}\n          ${canDo("withdraw") ? `<button class="co-b wd"   onclick="event.stopPropagation();ccWithdraw('${ej(oid)}','${ej(p)}')">↩ سحب</button>` : ""}\n          ${canCmp() ? `<button class="co-b fin"  onclick="event.stopPropagation();ccFinish('${ej(oid)}')">✔ إنهاء</button>` : ""}\n        </div>\n        ${resPh && canDo("message") ? `<button class="co-b adv" onclick="event.stopPropagation();avOpenForRes('${ej(resPh)}','${ej(oid)}')">🐳 محادثة المطعم</button>` : ""}\n      </div>`;
   });
  }
  h += `<div class="ctx-more">\n    <div class="ctx-hd">موقعه الآن</div>\n    <div id="ctxMapWrap">\n      <button class="ctx-a" style="width:100%" onclick="ccShowMap('${ej(p)}')">🗺️ عرض موقعه على الخريطة</button>\n    </div>\n    <div class="ctx-hd">إجراءات</div>\n    <div class="ctx-acts">\n      <button class="ctx-a" onclick="ccWhats('${ej(p)}')">💬 واتساب</button>\n      <button class="ctx-a" onclick="ccLocate('${ej(p)}')">📍 موقعه</button>\n      <button class="ctx-a" onclick="ccPush('${ej(p)}','${ej(c.driver_name || "كابتن")}')">🔔 إشعار</button>\n    </div>\n    ${_ntCard(c)}\n  </div>`;
@@ -10052,7 +10371,7 @@ function _avSmartActs(p, o, sit, c, d) {
  });
  if (o) {
   const st = String(o.status || ""), live = [ "completed", "deleted" ].indexOf(st) < 0, hasD = _avHasDrv(o);
-  if (live && !hasD && canDo("assign") && !window._emerg) add("assign", {
+  if (live && !hasD && canAsg()) add("assign", {
    t: "🎯 إسناد كابتن الآن",
    on: `openAssign('${ej(o._id)}')`,
    hint: "تختار كابتناً ويرنّ عنده فوراً",

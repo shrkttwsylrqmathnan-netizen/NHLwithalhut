@@ -395,6 +395,11 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
   "تسجيل دخول المنشأة": "چوونەژوورەوەی چێشتخانە",
   "رقم هاتف المنشأة": "ژمارەی مۆبایلی چێشتخانە",
   "كلمة المرور": "وشەی نهێنی",
+  "نسيت كلمة المرور؟": "وشەی نهێنیت لەبیر کردووە؟",
+  "وصل طلبك. تتّصل بك الإدارة على رقمك وتعطيك كلمة مرورٍ جديدة.": "داواکارییەکەت گەیشت. بەڕێوەبەرایەتی پەیوەندی بە ژمارەکەتەوە دەکات و وشەی نهێنیی نوێت پێ دەدات.",
+  "حسابك موقوف. راجع الإدارة.": "هەژمارەکەت ڕاگیراوە. پەیوەندی بە بەڕێوەبەرایەتییەوە بکە.",
+  "أُرسلت طلباتٌ كثيرة من هذا المكان. انتظر ساعةً ثمّ أعد المحاولة.": "لەم شوێنەوە داواکاری زۆر نێردراوە. کاتژمێرێک چاوەڕێ بکە و دووبارە هەوڵ بدەرەوە.",
+  "لم يصل الطلب. أعد المحاولة.": "داواکارییەکە نەگەیشت. دووبارە هەوڵ بدەرەوە.",
   "تسجيل مطعم جديد": "تۆمارکردنی چێشتخانەیەکی نوێ",
   "حدد موقع المطعم بدقة:": "شوێنی چێشتخانەکە بە وردی دیاری بکە:",
   "بحث": "گەڕان",
@@ -2696,6 +2701,7 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
                       color: var(--xf-link); font-family: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; text-decoration: underline;
                       text-underline-offset: 4px; }
         .lg-xf-link:active { background: var(--lg-bg2); }
+        .fg-msg { margin: 10px 0 0; text-align: center; font-size: .9rem; font-weight: 800; line-height: 1.8; }
         .xf-get-s { text-align: center; color: var(--lg-muted); font-size: .82rem; font-weight: 700; line-height: 1.75; margin: -10px 0 18px; }
         #loginSection #xfGetCode { letter-spacing: 8px; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
         #loginSection #xfGetPhone { letter-spacing: 3px; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
@@ -3690,6 +3696,9 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
                         دخول المنصة <i data-lucide="arrow-left" size="18"></i>
                     </button>
                     
+                    
+                    <button type="button" class="lg-xf-link hidden-section" id="fgBtn" onclick="forgotPass()">نسيت كلمة المرور؟</button>
+                    <p class="fg-msg hidden-section" id="fgMsg" role="status"></p>
                     <button type="button" class="lg-xf-link" id="xfGetLink" onclick="xfGetOpen()">عندي رمز من الموقع</button>
                     
                     <button type="button" class="lg-help" onclick="openHelpVid()">لا تعرف كيف تستخدم التطبيق؟<span class="hv-pi" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></span></button>
@@ -11371,8 +11380,51 @@ window.checkWaitingStatus = function(isManual = false) {
  }).catch(() => {});
 };
 
+let _fgPh = "";
+
+const FORGOT_ON = false;
+
+function forgotShow(on, phone) {
+ on = on && FORGOT_ON;
+ _fgPh = on ? phone : "";
+ const b = document.getElementById("fgBtn"), m = document.getElementById("fgMsg");
+ if (!b || !m) return;
+ b.classList.toggle("hidden-section", !on);
+ m.classList.add("hidden-section");
+}
+
+{
+ const p = document.getElementById("checkPhone");
+ if (p) p.addEventListener("input", () => forgotShow(false));
+}
+
+window.forgotPass = async function() {
+ const b = document.getElementById("fgBtn"), m = document.getElementById("fgMsg"), ph = _fgPh;
+ if (!ph || b.disabled) return;
+ const say = t => {
+  m.textContent = t;
+  m.classList.remove("hidden-section");
+ };
+ b.disabled = true;
+ say("جاري الإرسال...");
+ try {
+  const s = (await xfCall({
+   op: "forgot",
+   phone: ph
+  })).status;
+  if (s === "sent") {
+   b.classList.add("hidden-section");
+   say("وصل طلبك. تتّصل بك الإدارة على رقمك وتعطيك كلمة مرورٍ جديدة.");
+  } else if (s === "office") say("حسابك موقوف. راجع الإدارة."); else if (s === "wait") say("أُرسلت طلباتٌ كثيرة من هذا المكان. انتظر ساعةً ثمّ أعد المحاولة."); else say("لم يصل الطلب. أعد المحاولة.");
+ } catch (e) {
+  say("تعذّر الاتصال بالخادم. تحقّق من الإنترنت وأعد المحاولة.");
+ }
+ b.disabled = false;
+};
+
 function handleLogin(data, phone, passAttempt) {
  window.showLoading(false);
+ forgotShow(data.status === "wrong_password" || data.status === "rate_limited", phone);
  if (data.status === "wrong_password") {
   return alert("❌ كلمة المرور غير صحيحة.");
  }

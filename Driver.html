@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.89-NahlaPic";
+const CURRENT_APP_VERSION = "34.92-NahlaRatib";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -252,12 +252,6 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
 .stat-i{display:none;}
 .stat-v{font-size:1.18rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);}
 .stat-l{font-size:.56rem;font-weight:800;color:var(--muted);margin-top:3px;}
-.quick{display:grid;grid-template-columns:1fr;gap:9px;margin-top:11px;}
-.qb{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 8px;border:none;cursor:pointer;
-  background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);font-family:'Cairo',sans-serif;
-  font-size:.84rem;font-weight:800;color:var(--ink);position:relative;transition:border-color .16s var(--ease);}
-.qb:active{border-color:var(--royal);}
-.qb svg{color:var(--royal);}
 .goal{margin-top:11px;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);cursor:pointer;}
 .goal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
 .goal-t{font-size:.78rem;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:7px;}
@@ -273,18 +267,18 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
 .row-clay:active{transform:scale(.98);}
 .row-t{flex:1;text-align:right;font-size:.95rem;font-weight:800;color:var(--ink);}
 .row-ch{color:var(--muted2);}
-.radar{margin-top:13px;padding:28px 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);text-align:center;transition:.4s;}
+.radar{margin-top:13px;padding:34px 20px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);text-align:center;transition:.4s;}
 .radar.off{opacity:.62;filter:grayscale(.55);}
-.radar-c{width:126px;height:126px;margin:0 auto 18px;position:relative;display:flex;align-items:center;justify-content:center;}
+.radar-c{width:150px;height:150px;margin:0 auto 20px;position:relative;display:flex;align-items:center;justify-content:center;}
 .rw{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--royal);opacity:0;}
 .radar.on .rw{animation:wave 2.6s cubic-bezier(.25,1,.5,1) infinite;}
 .rw:nth-child(2){animation-delay:.87s!important;} .rw:nth-child(3){animation-delay:1.74s!important;}
-@keyframes wave{0%{transform:scale(.32);opacity:1}100%{transform:scale(1.9);opacity:0}}
+@keyframes wave{0%{transform:scale(.32);opacity:1}100%{transform:scale(1.25);opacity:0}}
 .radar-core{width:74px;height:74px;border-radius:50%;background:var(--bg2);
   display:flex;align-items:center;justify-content:center;position:relative;z-index:2;}
 .radar.on .radar-core{background:var(--royal-soft);}
-.rad-tog{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:20px;
-  padding-top:18px;border-top:1px solid var(--line);}
+.rad-tog{display:flex;align-items:center;justify-content:center;gap:11px;margin-top:24px;
+  padding-top:20px;border-top:1px solid var(--line);}
 .rad-tog .tog-sl{background:#D5DBE5;}
 .rad-tog input:checked + .tog-sl{background:var(--ok);}
 .rad-tog .tog-lbl{color:var(--muted);}
@@ -392,7 +386,7 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
 .nav-big .si,.tbb .si{width:20px;height:20px;}
 
 .nav-pick{display:block;text-align:center;margin-top:6px;font-size:.8rem;font-weight:700;color:var(--royal);cursor:pointer;}
-.nav-ask{position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;}
+.nav-ask{position:fixed;inset:0;z-index:26000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;}
 .nav-ask .na-box{width:100%;max-width:480px;background:#fff;border-radius:18px 18px 0 0;padding:18px 16px 22px;direction:rtl;}
 .nav-ask .na-t{font-weight:800;font-size:1.05rem;margin-bottom:6px;text-align:center;color:#0f172a;}
 .nav-ask .na-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:10px;border:none;border-radius:12px;font-family:inherit;font-size:1.08rem;font-weight:800;color:#fff;cursor:pointer;}
@@ -530,8 +524,6 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
   box-shadow:0 1px 3px rgba(15,23,42,.2);transition:.28s var(--ease);}
 .tog-s input:checked + .ts-sl{background:var(--royal);}
 .tog-s input:checked + .ts-sl::before{transform:translateX(23px);}
-#ledger{position:fixed;inset:0;z-index:20000;background:var(--bg);overflow-y:auto;padding:18px;
-  padding-top:max(18px,env(safe-area-inset-top));animation:slideUp .35s var(--ease);}
 .ldg-hero{background:var(--royal);border-radius:var(--r-xl);
   padding:28px 24px;text-align:center;margin-bottom:16px;color:#fff;}
 .ldg-l{font-size:.72rem;font-weight:800;color:rgba(255,255,255,.72);letter-spacing:.5px;}
@@ -677,6 +669,71 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
   border-radius:13px;padding:14px;margin:12px 0;text-align:center;
   font-size:1rem;font-weight:900;color:var(--royal,#2563eb);text-decoration:none;
   letter-spacing:.3px;direction:ltr;}
+
+.mn-ov{position:fixed;inset:0;z-index:24500;background:rgba(14,23,41,.45);animation:fade .2s;}
+.mn{position:absolute;top:0;bottom:0;left:0;width:min(86vw,330px);background:#fff;display:flex;flex-direction:column;animation:mnIn .22s var(--ease);}
+@keyframes mnIn{from{transform:translateX(-100%)}to{transform:none}}
+.mn-hd{background:var(--royal);color:#fff;padding:max(20px,calc(env(safe-area-inset-top) + 12px)) 18px 18px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+.mn-av{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.18);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.mn-av img{width:100%;height:100%;object-fit:cover;}
+.mn-nm{font-size:1.02rem;font-weight:800;line-height:1.35;}
+.mn-sb{font-size:.74rem;font-weight:700;color:rgba(255,255,255,.82);margin-top:2px;}
+.mn-b{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 10px calc(16px + env(safe-area-inset-bottom));}
+.mn-g{font-size:.7rem;font-weight:800;color:var(--muted);padding:14px 10px 4px;}
+.mn-r{display:flex;align-items:center;gap:13px;width:100%;min-height:50px;padding:0 10px;border:0;background:none;border-radius:12px;font-family:inherit;text-align:right;color:var(--ink);cursor:pointer;}
+.mn-r:active{background:var(--bg2);}
+.mn-r svg{color:var(--royal);flex-shrink:0;width:21px;height:21px;}
+.mn-r span{flex:1;font-size:.93rem;font-weight:700;}
+.mn-r b{font-size:.78rem;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.mn-r.out{margin-top:10px;border-top:1px solid var(--line);border-radius:0;} .mn-r.out svg{color:var(--muted);}
+.c-ok{color:var(--ok-dp)!important;} .c-wn{color:var(--warn-dp)!important;} .c-bd{color:var(--bad-dp)!important;}
+.pg{position:fixed;inset:0;z-index:24000;background:var(--bg2);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px calc(30px + env(safe-area-inset-bottom));animation:pgIn .2s var(--ease);}
+@keyframes pgIn{from{transform:translateX(-22px);opacity:0}to{transform:none;opacity:1}}
+.pg-h{position:sticky;top:0;z-index:3;margin:0 -14px 14px;padding:max(8px,env(safe-area-inset-top)) 8px 8px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;}
+.pg-h h2{font-size:1.06rem;font-weight:800;color:var(--ink);margin:0;}
+.pg-x{width:46px;height:46px;border:0;background:none;border-radius:12px;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.pg-x:active{background:var(--bg2);}
+.big{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 18px;margin-bottom:12px;text-align:center;}
+.big-l{font-size:.82rem;font-weight:800;color:var(--muted);}
+.big-v{font-size:2.35rem;font-weight:800;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.8px;}
+.big-v small{font-size:.95rem;font-weight:800;color:var(--muted);letter-spacing:0;}
+.big-s{margin-top:4px;font-size:.8rem;font-weight:700;color:var(--ink2);line-height:1.8;}
+.big .goal-bar{height:9px;margin:10px 0 8px;}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.84rem;font-weight:700;color:var(--ink2);}
+.kv:first-child,.set-l + .kv,.set-h + .kv{border-top:0;}
+.kv b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.kv small{display:block;font-size:.72rem;font-weight:700;color:var(--muted);margin-top:1px;}
+.kv.sum b{font-size:1rem;}
+.py-map{height:250px;margin-top:12px;--pm:var(--royal-dp);}
+.ou-r{padding:12px 0;border-top:1px solid var(--line);} .set-l + .ou-r{border-top:0;} .ou-r.on{background:#f2f6ff;margin:0 -10px;padding:12px 10px;border-radius:12px;}
+.ou-r b{display:block;font-size:.92rem;color:var(--ink);} .ou-r small{display:block;font-size:.8rem;font-weight:600;color:var(--ink2);line-height:1.7;} .ou-r div{display:flex;gap:8px;margin-top:8px;} .ou-r .kv-b{flex:1;} .ou-r .kv-b.go{background:var(--royal-dp);border-color:var(--royal-dp);color:#fff;}
+.kv a,.kv-b{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 14px;font-family:inherit;font-size:.8rem;font-weight:800;color:var(--royal-dp);cursor:pointer;flex-shrink:0;}
+.stps{counter-reset:s;margin-top:6px;} .stps p{position:relative;padding:8px 36px 8px 0;margin:0;font-size:.86rem;font-weight:700;line-height:1.85;color:var(--ink2);}
+.stps p::before{counter-increment:s;content:counter(s);position:absolute;right:0;top:11px;width:24px;height:24px;border-radius:50%;background:var(--royal-soft);color:var(--royal-dp);font-weight:800;font-size:.8rem;display:flex;align-items:center;justify-content:center;}
+.stps b{color:var(--ink);}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-left:7px;vertical-align:-1px;background:#CBD5E1;}
+.dot.d0{background:#E5484D;} .dot.d1{background:#9AA7BA;} .dot.d2{background:#E0A800;} .dot.d3{background:#38A3F5;}
+.wks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;} .wks div{background:var(--bg2);border-radius:10px;padding:10px 4px;text-align:center;font-size:.78rem;font-weight:800;color:var(--ink);}
+.wks small{display:block;font-size:.66rem;font-weight:700;color:var(--muted);margin-top:3px;}
+.how summary{cursor:pointer;font-size:.9rem;font-weight:800;color:var(--ink);}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;} .rg button{border:1px solid var(--line);border-radius:14px;padding:12px 2px;text-align:center;font-family:inherit;font-size:.7rem;font-weight:700;color:var(--ink2);line-height:1.7;background:#fff;cursor:pointer;} .rg b{display:block;font-size:1.12rem;font-weight:800;color:var(--ink);line-height:1.5;font-variant-numeric:tabular-nums;} .rg .on{border:2px solid var(--royal);padding:11px 1px;background:var(--royal-soft);} .rg .on b{color:var(--royal-dp);}
+.rbar{height:12px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:14px 0 10px;} .rbar i{display:block;height:100%;background:var(--royal);border-radius:99px;}
+.rft{padding:12px 0;border-top:1px solid var(--line);font-size:.82rem;font-weight:700;color:var(--ink2);line-height:1.75;} .set-l + .rft{border-top:0;} .rft:last-child{padding-bottom:0;} .rft b{display:block;font-size:.92rem;font-weight:800;color:var(--ink);}
+.rdt{display:grid;gap:5px;margin:14px 0 10px;} .rdt i{height:14px;border-radius:5px;background:var(--bg2);} .rdt .on{background:var(--royal);}
+.rdy{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;} .rdy div{border-radius:10px;text-align:center;font-weight:800;font-size:.95rem;padding:6px 0 4px;min-height:46px;line-height:1.3;background:var(--bg2);color:var(--ink);} .rdy small{display:block;font-size:.6rem;font-weight:700;color:var(--muted);} .rdy .ok{background:#E3F6EA;color:#0F7A3D;} .rdy .f{background:var(--royal-soft);box-shadow:inset 0 0 0 1px var(--royal);color:var(--royal-dp);} .rdy .w{background:#FDEBD3;color:#8A5200;} .rdy .x{color:var(--muted);font-size:.66rem;} .rdy .n{background:transparent;border:1px solid var(--line);} .rdy .t{background:#fff;border:2px solid var(--royal);padding:4px 0 2px;}
+.rlg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.74rem;font-weight:700;color:var(--ink2);} .rlg i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-left:5px;vertical-align:-1px;}
+.opt.cur{border:2px solid var(--royal);padding:15px 17px;} .opt p{margin:8px 0 0;font-size:.82rem;font-weight:700;line-height:1.9;color:var(--ink2);} .opt .tg{margin-right:auto;font-size:.72rem;font-weight:800;color:var(--royal-dp);background:var(--royal-soft);border-radius:99px;padding:3px 10px;} .opt .cta{margin-top:14px;}
+.pg-w{text-align:center;padding:16px 0;font-size:.82rem;font-weight:700;color:var(--muted);line-height:1.9;}
+.codeb{margin-top:12px;text-align:center;padding:14px;border:2px solid var(--royal);border-radius:14px;background:var(--royal-soft);}
+.codeb div:nth-child(2){font-size:2.3rem;font-weight:800;letter-spacing:.3em;margin:4px 0;padding-left:.3em;color:var(--ink);}
+.lnk{display:flex;align-items:center;gap:13px;width:100%;min-height:52px;border:0;background:none;font-family:inherit;font-size:.9rem;font-weight:700;color:var(--ink);text-align:right;cursor:pointer;padding:0 2px;text-decoration:none;}
+.lnk + .lnk{border-top:1px solid var(--line);} .lnk svg{color:var(--royal);flex-shrink:0;} .lnk.dng{color:var(--bad-dp);} .lnk.dng svg{color:var(--bad-dp);}
+
+#mnBtn{position:relative;} #mnBtn i{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#FFC53D;border:2px solid var(--royal);display:none;} #mnBtn.al i{display:block;}
+.stop{display:flex;align-items:center;gap:12px;margin-top:13px;background:#FDECEC;border:1px solid var(--bad);border-radius:var(--r);padding:12px 14px;}
+.stop div{flex:1;font-size:.86rem;font-weight:800;color:var(--bad-dp);line-height:1.6;} .stop button{border:0;background:var(--bad-dp);color:#fff;border-radius:11px;min-height:44px;padding:0 18px;font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;}
+.stats.two{grid-template-columns:1fr 1fr;}
+.radar{overflow:hidden;} .rad-tog{flex-wrap:wrap;} #effLine{flex-basis:100%;text-align:center;margin-top:0!important;}
 
 #discOv{position:fixed;inset:0;z-index:31000;background:rgba(8,15,30,.72);
   display:flex;align-items:center;justify-content:center;padding:18px;}
@@ -869,10 +926,13 @@ window.__SND = {
       <div class="lbl" id="rSlotsL">شفتك</div>
       <div id="rSlots" role="radiogroup" aria-labelledby="rSlotsL" style="margin-bottom:10px"></div>
     </div>
-    <button class="btn-clay bc-royal" id="authBtn" onclick="initAuth()" style="margin-top:8px;">
+    <button class="btn-clay bc-royal" id="authBtn" onclick="initAuth()" style="margin-top:8px;width:100%">
       <svg class="si" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
       تسجيل الدخول
     </button>
+    
+    <button type="button" class="hv-link dn" id="fgBtn" onclick="forgotPass_()">نسيت كلمة المرور؟</button>
+    <p class="dn" id="fgMsg" role="status" style="margin:12px 0 0;font-size:.88rem;font-weight:800;line-height:1.8;color:var(--ink);text-align:center"></p>
     
     <button type="button" class="hv-link" onclick="openHelpVid()">لا تعرف كيف تستخدم التطبيق؟<span class="hv-pi" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></span></button>
   </div>
@@ -907,14 +967,7 @@ window.__SND = {
           <span class="lvl lv0" id="lvlBadge">🌱 جديد</span>
         </div>
       </div>
-      <div class="hero-btns">
-        <button class="hb" onclick="openSettings()" title="الإعدادات">
-          <svg class="si" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
-        <button class="hb" onclick="logout()">
-          <svg class="si" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
-        </button>
-      </div>
+      <button type="button" class="hb" id="mnBtn" onclick="openMenu()" aria-label="القائمة"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><i></i></button>
     </div>
     <div class="sh-row" id="shRow">
       <div class="sh-txt"><span id="shLeft">--:--</span><span id="shPct">--%</span></div>
@@ -927,49 +980,8 @@ window.__SND = {
   </div>
 
   <div class="wrap">
-    <div class="stats">
-      <div class="stat" onclick="openLedger()">
-        <div class="stat-i" style="color:var(--ok-dp);"><svg class="si si-s" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
-        <div class="stat-v" id="stOrders">0</div><div class="stat-l" id="stOrdersL">منجزة</div>
-      </div>
-      <div class="stat">
-        <div class="stat-i" style="color:var(--bad-dp);"><svg class="si si-s" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
-        <div class="stat-v" id="stDebt" style="color:var(--bad-dp);">0</div><div class="stat-l" id="stDebtL">عمولة المكتب</div><div class="stat-l" id="stOps" style="display:none;color:var(--bad-dp);font-weight:900"></div>
-      </div>
-      <div class="stat">
-        <div class="stat-i" style="color:var(--royal);"><svg class="si si-s" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
-        <div class="stat-v" id="stRate" style="color:var(--ok-dp);">100%</div><div class="stat-l">معدل القبول</div>
-      </div>
-    </div>
-
     
-    <div class="goal" id="salCard" style="display:none;cursor:pointer" onclick="openSal()">
-      <div class="goal-h">
-        <div class="goal-t" id="salHead">💵 راتبي</div>
-        <div class="goal-c" id="salTierB">—</div>
-      </div>
-      <div class="set-h" id="salOweL" style="margin:6px 0 4px;font-weight:700">—</div>
-      <div class="goal-bar"><div class="goal-fill" id="salOweBar" style="width:0%"></div></div>
-      <div class="set-h" id="salLine" style="margin-top:8px;line-height:1.8">—</div>
-      <div class="set-h" id="salPrev" style="margin-top:6px;font-weight:700;display:none"></div>
-    </div>
-
-    <div class="goal" onclick="openSettings()">
-      <div class="goal-h">
-        <div class="goal-t"><svg class="si si-s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>الهدف اليومي <span style="font-size:.58rem;opacity:.6">(اضغط للتعديل)</span></div>
-        <div class="goal-c"><span id="goalNow">0</span> / <span id="goalMax">15</span></div>
-      </div>
-      <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
-      <div class="goal-ms"><span class="goal-m" id="gm1">3</span><span class="goal-m" id="gm2">6</span><span class="goal-m" id="gm3">9</span><span class="goal-m" id="gm4">12</span><span class="goal-m" id="gm5">🎯 15</span></div>
-    </div>
-
-    <div class="quick">
-      <button class="qb" onclick="openLedger()">
-        <svg class="si si-s" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        سجل رحلاتي اليوم
-      </button>
-    </div>
-
+    <div class="stop" id="salStop" style="display:none"><div id="salStopT"></div><button type="button" onclick="openPg('pgPay')">سدّد</button></div>
     <div class="radar off" id="radar">
       <div class="radar-c">
         <div class="rw"></div><div class="rw"></div><div class="rw"></div>
@@ -987,18 +999,90 @@ window.__SND = {
       </div>
     </div>
     <div id="orderBox"></div>
+
   </div>
 </div>
 
 
-<div id="setOv" class="sheet-ov dn">
-  <div class="sheet">
-    <div class="grab"></div>
-    <div class="sheet-t">⚙️ الإعدادات</div>
+<div id="mnOv" class="mn-ov dn" onclick="if(event.target===this)closeMenu()">
+  <nav class="mn" aria-label="القائمة">
+    <div class="mn-hd"><div class="mn-av"><img id="mnImg" alt="" style="display:none"><span id="mnImgP"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></svg></span></div><div><div class="mn-nm" id="mnNm"></div><div class="mn-sb" id="mnSb"></div></div></div>
+    <div class="mn-b">
+      <div class="mn-g">المال</div>
+      <button type="button" class="mn-r" id="mrEarn" onclick="openPg('pgEarn')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></svg><span>مستحقّاتي</span><b></b></button>
+      <button type="button" class="mn-r" id="mrPay" onclick="openPg('pgPay')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg><span>مدفوعاتي للمنفذ</span><b></b></button>
+      <button type="button" class="mn-r" id="mrFd" onclick="openFd()"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7S9 2 6.5 3.5 8 7 12 7zM12 7s3-5 5.5-3.500S16 7 12 7z"/></svg><span>لك عند الشركة</span><b></b></button>
+      <button type="button" class="mn-r" id="mrIns" onclick="openPg('pgIns')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>التأمين</span><b></b></button>
+      <button type="button" class="mn-r" id="mrDay" onclick="openLedger()"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>سجلّ رحلات اليوم</span><b></b></button>
+      <div class="mn-g">حسابي</div>
+      <button type="button" class="mn-r" id="mrRate" onclick="openPg('pgRate')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.9 6 6.6.9-4.8 4.6 1.2 6.500L12 17.4 6.1 20.500l1.2-6.500L2.5 9.400l6.6-.900z"/></svg><span>تقييمي</span><b></b></button>
+      <button type="button" class="mn-r" id="mrPlan" style="display:none" onclick="openPg('pgPlan')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-5H4zM10 20h4V10h-4zM16 20h4V4h-4z"/></svg><span>نظام راتبي</span><b></b></button>
+      <button type="button" class="mn-r" onclick="openSettings()"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>الإعدادات</span><b></b></button>
+      <div class="mn-g">التطبيق</div>
+      <button type="button" class="mn-r" onclick="mnGo(openHelpVid)"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg><span>شرح التطبيق بالفيديو</span></button>
+      <button type="button" class="mn-r" onclick="openPg('pgAbout')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v5M12 8h.01"/></svg><span>حول التطبيق</span></button>
+      <button type="button" class="mn-r out" onclick="mnGo(logout)"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><path d="M12 2v10"/></svg><span>تسجيل الخروج</span></button>
+    </div>
+  </nav>
+</div>
 
+
+<div id="pgEarn" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>مستحقّاتي</h2></div>
+  <div id="erBody"></div>
+  <details class="set how" id="erHow"><summary>كيف يُحسب راتبي؟</summary><div id="erHowB"></div></details>
+</div>
+
+
+<div id="pgPay" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>مدفوعاتي للمنفذ</h2></div>
+  <div id="pyPre"></div>
+  <div class="big" id="salPaySet">
+    <div class="big-l">عليك للشركة الآن</div>
+    <div class="big-v"><span id="salOwe">0</span> <small>د.ع</small></div>
+    <div class="goal-bar"><div class="goal-fill" id="pyBar" style="width:0%"></div></div>
+    <div class="big-s" id="salOweTxt"></div>
+    <div id="salCodeBox" class="codeb" style="display:none">
+      <div class="big-l">أعطِ هذا الرمز لموظّف المنفذ</div>
+      <div id="salCodeV" dir="ltr">------</div>
+      <div class="big-s" id="salCodeT"></div>
+    </div>
+    <button type="button" class="cta cta-1" id="salCodeBtn" onclick="salCode()">رمز التسديد</button>
+  </div>
+  <div id="pyMap" class="set" style="display:none"><div class="set-l">أين المنافذ؟</div><div id="pyMapBox" class="py-map"></div></div>
+  <div id="pyBody"></div>
+</div>
+
+
+<div id="pgRate" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>تقييمي</h2></div>
+  <div class="big">
+    <div class="big-l">تقييمك المتوقّع هذا الأسبوع</div>
+    <div class="big-v" id="rtT" style="font-size:1.9rem"></div>
+    <div class="goal-bar"><div class="goal-fill" id="salWkBar" style="width:0%"></div></div>
+    <div class="big-s" id="rtW" style="font-weight:800"></div>
+    <div class="big-s" id="salWkTip"></div>
+    <div class="big-s" style="font-size:.74rem;margin-top:8px">على وتيرتك الآن، ويُعتمد صباح السبت.</div>
+  </div>
+  <div class="set" id="rtPlan" style="display:none"><div class="set-h" style="margin:0;font-size:.82rem">أنت الآن على <b>الراتب الشهريّ</b>، فالتقييم لا يدخل في راتبك. يبقى يُحسب لك لتقارن بينهما.</div></div>
+  <div class="set"><div class="set-l">آخر الأسابيع</div><div id="rtWks"></div></div>
+  <div class="set"><div class="set-l">ما يرفع تقييمك</div><div class="set-h" id="salRules" style="line-height:2.1;font-size:.82rem"></div></div>
+  <div class="set" id="rtBon"></div>
+  <div class="set"><div class="set-l">اليوم</div><div id="rtDay"></div></div>
+</div>
+
+
+<div id="pgPlan" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>نظام راتبي</h2></div>
+  <div id="plBody"></div>
+</div>
+
+
+<div id="pgIns" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>التأمين</h2></div>
     
     <div class="set" id="insCard" style="display:none">
-      <div class="set-l">🛡️ التأمين</div>
+      <div class="set-l">تأمينك</div>
       <div class="set-h" id="insSub">—</div>
       <div style="height:10px;background:var(--bg2);border-radius:var(--r-pill);overflow:hidden;margin:10px 0 4px"><div id="insBar" style="height:100%;width:0;background:var(--ok);transition:width .4s var(--ease)"></div></div>
       <div class="sg">
@@ -1008,31 +1092,33 @@ window.__SND = {
         <div class="sb"><div class="sb-v" id="insDay">—</div><div class="sb-l">يوم قسطك</div></div>
       </div>
       <div class="set-h" id="insState" style="font-weight:800;margin-top:10px"></div>
-      <details style="margin-top:8px"><summary class="set-h" style="cursor:pointer;font-weight:700">📋 سجلّ الدفعات</summary><div id="insHist" class="set-h" style="line-height:1.9"></div></details>
+      <details style="margin-top:8px"><summary class="set-h" style="cursor:pointer;font-weight:700">سجلّ الدفعات</summary><div id="insHist" class="set-h" style="line-height:1.9"></div></details>
       <div class="set-h" id="insPolicy" style="margin-top:8px;line-height:1.8"></div>
-      <button class="stp-b" id="insNoticeBtn" style="width:100%;margin-top:10px;font-size:.85rem" onclick="insNotice()">📝 إبلاغ الإدارة بترك العمل</button>
+      <button class="stp-b" id="insNoticeBtn" style="width:100%;margin-top:10px;font-size:.85rem" onclick="insNotice()">إبلاغ الإدارة بترك العمل</button>
       <div class="set-h" id="insNoticeTxt" style="display:none;margin-top:8px;font-weight:700;color:var(--warn-dp)"></div>
     </div>
+</div>
 
-    <div class="set">
-      <div class="set-l">🎯 الهدف اليومي</div>
-      <div class="set-h">حدّد عدد الطلبات التي تطمح لإنجازها — يظهر شريط التقدّم في اللوحة.</div>
-      <div class="stp">
-        <button class="stp-b" onclick="chgGoal(-1)">−</button>
-        <div class="stp-v"><span id="goalStp">15</span><small>طلب / يوم</small></div>
-        <button class="stp-b" onclick="chgGoal(1)">+</button>
-      </div>
-    </div>
 
-    <div class="set">
-      <div class="set-r">
-        <div>
-          <div class="set-l">⏰ تنبيه نهاية الشفت</div>
-          <div class="set-h">إشعار صوتي قبل 30 دقيقة من انتهاء شفتك.</div>
-        </div>
-        <label class="tog-s"><input type="checkbox" id="remTog" onchange="toggleRem()"><span class="ts-sl"></span></label>
-      </div>
-    </div>
+<div id="pgAbout" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>حول التطبيق</h2></div>
+  <div class="big">
+    <div style="display:flex;justify-content:center;margin-bottom:8px"><svg width="52" height="52" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M67 36 C68 48, 56 53, 34 65" stroke="#4169E1" stroke-width="9.5" stroke-linecap="round"/><circle cx="66" cy="21" r="10.6" stroke="#4169E1" stroke-width="9.5"/><circle cx="34" cy="79" r="10.6" stroke="#4169E1" stroke-width="9.5"/></svg></div>
+    <div style="font-size:1.05rem;font-weight:800">نظام نحلة للتوصيل</div>
+    <div class="big-s">الإصدار <span id="appVerLbl" dir="ltr">—</span></div>
+  </div>
+  <div class="set">
+    <button type="button" class="lnk" onclick="openLegal('terms')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>قوانين العمل</button>
+    <button type="button" class="lnk" onclick="openLegal('privacy')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>سياسة الخصوصيّة</button>
+    <button type="button" class="lnk" onclick="openLegal('location')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7.5 7-13a7 7 0 1 0-14 0c0 5.5 7 13 7 13z"/><circle cx="12" cy="9" r="2.5"/></svg>استخدام موقعك</button>
+    <a class="lnk" href="mailto:manofnahle@gmail.com"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><span>الدعم: <span dir="ltr">manofnahle@gmail.com</span></span></a>
+    <button type="button" class="lnk dng" onclick="openLegal('delete')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>حذف الحساب</button>
+  </div>
+</div>
+
+
+<div id="setOv" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>الإعدادات</h2></div>
 
     
     <div class="set">
@@ -1043,14 +1129,14 @@ window.__SND = {
             <img id="setPhoto" style="width:100%;height:100%;object-fit:cover;display:none" alt="">
           </div>
           <div>
-            <div class="set-l">🖼️ صورتي وموعد شفتي</div>
+            <div class="set-l">صورتي وموعد شفتي</div>
             <div class="set-h" id="setShiftWin">—</div>
             <div class="set-h" id="setShiftNext" style="color:var(--warn-dp)"></div>
           </div>
         </div>
         
         <button class="stp-b" id="setProfBtn" style="width:auto;padding:0 14px;display:none" onclick="openOnboarding(false)">إكمال</button>
-        <div class="set-h" id="setProfLock" style="display:none;white-space:nowrap;text-align:center">🔒 تُعدَّل<br>من الإدارة</div>
+        <div class="set-h" id="setProfLock" style="display:none;white-space:nowrap;text-align:center">تُعدَّل<br>من الإدارة</div>
       </div>
     </div>
 
@@ -1058,7 +1144,7 @@ window.__SND = {
     <div class="set" id="setSlotCard" style="display:none">
       <div class="set-r">
         <div>
-          <div class="set-l">🎟️ شفت اليوم</div>
+          <div class="set-l">شفت اليوم</div>
           <div class="set-h" id="setSlotTxt">لم تحجز شفت اليوم بعد</div>
         </div>
         <button class="stp-b" id="setSlotBtn" style="width:auto;padding:0 14px" onclick="openSlots('set')">اختر</button>
@@ -1066,7 +1152,35 @@ window.__SND = {
     </div>
 
     <div class="set">
-      <div class="set-l">🕐 معلومات الشفت والعمل</div>
+      <div class="set-l">الهدف اليومي</div>
+      <div class="set-h">كم طلباً تريد أن تنجز كلّ يوم؟ تتابع تقدّمك في «سجلّ رحلات اليوم».</div>
+      <div class="stp">
+        <button class="stp-b" onclick="chgGoal(-1)">−</button>
+        <div class="stp-v"><span id="goalStp">15</span><small>طلب / يوم</small></div>
+        <button class="stp-b" onclick="chgGoal(1)">+</button>
+      </div>
+    </div>
+
+    <div class="set">
+      <div class="set-r">
+        <div>
+          <div class="set-l">تنبيه نهاية الشفت</div>
+          <div class="set-h">إشعار صوتي قبل 30 دقيقة من انتهاء شفتك.</div>
+        </div>
+        <label class="tog-s"><input type="checkbox" id="remTog" onchange="toggleRem()"><span class="ts-sl"></span></label>
+      </div>
+    </div>
+
+    
+    <div class="set">
+      <div class="set-r">
+        <div><div class="set-l">تطبيق الملاحة</div><div class="set-h nav-pick" id="setNav">—</div></div>
+        <button type="button" class="stp-b" style="width:auto;padding:0 14px;font-size:.85rem" onclick="navAsk()">غيّر</button>
+      </div>
+    </div>
+
+    <div class="set">
+      <div class="set-l">الشفت والعمل</div>
       <div class="set-h">تُدار ساعات شفتك من الإدارة.</div>
       <div class="sg">
         <div class="sb"><div class="sb-v" id="siHrs">--</div><div class="sb-l">ساعات الشفت</div></div>
@@ -1079,27 +1193,6 @@ window.__SND = {
         <div class="sb"><div class="sb-v" id="siRate">100%</div><div class="sb-l">معدل القبول</div></div>
       </div>
     </div>
-
-    
-    <div class="set">
-      <div class="set-l">📜 السياسات والشروط</div>
-      <div class="set-h">اطّلع على سياسة الخصوصية وقوانين العمل وحقوقك.</div>
-      <div class="lgl-grid">
-        
-        <button class="lgl-b hv-set" onclick="openHelpVid()"><span class="hv-pi" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0v12l10-6z"/></svg></span>شرح التطبيق بالفيديو</button>
-        <button class="lgl-b" onclick="openLegal('privacy')">🔐 سياسة الخصوصية</button>
-        <button class="lgl-b" onclick="openLegal('location')">📍 استخدام موقعك</button>
-        <button class="lgl-b" onclick="openLegal('terms')">📋 قوانين العمل</button>
-        <button class="lgl-b lgl-danger" onclick="openLegal('delete')">🗑️ حذف الحساب</button>
-      </div>
-      <div class="lgl-ver">
-        نظام نحلة للتوصيل · الإصدار <span id="appVerLbl">—</span><br>
-        للدعم: <a href="mailto:manofnahle@gmail.com" class="lgl-mail">manofnahle@gmail.com</a>
-      </div>
-    </div>
-
-    <button class="btn-clay bc-royal" onclick="closeSettings()" style="width:100%;">حفظ وإغلاق</button>
-  </div>
 </div>
 
 
@@ -1150,43 +1243,13 @@ window.__SND = {
 </div>
 
 
-<div id="salOv" class="sheet-ov dn">
-  <div class="sheet" style="max-height:92vh;overflow-y:auto">
-    <div class="grab"></div>
-    <div class="sheet-t" id="salSheetT">💵 راتبي</div>
-    <div class="set" id="salPaySet">
-      <div class="set-l">💰 عليك للشركة</div>
-      <div class="sg">
-        <div class="sb"><div class="sb-v" id="salOwe">0</div><div class="sb-l">عليك الآن (د.ع)</div></div>
-        <div class="sb"><div class="sb-v" id="salMin">0</div><div class="sb-l">أقلّ دفعة (د.ع)</div></div>
-        <div class="sb"><div class="sb-v" id="salCap">20,000</div><div class="sb-l">الحدّ (د.ع)</div></div>
-      </div>
-      <div class="set-h" id="salOweTxt" style="margin-top:8px;line-height:1.8"></div>
-      <div id="salCodeBox" style="display:none;margin-top:10px;text-align:center;padding:12px;border:2px dashed var(--royal);border-radius:14px">
-        <div class="set-h">أعطِ هذا الرمز لموظّف المنفذ</div>
-        <div id="salCodeV" dir="ltr" style="font-size:2.2rem;font-weight:900;letter-spacing:.35em;margin:6px 0">------</div>
-        <div class="set-h" id="salCodeT"></div>
-      </div>
-      <button class="cta cta-3" id="salCodeBtn" style="margin-top:10px" onclick="salCode()">🔑 رمز التسديد</button>
-      <div class="set-h" id="salLastPay" style="margin-top:8px"></div>
-    </div>
-    <div class="set">
-      <div class="set-l">🏅 تقييمك هذا الأسبوع</div>
-      <div class="set-h" id="salWkTxt" style="line-height:1.9;font-weight:700"></div>
-      <div class="set-h" id="salPrevTxt" style="line-height:1.9;display:none"></div>
-      <div class="goal-bar" style="margin:8px 0 4px"><div class="goal-fill" id="salWkBar" style="width:0%"></div></div>
-      <div class="set-h" id="salWkTip" style="line-height:1.9"></div>
-    </div>
-    <div class="set">
-      <div class="set-l">📈 ما يرفع تقييمك</div>
-      <div class="set-h" id="salRules" style="line-height:2"></div>
-    </div>
-    <div class="set" id="salEarnSet">
-      <div class="set-l">🧾 راتبك</div>
-      <div class="set-h" id="salEarnTxt" style="line-height:1.9"></div>
-      <div class="set-h" id="salTodayTxt" style="margin-top:6px;line-height:1.9"></div>
-    </div>
-    <button class="cta" style="background:var(--bg2);color:var(--muted);margin-top:8px" onclick="closeSheet('salOv')">إغلاق</button>
+<div id="fdOv" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>لك عند الشركة</h2></div>
+  <div>
+    <div style="text-align:center;font-size:2rem;font-weight:900;color:var(--ok-dp);font-variant-numeric:tabular-nums" id="fdTot">0 د.ع</div>
+    <div class="set-h" style="text-align:center;line-height:1.9;margin-bottom:12px">أجور الطلبات اللي توصيلها مجّاني على الشركة. بهاي الطلبات سلّم المطعم المبلغ كاملاً، وأجرتك تتجمّع هنا وتستلمها من المكتب.</div>
+    <div id="fdList"></div>
+    <div class="set-h" id="fdPaid" style="text-align:center;margin-top:10px"></div>
   </div>
 </div>
 
@@ -1230,17 +1293,36 @@ window.__SND = {
 </div>
 
 
-<div id="ledger" class="dn">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
-    <h3 style="font-weight:800;font-size:1.2rem;">سجل اليوم</h3>
-    <button class="clay-ico" onclick="closeLedger()" style="color:var(--bad-dp);">
-      <svg class="si" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-    </button>
-  </div>
+<div id="ledger" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>سجلّ رحلات اليوم</h2></div>
   <div class="ldg-hero">
     <div class="ldg-l">إجمالي المبالغ المحصّلة كاش</div>
     <div class="ldg-v" id="ldgTotal">0 <small style="font-size:1rem;">د.ع</small></div>
   </div>
+  
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-i" style="color:var(--ok-dp);"><svg class="si si-s" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="stat-v" id="stOrders">0</div><div class="stat-l" id="stOrdersL">منجزة</div>
+      </div>
+      <div class="stat" id="stDebtC">
+        <div class="stat-i" style="color:var(--bad-dp);"><svg class="si si-s" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></div>
+        <div class="stat-v" id="stDebt" style="color:var(--bad-dp);">0</div><div class="stat-l" id="stDebtL">عمولة المكتب</div><div class="stat-l" id="stOps" style="display:none;color:var(--bad-dp);font-weight:900"></div>
+      </div>
+      <div class="stat">
+        <div class="stat-i" style="color:var(--royal);"><svg class="si si-s" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="stat-v" id="stRate" style="color:var(--ok-dp);">100%</div><div class="stat-l">معدل القبول</div>
+      </div>
+    </div>
+    <div class="goal" onclick="openSettings()">
+      <div class="goal-h">
+        <div class="goal-t"><svg class="si si-s" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>الهدف اليومي</div>
+        <div class="goal-c"><span id="goalNow">0</span> / <span id="goalMax">15</span></div>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+      <div class="goal-ms"><span class="goal-m" id="gm1">3</span><span class="goal-m" id="gm2">6</span><span class="goal-m" id="gm3">9</span><span class="goal-m" id="gm4">12</span><span class="goal-m" id="gm5">15</span></div>
+    </div>
+  <div class="set-l" style="margin:16px 2px 10px">رحلات اليوم</div>
   <div id="ldgList"></div>
 </div>
 
@@ -1326,7 +1408,7 @@ const LEGAL_DOCS = {
  },
  terms: {
   t: "📋 قوانين العمل وشروط الاستخدام",
-  h: `\n      <h4>طبيعة العلاقة</h4>\n      <p>الكابتن شريك تشغيلي مستقل يقدّم خدمة التوصيل عبر منصّة نحلة.\n      يلتزم الطرفان بما ورد هنا وبما تُصدره الإدارة من تعليمات مكتوبة.</p>\n\n      <h4>الشفت والتفرّغ</h4>\n      <ul>\n        <li>تُدار ساعات الشفت من الإدارة وتظهر لك في صفحة الإعدادات.</li>\n        <li>عند انتهاء الشفت تتوقّف الطلبات الجديدة، <b>وتُكمل ما بيدك</b> ثم\n            يتحوّل التطبيق تلقائياً إلى الاستراحة.</li>\n        <li>وضع «في استراحة» متاح لك في أي وقت لا تحمل فيه طلباً.</li>\n      </ul>\n\n      <h4>قبول الطلبات ورفضها</h4>\n      <ul>\n        <li>لك أن ترفض أي طلب، ويُسجَّل الرفض في معدّل قبولك.</li>\n        <li>الرفض <b>لا يُنقص</b> نصيبك من التوزيع العادل.</li>\n        <li>تكرار الرفض بلا سبب قد يُراجَع إدارياً.</li>\n      </ul>\n\n      <h4>التسليم والأمانة</h4>\n      <ul>\n        <li>تسليم الطلب للزبون شخصياً، وتحصيل المبلغ المتّفق عليه بدقّة.</li>\n        <li>المبالغ المحصّلة كاش أمانة تُسلَّم للإدارة حسب الدورة المحاسبية.</li>\n        <li>تأكيد التسليم في التطبيق فور تسليمه فعلياً — لا قبله.</li>\n      </ul>\n\n      <h4>المراقبة والنزاهة</h4>\n      <p>يُسجّل النظام حالات التسليم غير المعتادة (كالتأكيد بعيداً عن الزبون)\n      للمراجعة الإدارية. هذه السجلّات لغرض الجودة والعدالة بين الكباتن،\n      وتُراجَع بشرياً قبل أي إجراء.</p>\n\n      <h4>المستحقات</h4>\n      <p>تُحسب أجور التوصيل وعمولة المكتب حسب الاتفاق المعلن، وتظهر لك في\n      «سجل اليوم» و«محصّلات اليوم». أي اعتراض يُقدَّم للإدارة خلال أسبوع.</p>\n\n      <h4>السلامة</h4>\n      <ul>\n        <li>الالتزام بقوانين المرور والقيادة الآمنة. لا تستعمل التطبيق أثناء القيادة.</li>\n        <li>معدّات السلامة (الخوذة) مسؤولية الكابتن.</li>\n      </ul>\n\n      <h4>إنهاء الخدمة</h4>\n      <p>لأيٍّ من الطرفين إنهاء التعاون بإشعار مسبق، مع تسوية المستحقات\n      والأمانات المتبقّية.</p>\n\n      <h4>تعديل الشروط</h4>\n      <p>قد تُحدَّث هذه الشروط، ويُعلَن التحديث داخل التطبيق. استمرارك في\n      العمل بعد الإعلان يُعدّ موافقة.</p>\n    `
+  h: `\n      <h4>طبيعة العلاقة</h4>\n      <p>الكابتن شريك تشغيلي مستقل يقدّم خدمة التوصيل عبر منصّة نحلة.\n      يلتزم الطرفان بما ورد هنا وبما تُصدره الإدارة من تعليمات مكتوبة.</p>\n\n      <h4>الشفت والتفرّغ</h4>\n      <ul>\n        <li>تُدار ساعات الشفت من الإدارة وتظهر لك في صفحة الإعدادات.</li>\n        <li>عند انتهاء الشفت تتوقّف الطلبات الجديدة، <b>وتُكمل ما بيدك</b> ثم\n            يتحوّل التطبيق تلقائياً إلى الاستراحة.</li>\n        <li>وضع «في استراحة» متاح لك في أي وقت لا تحمل فيه طلباً.</li>\n      </ul>\n\n      <h4>قبول الطلبات ورفضها</h4>\n      <ul>\n        <li>لك أن ترفض أي طلب، ويُسجَّل الرفض في معدّل قبولك.</li>\n        <li>الرفض <b>لا يُنقص</b> نصيبك من التوزيع العادل.</li>\n        <li>تكرار الرفض بلا سبب قد يُراجَع إدارياً.</li>\n      </ul>\n\n      <h4>التسليم والأمانة</h4>\n      <ul>\n        <li>تسليم الطلب للزبون شخصياً، وتحصيل المبلغ المتّفق عليه بدقّة.</li>\n        <li>المبالغ المحصّلة كاش أمانة تُسلَّم للإدارة حسب الدورة المحاسبية.</li>\n        <li>تأكيد التسليم في التطبيق فور تسليمه فعلياً — لا قبله.</li>\n      </ul>\n\n      <h4>المراقبة والنزاهة</h4>\n      <p>يُسجّل النظام حالات التسليم غير المعتادة (كالتأكيد بعيداً عن الزبون)\n      للمراجعة الإدارية. هذه السجلّات لغرض الجودة والعدالة بين الكباتن،\n      وتُراجَع بشرياً قبل أي إجراء.</p>\n\n      <h4>المستحقات</h4>\n      <p>تُحسب أجور التوصيل وعمولة المكتب حسب الاتفاق المعلن، وتظهر لك في\n      «سجلّ رحلات اليوم» و«محصّلات اليوم». وحين يعمل نظام الراتب ترى راتبك في\n      «مستحقّاتي»، وما عليك وآخر وصلٍ لك في «مدفوعاتي للمنفذ». أي اعتراض يُقدَّم للإدارة خلال أسبوع.</p>\n\n      <h4>السلامة</h4>\n      <ul>\n        <li>الالتزام بقوانين المرور والقيادة الآمنة. لا تستعمل التطبيق أثناء القيادة.</li>\n        <li>معدّات السلامة (الخوذة) مسؤولية الكابتن.</li>\n      </ul>\n\n      <h4>إنهاء الخدمة</h4>\n      <p>لأيٍّ من الطرفين إنهاء التعاون بإشعار مسبق، مع تسوية المستحقات\n      والأمانات المتبقّية.</p>\n\n      <h4>تعديل الشروط</h4>\n      <p>قد تُحدَّث هذه الشروط، ويُعلَن التحديث داخل التطبيق. استمرارك في\n      العمل بعد الإعلان يُعدّ موافقة.</p>\n    `
  },
  delete: {
   t: "🗑️ حذف الحساب",
@@ -1475,11 +1557,133 @@ window.openLegal = function(k) {
 
 window.closeLegal = function() {
  document.getElementById("lglOv").classList.add("dn");
+ try {
+  if (history.state && history.state.lgl) history.back();
+ } catch (e) {}
 };
 
 window.addEventListener("popstate", () => {
  const o = document.getElementById("lglOv");
  if (o && !o.classList.contains("dn")) o.classList.add("dn");
+});
+
+const PG = {
+ cur: "",
+ then: null
+}, PG_ON = {};
+
+function pgEl_(id) {
+ return document.getElementById(id);
+}
+
+function mnUp_() {
+ const e = pgEl_("mnOv");
+ return !!e && !e.classList.contains("dn");
+}
+
+function mnHide_() {
+ const e = pgEl_("mnOv");
+ if (e) e.classList.add("dn");
+}
+
+function pgHide_() {
+ const e = PG.cur && pgEl_(PG.cur);
+ PG.cur = "";
+ if (e) e.classList.add("dn");
+}
+
+window.openPg = function(id) {
+ const e = pgEl_(id);
+ if (!e) return;
+ const had = !!PG.cur || mnUp_();
+ if (PG.cur && PG.cur !== id) pgHide_();
+ mnHide_();
+ PG.cur = id;
+ e.classList.remove("dn");
+ e.scrollTop = 0;
+ try {
+  if (PG_ON[id]) PG_ON[id]();
+ } catch (x) {
+  try {
+   window.track && track("pg_fail", {
+    reason: id + ":" + String(x && x.message || x).slice(0, 50)
+   });
+  } catch (_) {}
+ }
+ try {
+  if (had) history.replaceState({
+   pg: id
+  }, ""); else history.pushState({
+   pg: id
+  }, "");
+ } catch (_) {}
+};
+
+window.pgBack = function() {
+ pgHide_();
+ try {
+  if (history.state && history.state.pg) history.back();
+ } catch (_) {}
+};
+
+window.openMenu = function() {
+ if (mnUp_()) return;
+ try {
+  window.paintMenu();
+ } catch (x) {
+  try {
+   window.track && track("menu_fail", {
+    reason: String(x && x.message || x).slice(0, 60)
+   });
+  } catch (_) {}
+ }
+ pgEl_("mnOv").classList.remove("dn");
+ try {
+  history.pushState({
+   mn: 1
+  }, "");
+ } catch (_) {}
+};
+
+window.closeMenu = function() {
+ mnHide_();
+ try {
+  if (history.state && history.state.mn) history.back();
+ } catch (_) {}
+};
+
+window.mnGo = function(fn) {
+ mnHide_();
+ const run = () => {
+  if (PG.then !== run) return;
+  PG.then = null;
+  fn();
+ };
+ PG.then = run;
+ try {
+  if (history.state && history.state.mn) {
+   history.back();
+   setTimeout(run, 400);
+   return;
+  }
+ } catch (_) {}
+ run();
+};
+
+window.PG = PG;
+
+window.PG_ON = PG_ON;
+
+window.pgHome_ = function() {
+ mnHide_();
+ if (PG.cur) pgBack();
+};
+
+window.addEventListener("popstate", e => {
+ const st = e.state || {};
+ if (!st.mn) mnHide_();
+ if (PG.cur && st.pg !== PG.cur) pgHide_();
+ if (PG.then) setTimeout(PG.then, 0);
 });
 
 (function() {
@@ -3838,10 +4042,53 @@ function doAuth() {
  });
 }
 
+const FORGOT_ON = false;
+
+let _fgPh = "";
+
+function forgotShow_(phone) {
+ if (!FORGOT_ON) return;
+ _fgPh = phone;
+ document.getElementById("fgMsg").classList.add("dn");
+ document.getElementById("fgBtn").classList.remove("dn");
+}
+
+function forgotHide_() {
+ _fgPh = "";
+ [ "fgBtn", "fgMsg" ].forEach(i => document.getElementById(i).classList.add("dn"));
+}
+
+document.getElementById("phone").addEventListener("input", forgotHide_);
+
+window.forgotPass_ = async function() {
+ const b = document.getElementById("fgBtn"), m = document.getElementById("fgMsg"), ph = _fgPh;
+ if (!ph || b.disabled) return;
+ const say = t => {
+  m.textContent = t;
+  m.classList.remove("dn");
+ };
+ b.disabled = true;
+ say("جارٍ الإرسال…");
+ try {
+  const r = await Promise.race([ httpsCallable(fns, "driverLogin")({
+   op: "forgot",
+   phone: ph
+  }), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 15e3)) ]), s = (r && r.data || {}).status;
+  if (s === "sent") {
+   b.classList.add("dn");
+   say("وصل طلبك. تتّصل بك الإدارة على رقمك وتعطيك كلمة مرورٍ جديدة.");
+  } else if (s === "office") say("حسابك موقوف. راجع الإدارة."); else if (s === "wait") say("أُرسلت طلباتٌ كثيرة من هذا المكان. انتظر ساعةً ثمّ أعد المحاولة."); else say("لم يصل الطلب. أعد المحاولة.");
+ } catch (e) {
+  say("تعذّر الاتّصال. تأكّد من الإنترنت وأعد المحاولة.");
+ }
+ b.disabled = false;
+};
+
 function onLogin(d, phone, pass) {
  loading(false);
+ if (d.status === "wrong_password" || d.status === "rate_limited") forgotShow_(phone); else forgotHide_();
  if (d.status === "wrong_password") return alert("❌ كلمة المرور غير صحيحة.");
- if (d.status === "rate_limited") return alert("🛡️ حُظرت المحاولات. انتظر 15 دقيقة.");
+ if (d.status === "rate_limited") return alert("🛡️ حُظرت المحاولات. انتظر 15 دقيقة" + (FORGOT_ON ? "، أو اضغط «نسيت كلمة المرور؟»." : "، أو راجع الإدارة."));
  if (d.status === "no_password_set") return alert("🔒 " + (d.msg || "حسابك بلا كلمة مرور — راجع الإدارة لضبطها."));
  if (d.status === "active" || d.status === "inactive") {
   kickedClear_();
@@ -4946,7 +5193,7 @@ const EFF_TXT = {
  off_by_break: "☕ في استراحة (من الإشعار)",
  off_by_captain: "⚪ في استراحة",
  insurance_due: "🛡️ غير مرئيّ: قسط التأمين متأخّر — سلّمه للإدارة وترجع تلقائياً",
- sal_due: "💵 غير مرئيّ: وصلت حدّ ما عليك للشركة — سدّد في أقرب منفذ وترجع تلقائياً. طلباتك الحاليّة تبقى معك.",
+ sal_due: "💵 غير مرئيّ: وصلت حدّ التسديد ({cap}) — سدّد في أقرب منفذ وترجع تلقائياً. طلباتك الحاليّة تبقى معك.",
  account_off: "⛔ حسابك موقوف من الإدارة — لا تصلك طلبات. راجع الإدارة.",
  ops_block: "⛔ حسابك موقوف عن استلام الطلبات. راجع الإدارة في مكتبها لحلّ الموضوع."
 };
@@ -5008,7 +5255,7 @@ function paintEffective(reason) {
    el.textContent = "";
    return;
   }
-  el.textContent = EFF_TXT[reason] || "غير مرئيّ: " + reason;
+  el.textContent = (EFF_TXT[reason] || "غير مرئيّ: " + reason).replace("{cap}", () => salN(salC().cap));
   el.style.color = reason === "ok" ? "#16a34a" : /off_by/.test(reason) ? "#64748b" : "#dc2626";
   el.style.fontSize = reason === "ops_block" ? ".92rem" : ".78rem";
   el.style.background = reason === "ops_block" ? "#fee2e2" : "";
@@ -5285,85 +5532,228 @@ let _salPrev = {
  key: "",
  t: null,
  at: 0
+}, _salHist = {
+ key: "",
+ L: null,
+ done: false,
+ at: 0,
+ busy: false
 };
+
+const salWkRoot = (c, wk) => c.on === 2 && wk >= c.start ? "sal" : "sal_dry";
+
+const salNums = w => ({
+ n: +(w && w.n) || 0,
+ d: Object.keys(w && w.d || {}).length,
+ h: +(w && w.h) || 0,
+ pk: +(w && w.pk) || 0
+});
 
 function salPrevLoad(st) {
  try {
-  const c = st.c, wk = salWkKey(st.today, c), pw = salWkKey(salAdd(wk, -1), c), pr = c.on === 2 && salAdd(pw, 6) >= c.start ? "sal" : "sal_dry", key = pr + "/" + pw;
-  if (_salPrev.key === key && (_salPrev.t != null || Date.now() - _salPrev.at < 30 * 6e4)) return;
-  _salPrev = {
-   key: key,
-   t: _salPrev.key === key ? _salPrev.t : null,
-   at: Date.now()
-  };
-  get(ref(db, pr + "/wk/" + pw + "/" + drv.phone + "/t")).then(sn => {
-   const v = sn.val();
-   if (_salPrev.key !== key || v == null) return;
-   _salPrev.t = +v;
+  const c = st.c, wk = salWkKey(st.today, c), N = Math.max(1, Math.min(7, c.mercy - 1)), WK = [];
+  for (let k = N; k >= 1; k--) WK.push(salAdd(wk, -7 * k));
+  const pw = WK[N - 1], key = drv.phone + "/" + N + "/" + salWkRoot(c, pw) + "/" + pw;
+  if (_salHist.key !== key) {
+   _salHist = {
+    key: key,
+    L: null,
+    done: false,
+    at: 0,
+    busy: false
+   };
+   _salPrev = {
+    key: key,
+    t: null,
+    at: 0
+   };
+   try {
+    const v = JSON.parse(localStorage.getItem("salHist") || "null");
+    if (v && v.key === key && Array.isArray(v.L) && v.L.length === N) {
+     _salHist.L = v.L;
+     _salHist.done = !!v.done;
+     _salPrev.t = v.t;
+    }
+   } catch (_) {}
+  }
+  if (_salHist.done || _salHist.busy || _salHist.at && Date.now() - _salHist.at < 30 * 6e4) return;
+  _salHist.busy = true;
+  _salHist.at = Date.now();
+  const old = _salHist.L, need = old ? [ pw ] : WK;
+  Promise.all(need.map(w => get(ref(db, salWkRoot(c, w) + "/wk/" + w + "/" + drv.phone)).then(x => x.val()))).then(R => {
+   if (_salHist.key !== key) return;
+   const last = R[R.length - 1], t = last && last.t != null ? +last.t : null;
+   const L = (old ? old.slice(0, -1) : R.slice(0, -1).map(salNums)).concat([ salNums(last) ]);
+   _salHist.L = L;
+   _salHist.done = !last || t != null;
+   _salHist.busy = false;
+   _salPrev.t = t;
+   try {
+    localStorage.setItem("salHist", JSON.stringify({
+     key: key,
+     L: L,
+     t: t,
+     done: _salHist.done
+    }));
+   } catch (_) {}
    paintSal();
-   if (_salPrev.t >= 0 && _salPrev.t <= 3) {
+   if (t >= 0 && t <= 3 && t != null && salMode(salState()) !== "l") {
     let seen = "";
     try {
      seen = localStorage.getItem("salPrevSeen") || "";
     } catch (_) {}
-    if (seen !== key) {
+    const sk = salWkRoot(c, pw) + "/" + pw;
+    if (seen !== sk) {
      try {
-      localStorage.setItem("salPrevSeen", key);
+      localStorage.setItem("salPrevSeen", sk);
      } catch (_) {}
-     toast("🏅 تقييمك للأسبوع الماضي: " + SAL_T[_salPrev.t].i + " " + SAL_T[_salPrev.t].n, "ok");
+     toast("تقييمك للأسبوع الماضي: " + SAL_T[t].n, "ok");
     }
    }
-  }).catch(() => {});
+  }).catch(() => {
+   if (_salHist.key === key) {
+    _salHist.busy = false;
+    if (!_salHist.L) _salHist.err = true;
+    paintSal();
+   }
+  });
  } catch (_) {}
-}
-
-function salPrevStr() {
- const t = _salPrev.t;
- return t != null && t >= 0 && t <= 3 ? "الأسبوع الماضي: " + SAL_T[t].i + " " + SAL_T[t].n : "";
-}
-
-function salPrevPaint(id) {
- const e = document.getElementById(id);
- if (!e) return;
- const s = salPrevStr();
- e.innerText = s;
- e.style.display = s ? "" : "none";
 }
 
 const SAL_DEF = {
  on: 0,
  start: "2027-01-01",
  show: "",
- cap: 2e4,
+ cap: 6e4,
  min_pct: 90,
- warn: 15e3,
+ warn: 45e3,
  base: 1300,
  km: 90,
+ km_free: 0,
+ nofee_out: 0,
+ ann: 0,
  bonus: [ 0, 300, 600, 1200 ],
  s: [ 25, 4, 20 ],
  g: [ 65, 6, 45 ],
  dm: [ 90, 6, 60 ],
  pk: [ 15, 4 ],
  occ: [ 10, 2 ],
+ acc: [ 0, 0, 0 ],
+ acc_min_off: 5,
+ acc_drop: 0,
+ acc_drop_t: 1,
+ mercy: 0,
  drop: 1
 };
 
+const TWO_DEF = {
+ on: 0,
+ open: "2027-01-10",
+ start: "2027-01-16",
+ base: 1400,
+ s: [ [ 6, 600 ], [ 8, 2300 ], [ 10, 5250 ], [ 13, 6800 ] ],
+ acc: .5,
+ acc_min: 5,
+ sv: [ 2, 5, 8 ],
+ days: 26,
+ goals: [ 8, 10, 13 ]
+};
+
+function salTwo() {
+ const r = _salCfg && _salCfg.two || {}, c = {}, A = v => Array.isArray(v) ? v : Object.values(v);
+ Object.keys(TWO_DEF).forEach(k => {
+  c[k] = r[k] != null ? r[k] : TWO_DEF[k];
+ });
+ [ "on", "base", "acc", "acc_min", "days" ].forEach(k => {
+  c[k] = Number(c[k]);
+ });
+ c.s = A(c.s).map(x => A(x).map(Number));
+ c.sv = A(c.sv).map(Number);
+ c.goals = A(c.goals).map(Number).filter(x => c.s.some(q => q[0] === x));
+ if (!c.goals.length) c.goals = c.s.slice(-3).map(x => x[0]);
+ return c;
+}
+
+function salPlanAt(pl, per) {
+ if (!pl || !pl.from) return "r";
+ return (per >= String(pl.from) ? pl.c : pl.p) === "l" ? "l" : "r";
+}
+
+function ladBonus(n, s) {
+ let b = 0;
+ s.forEach(x => {
+  if (n >= x[0]) b = x[1];
+ });
+ return b;
+}
+
+function goalOf(g, w) {
+ g = +g || 0;
+ return w.goals.includes(g) ? g : w.goals[Math.min(1, w.goals.length - 1)];
+}
+
+function ladStep(n, bank, w, g) {
+ const mx = w.sv[0], cap = w.sv[1], mn = w.sv[2];
+ g = goalOf(g, w);
+ let e = n;
+ w.s.forEach(x => {
+  if (x[0] > n && x[0] >= mn && x[0] - n <= Math.min(mx, bank) && (x[0] <= g || bank >= cap)) e = x[0];
+ });
+ const u = e - n;
+ let k = bank - u;
+ if (!u && mx > 0) {
+  let st = 0;
+  w.s.forEach(x => {
+   if (n >= x[0]) st = x[0];
+  });
+  if (st >= mn) k = Math.max(bank, Math.min(cap, bank + n - st));
+ }
+ return {
+  e: e,
+  b: ladBonus(e, w.s),
+  u: u,
+  k: k
+ };
+}
+
+const salMode = st => st.live && salTwo().on === 1 && st.today >= salTwo().start ? salPlanAt(_salAcct && _salAcct.plan, salPer(st.today)) : "r";
+
+const salPlanOn = st => {
+ const w = salTwo();
+ return (st.live || st.trial && (st.c.ann >= 1 || st.c.on === 2)) && w.on === 1 && st.today >= w.open;
+};
+
+const ordN = n => n === 1 ? "طلب واحد" : n === 2 ? "طلبان" : salN(n) + (n % 100 >= 3 && n % 100 <= 10 ? " طلبات" : n % 100 === 0 || n % 100 > 10 ? " طلباً" : " طلب");
+
+const ordA = n => n === 1 ? "طلباً واحداً" : n === 2 ? "طلبين" : ordN(n), dayA = n => n === 1 ? "يوماً واحداً" : n === 2 ? "يومين" : n + (n >= 3 && n <= 10 ? " أيّام" : " يوماً");
+
+const PLAN_N = {
+ r: "التقييم",
+ l: "الراتب الشهريّ"
+};
+
+const ladPay = (w, n) => n * w.base + ladBonus(n, w.s), ladMon = (w, g, d) => Math.floor(ladPay(w, g) * (d || w.days) / 5e3) * 5e3;
+
+const kN = v => {
+ const k = Math.round(v / 1e3), r = k % 100;
+ return salN(k) + (r >= 3 && r <= 10 ? " آلاف" : r > 10 ? " ألفاً" : " ألف");
+};
+
+const myGoal_ = () => goalOf(_salAcct && _salAcct.plan && _salAcct.plan.g || _pl && _pl.plan && _pl.plan.g || _plGo, salTwo());
+
+const planName_ = (c, g) => c === "l" ? "راتب " + kN(ladMon(salTwo(), goalOf(g, salTwo()))) : PLAN_N.r;
+
 const SAL_T = [ {
- n: "الأحمر",
- i: "🔴"
+ n: "الأحمر"
 }, {
- n: "الفضّيّ",
- i: "🥈"
+ n: "الفضّيّ"
 }, {
- n: "الذهبيّ",
- i: "🥇"
+ n: "الذهبيّ"
 }, {
- n: "الماسيّ",
- i: "💎"
-}, {
- n: "لم يبدأ بعد",
- i: "⚪"
+ n: "الماسيّ"
 } ];
+
+const salDot = t => '<i class="dot d' + t + '"></i>' + SAL_T[t].n;
 
 const salN = v => {
  try {
@@ -5384,10 +5774,10 @@ function salC() {
  Object.keys(SAL_DEF).forEach(k => {
   c[k] = r[k] !== undefined && r[k] !== null ? r[k] : SAL_DEF[k];
  });
- [ "bonus", "s", "g", "dm", "pk", "occ" ].forEach(k => {
+ [ "bonus", "s", "g", "dm", "pk", "occ", "acc" ].forEach(k => {
   c[k] = salArr(c[k], SAL_DEF[k]);
  });
- [ "on", "cap", "min_pct", "warn", "base", "km", "drop" ].forEach(k => {
+ [ "acc_min_off", "acc_drop", "acc_drop_t", "mercy", "on", "cap", "min_pct", "warn", "base", "km", "drop", "km_free", "nofee_out", "ann" ].forEach(k => {
   c[k] = Number(c[k]);
  });
  c.show = String(c.show || "");
@@ -5412,12 +5802,89 @@ function salPer(day) {
 function salTier(r, c) {
  const n = +r.n || 0, d = +r.d || 0, h = +r.h || 0, pk = +r.pk || 0, nos = +r.nos || 0;
  if (n < c.occ[0] || d < c.occ[1]) return 4;
+ const ok = i => !(c.acc[i] > 0) || r.acc == null || r.acc >= c.acc[i];
  let t = 0;
  [ c.s, c.g, c.dm ].forEach((q, i) => {
-  if (n >= q[0] && d >= q[1] && h >= q[2]) t = i + 1;
+  if (n >= q[0] && d >= q[1] && h >= q[2] && ok(i)) t = i + 1;
  });
- if (t === 0 && pk >= c.pk[0] && d >= c.pk[1]) t = 1;
+ if (t === 0 && pk >= c.pk[0] && d >= c.pk[1] && ok(0)) t = 1;
+ if (t >= Math.max(1, c.acc_drop_t || 1) && c.acc_drop > 0 && r.acc != null && r.acc < c.acc_drop) t -= 1;
  return Math.max(0, t - nos * c.drop);
+}
+
+function salTierM(r, H, c) {
+ const tw = salTier(r, c);
+ if (tw === 4 || !(c.mercy > 1) || !H || !H.length) return tw;
+ const L = H.slice(-(c.mercy - 1)).concat([ r ]), f = L.findIndex(x => x && x.n > 0);
+ if (f < 0) return tw;
+ const W = L.slice(f), m = k => W.reduce((a, x) => a + (+(x && x[k]) || 0), 0) / W.length, ta = salTier({
+  n: m("n"),
+  d: m("d"),
+  h: m("h"),
+  pk: m("pk"),
+  acc: r.acc,
+  nos: r.nos
+ }, Object.assign({}, c, {
+  occ: [ 0, 0 ]
+ }));
+ return Math.max(tw, ta === 4 ? 0 : ta);
+}
+
+const SAL_HR = [ 0, 0, 0, 0, .01, .03, .06, .09, .14, .22, .28, .33, .37, .44, .53, .63, .72, .81, .88, .93, .97, .99, .99, 1, 1 ], SAL_TYP = {
+ n: 32,
+ d: 5,
+ h: 30,
+ pk: 17
+}, SAL_K = 2;
+
+function salProj(r, H, x) {
+ const P = (H || []).filter(w => w && w.n > 0), pr = k => P.length ? P.reduce((a, w) => a + (+w[k] || 0), 0) / P.length : SAL_TYP[k];
+ const i = Math.max(0, Math.min(23, Math.floor(x.hr))), F = SAL_HR[i] + (SAL_HR[i + 1] - SAL_HR[i]) * Math.max(0, Math.min(1, x.hr - i)), o = {
+  acc: r.acc,
+  nos: r.nos
+ };
+ const E = {
+  n: x.dn + F,
+  pk: x.dn + F,
+  d: x.dn + (x.wt ? 1 : F),
+  h: Math.max(0, x.dn - (x.hr < 3 ? 1 : 0))
+ };
+ [ "n", "pk", "d", "h" ].forEach(k => {
+  const v = +r[k] || 0, e = Math.min(x.len, E[k]);
+  o[k] = v + (v + SAL_K * pr(k) / 7) / (e + SAL_K) * (x.len - e);
+ });
+ o.d = Math.min(x.len, Math.round(o.d));
+ return o;
+}
+
+function salWhen(st, ms) {
+ const c = st.c, wk = salWkKey(st.today, c), a = wk > c.start && salAdd(wk, -7) < c.start && c.start <= st.today ? c.start : wk, D = (p, q) => Math.round((Date.parse(q) - Date.parse(p)) / 864e5);
+ const z = salAdd(wk, 6), e = wk < c.start && c.start <= z ? salAdd(c.start, -1) : z;
+ return {
+  len: D(a, e) + 1,
+  dn: Math.max(0, D(a, st.today)),
+  hr: (ms + 3 * 36e5 - 4 * 36e5) % 864e5 / 36e5
+ };
+}
+
+function salExp(st) {
+ const c = st.c, r = salRec(), H = _salHist.L;
+ if (!H && !_salHist.err) return {
+  t: null,
+  wait: true,
+  r: r
+ };
+ if (!(r.n > 0) && !(H || []).some(w => w && w.n > 0)) return {
+  t: null,
+  r: r
+ };
+ const x = salWhen(st, srvNow());
+ x.wt = !!(_salWk && _salWk.d || {})[st.today];
+ const q = salProj(r, H, x), z = v => v === 4 ? 0 : v;
+ return {
+  t: Math.max(z(salTierM(q, H, c)), z(salTierM(r, H, c))),
+  r: q
+ };
 }
 
 function salMin(owe, c) {
@@ -5453,12 +5920,22 @@ function salRec() {
   d: Object.keys(w.d || {}).length,
   h: Math.round((+w.h || 0) * 10) / 10,
   pk: +w.pk || 0,
-  nos: +w.nos || 0
+  nos: +w.nos || 0,
+  acc: salAcc_(w)
  };
 }
 
+function salAcc_(w) {
+ const c = salC(), off = (+w.c || 0) + (+w.r || 0) + (+w.e || 0);
+ return off >= c.acc_min_off && off > 0 ? (+w.c || 0) / off : null;
+}
+
+function feeWord_() {
+ return salState().live ? "أجرة التوصيل" : "أجرتك";
+}
+
 function salProg(r, c, t) {
- const T = Math.min(3, (t === 4 ? 0 : t) + 1), q = [ c.s, c.g, c.dm ][T - 1];
+ const T = Math.min(3, t + 1), q = [ c.s, c.g, c.dm ][T - 1];
  const dims = [ [ "n", r.n / q[0] ], [ "d", r.d / q[1] ], [ "h", r.h / Math.max(1, q[2]) ] ];
  let worst = dims.reduce((a, b) => b[1] < a[1] ? b : a), ratio = Math.min(1, worst[1]);
  if (T === 1) {
@@ -5469,20 +5946,28 @@ function salProg(r, c, t) {
   }
  }
  const TIP = {
-  n: "💡 كلّ طلب توصله يرفعك — والمساء والليل أكثر طلباً.",
-  d: "💡 الحضور كلّ يوم يرفع تقييمك أكثر من الأيّام المتقطّعة.",
-  h: "💡 ابقَ متاحاً ساعات أطول في وقت الطلب.",
-  pk: "💡 العمل في المساء والليل يرفع تقييمك."
+  n: "كلّ طلب توصله يرفعك — والمساء والليل أكثر طلباً.",
+  d: "الحضور كلّ يوم يرفع تقييمك أكثر من الأيّام المتقطّعة.",
+  h: "ابقَ متاحاً ساعات أطول في وقت الطلب.",
+  pk: "العمل في المساء والليل يرفع تقييمك."
  };
  let tip = TIP[worst[0]];
- if (r.nos > 0) tip = "⚠️ غيابك عن شفتٍ حجزته أنزل تقييمك — احضر شفتك.";
+ if (r.nos > 0 && c.drop > 0) tip = "غيابك عن شفتٍ حجزته أنزل تقييمك — احضر شفتك.";
  const top = t === 3;
- const where = top ? "💎 أعلى تقييم — حافظ عليه كلّ يوم حتى نهاية الأسبوع." : t === 4 ? "ابدأ أسبوعك — كلّ يوم عمل يقرّبك من التقييم." : (ratio >= .9 ? "قريبٌ جدّاً من " : ratio >= .67 ? "قريبٌ من " : ratio >= .34 ? "في منتصف الطريق إلى " : "في بداية الطريق إلى ") + SAL_T[T].i + " " + SAL_T[T].n + ".";
+ const where = top ? "أعلى تقييم — حافظ عليه كلّ يوم حتى نهاية الأسبوع." : (ratio >= .9 ? "قريبٌ جدّاً من " : ratio >= .67 ? "قريبٌ من " : ratio >= .34 ? "في منتصف الطريق إلى " : "في بداية الطريق إلى ") + SAL_T[T].n + ".";
  return {
   T: T,
   ratio: top ? 1 : ratio,
   where: where,
-  tip: top ? "💡 الماسيّ يُحسب كلّ أسبوع من جديد." : tip
+  tip: top ? "الماسيّ يُحسب كلّ أسبوع من جديد." : tip
+ };
+}
+
+function salExpG(x, c) {
+ return x.t != null ? salProg(x.r, c, x.t) : {
+  ratio: 0,
+  where: x.wait ? "" : "أوصل أوّل طلب ويظهر تقييمك المتوقّع فوراً.",
+  tip: ""
  };
 }
 
@@ -5490,8 +5975,17 @@ function salBind(st) {
  if (!drv || !drv.phone) return;
  if (st.live && !_salAcctBound) {
   _salAcctBound = true;
+  let lp = -1;
   listen(() => ref(db, `sal/acct/${drv.phone}`), snap => {
    _salAcct = snap.val();
+   const p = _salAcct && _salAcct.last_pay || {}, at = Number(p.at) || 0;
+   if (lp >= 0 && at > lp) {
+    salCodeHide();
+    _myAt = 0;
+    toast("وصل تسديدك: " + salN(p.amt) + " د.ع", "ok");
+    if (PG.cur === "pgPay" || PG.cur === "pgEarn") salMy();
+   }
+   lp = at;
    paintSal();
   });
  }
@@ -5508,48 +6002,70 @@ function salBind(st) {
  }
 }
 
+function salWin(per) {
+ const ym = per.slice(0, 7);
+ if (per.slice(8) === "a") return [ ym + "-16", ym + "-20" ];
+ const y = +ym.slice(0, 4), m = +ym.slice(5, 7), n = m === 12 ? y + 1 + "-01" : y + "-" + String(m + 1).padStart(2, "0");
+ return [ n + "-01", n + "-05" ];
+}
+
+function salWinL(w) {
+ return "بين " + Number(w[0].slice(8)) + " و" + Number(w[1].slice(8)) + " " + salDateAr(w[0]).replace(/^\d+ /, "");
+}
+
+function salPerL(per) {
+ const y = +per.slice(0, 4), m = +per.slice(5, 7);
+ const mon = salDateAr(per.slice(0, 7) + "-01").replace(/^\d+ /, "");
+ return per.slice(8) === "a" ? "من 1 إلى 15 " + mon : "من 16 إلى " + new Date(Date.UTC(y, m, 0)).getUTCDate() + " " + mon;
+}
+
+const salOwe_ = () => Math.max(0, Math.round(+(_salAcct && _salAcct.owe) || 0)), salEarn_ = () => Math.round(+(_salAcct && _salAcct.earn) || 0), salDue_ = () => Math.max(0, Math.round(+(_salAcct && _salAcct.due) || 0));
+
+const salCls = (owe, c) => owe >= c.cap ? "bad" : owe >= c.warn ? "warn" : "ok";
+
+const pgShow = (id, on) => {
+ const e = document.getElementById(id);
+ if (e) e.style.display = on ? "" : "none";
+};
+
+const pgTxt = (id, t) => {
+ const e = document.getElementById(id);
+ if (e) e.innerText = t;
+};
+
+const pgHtml = (id, h) => {
+ const e = document.getElementById(id);
+ if (e) e.innerHTML = h;
+};
+
+const kv = (l, v, o) => '<div class="kv' + (o && o.sum ? " sum" : "") + '"><span>' + l + (o && o.s ? "<small>" + o.s + "</small>" : "") + '</span><b class="' + (o && o.c || "") + '">' + v + "</b></div>";
+
 function paintSal() {
  try {
-  const card = document.getElementById("salCard");
-  if (!card) return;
   const st = salState(), c = st.c;
   window._salLive = st.live;
   window._salShow = st.live || st.trial;
-  if (!st.live && !st.trial) {
-   card.style.display = "none";
+  salFlip_([ st.live, st.trial, salPlanOn(st), salMode(st) ].join());
+  pgShow("stDebtC", !st.live);
+  document.querySelector("#ledger .stats").classList.toggle("two", st.live);
+  if (!window._salShow) {
+   pgShow("salStop", false);
    return;
   }
-  card.style.display = "";
   salBind(st);
   salPrevLoad(st);
-  salPrevPaint("salPrev");
-  const r = salRec(), t = salTier(r, c);
-  document.getElementById("salTierB").innerText = SAL_T[t].i + " " + SAL_T[t].n;
-  const bar = document.getElementById("salOweBar"), ol = document.getElementById("salOweL");
-  if (st.trial) {
-   const g = salProg(r, c, t);
-   document.getElementById("salHead").innerText = "🏅 تقييمي هذا الأسبوع";
-   bar.style.width = Math.round(g.ratio * 100) + "%";
-   bar.style.background = "var(--ok)";
-   ol.innerText = g.where;
-   ol.style.color = "var(--ink2)";
-   document.getElementById("salLine").innerText = g.tip + " اضغط لتعرف ما يرفع تقييمك.";
-   salDash();
-   return;
-  }
-  const owe = Math.max(0, Math.round(+(_salAcct && _salAcct.owe) || 0)), earn = Math.round(+(_salAcct && _salAcct.earn) || 0);
-  document.getElementById("salHead").innerText = "💵 راتبي";
-  bar.style.width = Math.min(100, Math.round(owe * 100 / c.cap)) + "%";
-  bar.style.background = owe >= c.cap ? "var(--bad)" : owe >= c.warn ? "var(--warn)" : "var(--ok)";
-  ol.innerText = owe >= c.cap ? "🔴 عليك " + salN(owe) + " — وصلت الحدّ. سدّد في أقرب منفذ لترجع تستلم طلبات." : "عليك للشركة " + salN(owe) + " من " + salN(c.cap);
-  ol.style.color = owe >= c.cap ? "var(--bad-dp)" : owe >= c.warn ? "var(--warn-dp)" : "var(--ink2)";
-  const g = salProg(r, c, t);
-  document.getElementById("salLine").innerText = "راتبك المتراكم " + salN(earn) + " د.ع · " + g.where + " " + g.tip;
-  if (owe >= c.warn && owe < c.cap && _salWarned !== st.today) {
-   _salWarned = st.today;
-   toast("💵 عليك " + salN(owe) + " — قربت من حدّ " + salN(c.cap) + ". سدّد في أقرب منفذ.", "warn");
-  }
+  if (st.live) {
+   const owe = salOwe_();
+   pgShow("salStop", owe >= c.cap);
+   pgTxt("salStopT", "وصلت حدّ " + salN(c.cap) + ". سدّد حتى ترجع تصلك الطلبات.");
+   if (owe >= c.warn && owe < c.cap && _salWarned !== st.today) {
+    _salWarned = st.today;
+    toast("عليك " + salN(owe) + " — قربت من حدّ " + salN(c.cap) + ". سدّد في أقرب منفذ.", "warn");
+   }
+  } else pgShow("salStop", false);
   salDash();
+  mnDot_();
+  pgRe_();
  } catch (e) {
   track("sal_paint_fail", {
    reason: String(e && e.message || e).slice(0, 60)
@@ -5559,50 +6075,628 @@ function paintSal() {
 
 function salDash() {
  if (!window._salShow) return;
- const c = salC(), t = salTier(salRec(), c), b = document.getElementById("lvlBadge");
- if (b) {
-  b.className = "lvl " + [ "lv0", "lv2", "lv3", "lv3", "lv0" ][t];
-  b.innerText = SAL_T[t].i + " " + SAL_T[t].n;
+ const st = salState(), t = salExp(st).t, b = document.getElementById("lvlBadge");
+ if (b && salMode(st) === "l") {
+  b.className = "lvl lv2";
+  b.innerText = "راتب شهريّ";
+  return;
  }
- if (!window._salLive) return;
- const owe = Math.max(0, Math.round(+(_salAcct && _salAcct.owe) || 0)), d = document.getElementById("stDebt"), l = document.getElementById("stDebtL");
- if (d) d.innerText = salN(owe);
- if (l) l.innerText = "عليك للشركة";
+ if (b) {
+  b.className = "lvl " + (t == null ? "lv0" : [ "lv0", "lv2", "lv3", "lv2" ][t]);
+  b.innerText = t == null ? "أسبوعٌ جديد" : SAL_T[t].n;
+ }
 }
 
-window.openSal = async function() {
- if (!drv) return;
- const st = salState(), c = st.c;
- if (!st.live && !st.trial) return;
- const money = st.live;
- document.getElementById("salSheetT").innerText = money ? "💵 راتبي" : "🏅 تقييمي";
- document.getElementById("salPaySet").style.display = money ? "" : "none";
- document.getElementById("salEarnSet").style.display = money ? "" : "none";
- document.getElementById("salRules").innerHTML = "• الطلبات التي توصلها في الأسبوع<br>• الحضور أيّاماً أكثر<br>• ساعاتٌ أطول متاحاً في وقت الطلب<br>• العمل في المساء والليل<br>• قبول الطلبات التي تصلك<br>• حضور الشفت الذي حجزته — الغياب يُنزل تقييمك" + "<br><br>🔴 الأحمر · 🥈 الفضّيّ · 🥇 الذهبيّ · 💎 الماسيّ" + (money ? " — ومكافأة كلّ طلب: 🥈 " + salN(c.bonus[1]) + " · 🥇 " + salN(c.bonus[2]) + " · 💎 " + salN(c.bonus[3]) + ". وزيادة الليل والمطر وزيادة السيّارة تبقى معك." : "") + "<br>التقييم يتبع حاجة العمل كلّ أسبوع، ويبدأ من جديد كلّ سبت." + (money ? "" : " وهو تجريبيّ الآن.");
- const r = salRec(), t = salTier(r, c), g = salProg(r, c, t);
- document.getElementById("salWkTxt").innerText = "تقييمك حتى الآن: " + SAL_T[t].i + " " + SAL_T[t].n + " — " + g.where;
- document.getElementById("salWkBar").style.width = Math.round(g.ratio * 100) + "%";
- document.getElementById("salWkTip").innerText = g.tip;
- salPrevPaint("salPrevTxt");
- document.getElementById("salOv").classList.remove("dn");
- if (!money) return;
- document.getElementById("salCap").innerText = salN(c.cap);
- const owe = Math.max(0, Math.round(+(_salAcct && _salAcct.owe) || 0)), earn = Math.round(+(_salAcct && _salAcct.earn) || 0);
- document.getElementById("salOwe").innerText = salN(owe);
- document.getElementById("salMin").innerText = salN(salMin(owe, c));
- document.getElementById("salOweTxt").innerText = owe >= c.cap ? "🔴 وصلت الحدّ: لا تصلك طلبات جديدة حتى تسدّد. ادفع " + salN(salMin(owe, c)) + " على الأقلّ." : "تسدّد في أيّ منفذ متى شئت، ويجب أن تسدّد حين يصير عليك " + salN(c.cap) + ". أقلّ دفعة " + c.min_pct + "٪ ممّا عليك.";
- const lp = _salAcct && _salAcct.last_pay;
- document.getElementById("salLastPay").innerText = lp && lp.amt ? "آخر تسديد: " + salN(lp.amt) + " د.ع" + (lp.off ? " في " + lp.off : "") + " — " + new Date(Number(lp.at) + 3 * 36e5).toISOString().slice(0, 16).replace("T", " ") : "";
- document.getElementById("salEarnTxt").innerText = "المتراكم لك ولم يُصرف: " + salN(earn) + " د.ع. يُصرف راتب الأيّام من 1 إلى 15 بين 16 و20 من الشهر، وراتب 16 إلى آخره بين 1 و5 من الشهر التالي.";
- document.getElementById("salTodayTxt").innerText = "جارٍ التحميل…";
+let _my = null, _myAt = 0, _myErr = false, _myBusy = false;
+
+const realDrv_ = () => /^7\d{9}$/.test(String(drv && drv.phone || ""));
+
+async function salMy(force) {
+ const st = salState();
+ if (!st.live && !st.trial || _myBusy || !force && _my && Date.now() - _myAt < 6e4) return;
+ if (!realDrv_()) {
+  _my = {
+   live: st.live,
+   outs: [],
+   wks: [ {}, {}, {}, {} ],
+   pers: [],
+   pays: [],
+   mv: [],
+   net: [],
+   hnd: []
+  };
+  _myAt = Date.now();
+  pgRe_();
+  return;
+ }
+ _myBusy = true;
+ _myErr = false;
+ pgRe_();
  try {
-  const [dS, pS] = await Promise.all([ get(ref(db, `sal/days/${st.today}/${drv.phone}`)), get(ref(db, `sal/per/${salPer(st.today)}/${drv.phone}`)) ]);
-  const d = dS.val() || {}, p = pS.val() || {};
-  document.getElementById("salTodayTxt").innerText = "اليوم: " + salN(d.n) + " طلباً · راتبها " + salN(d.base) + " · عنها للشركة " + salN(d.owe) + (d.nf ? " · زيادة الليل والمطر لك " + salN(d.nf) : "") + (d.car ? " · زيادة السيّارة لك " + salN(d.car) : "") + "\nهذه الفترة: " + salN(p.base) + " عن الطلبات + " + salN(p.bonus) + " مكافآت" + (p.paid ? " · صُرف " + salN(p.paid) : "") + ".";
+  const r = await salPost({
+   action: "SAL_MY"
+  });
+  if (!r || !r.success) throw new Error(r && r.msg || "no");
+  _my = r;
+  _myAt = Date.now();
+  _myErr = !!r.live !== !!window._salLive;
  } catch (e) {
-  document.getElementById("salTodayTxt").innerText = "";
+  _myErr = true;
+  track("sal_my_fail", {
+   reason: String(e && e.message || e).slice(0, 60)
+  });
+ }
+ _myBusy = false;
+ pgRe_();
+}
+
+window.salMyRetry = () => salMy(true);
+
+let _salK = "";
+
+function salFlip_(k) {
+ if (k === _salK) return;
+ const first = !_salK;
+ _salK = k;
+ _myAt = 0;
+ if (!first) _pl = null;
+ const p = window.PG && PG.cur;
+ if (/^pg(Earn|Pay|Rate|Plan)$/.test(p || "")) setTimeout(() => {
+  if (PG.cur === p) PG_ON[p]();
+ }, 0);
+}
+
+function myWait() {
+ return _my && !!_my.live === !!window._salLive ? "" : _myErr ? '<div class="pg-w">تعذّر التحميل.<br><button type="button" class="kv-b" onclick="salMyRetry()">حاول مرّة ثانية</button></div>' : '<div class="pg-w">جارٍ التحميل…</div>';
+}
+
+function pgRe_() {
+ const f = {
+  pgEarn: paintEarn,
+  pgPay: paintPay,
+  pgRate: paintRate,
+  pgPlan: paintPlan
+ }[window.PG && PG.cur];
+ if (f) f();
+}
+
+PG_ON.pgPay = () => {
+ paintPay();
+ salMy();
+};
+
+PG_ON.pgRate = () => {
+ paintRate();
+ salMy();
+};
+
+PG_ON.pgIns = () => paintInsurance();
+
+PG_ON.pgAbout = () => paintVer();
+
+function howHtml(c) {
+ if (salMode(salState()) === "l") {
+  const w = salTwo(), z = w.s[w.s.length - 1];
+  return '<div class="stps"><p>لكلّ طلبٍ توصله <b>' + salN(w.base) + "</b> من الشركة، وفوقها مكافأةٌ لليوم تكبر كلّما أنجزت أكثر.</p><p>أجر يومك كاملاً: " + w.s.map(x => ordN(x[0]) + " <b>" + salN(ladPay(w, x[0])) + "</b>").join(" · ") + ". وكلّ طلبٍ بينها أو بعد " + z[0] + " يزيده " + salN(w.base) + ".</p>" + "<p>تُضاف مكافأة اليوم إلى راتبك صباح اليوم التالي." + (w.sv[0] > 0 ? " وما أنجزته فوق راتبك يُحفظ رصيداً، ويكمّل لك يوماً ينقصه طلبٌ أو طلبان." : "") + "</p>" + "<p>اليوم يبدأ 4 فجراً وينتهي 4 فجر الغد. وكثرة رفض الطلبات أو تركها تُسقط مكافأة ذلك اليوم.</p><p>زيادة الليل والمطر وزيادة السيّارة لك فوق الراتب.</p>" + "<p>يُصرف الراتب مرّتين بالشهر: عمل 1 إلى 15 يُصرف بين 16 و20، وعمل 16 إلى آخر الشهر يُصرف بين 1 و5 من الشهر التالي.</p><p>عند الصرف يُخصم ما عليك للشركة، وتستلم الباقي.</p></div>" + (c.nofee_out ? '<div class="set-h">الطلب الذي لا تُكتب أجرته تأخذ أجرته من الزبون كاملةً، ولا يدخل في الراتب ولا في عدد اليوم.</div>' : "");
+ }
+ const f = c.km_free > 0 ? " فوق " + c.km_free + " كم" : "";
+ return '<div class="stps"><p>لكلّ طلبٍ توصله أجرٌ ثابت من الشركة: <b>' + salN(c.base) + "</b>" + (c.km ? "، ويزيد <b>" + salN(c.km) + "</b> عن كلّ كيلومتر" + f : "") + ".</p>" + "<p>وفوقه مكافأةٌ على كلّ طلب حسب تقييم أسبوعك: " + [ 1, 2, 3 ].map(t => SAL_T[t].n + " <b>" + salN(c.bonus[t]) + "</b>").join(" · ") + ".</p>" + "<p>زيادة الليل والمطر وزيادة السيّارة لك فوق الراتب.</p>" + "<p>يُصرف الراتب مرّتين بالشهر: عمل 1 إلى 15 يُصرف بين 16 و20، وعمل 16 إلى آخر الشهر يُصرف بين 1 و5 من الشهر التالي.</p>" + "<p>عند الصرف يُخصم ما عليك للشركة، وتستلم الباقي.</p></div>" + (c.nofee_out ? '<div class="set-h">الطلب الذي لا تُكتب أجرته تأخذ أجرته من الزبون كاملةً، ولا يدخل في الراتب ولا في التقييم.</div>' : "");
+}
+
+function paintEarn() {
+ const st = salState(), c = st.c;
+ pgHtml("erHowB", howHtml(c));
+ document.getElementById("erHow").open = document.getElementById("erHow").open || !st.live;
+ if (!st.live) {
+  pgHtml("erBody", '<div class="big"><div class="big-l">يبدأ راتبك</div><div class="big-v" style="font-size:1.8rem">' + salDateAr(c.start) + '</div><div class="big-s">حتى ذلك اليوم يبقى حسابك كما هو الآن. ومن يوم البدء ترى هنا راتبك المتراكم، وراتب كلّ يوم، وموعد صرفه.</div></div>' + (salPlanOn(st) ? planCard_("«التقييم» و«الراتب الشهريّ». قارنهما على عملك أنت، واختر من الآن.") : ""));
+  return;
+ }
+ const per = salPer(st.today), due = salDue_(), w = myWait(), m = w ? null : _my, P = m ? m.pers : [], cur = P.find(p => p.cur) || {
+  base: 0,
+  bonus: 0,
+  sum: 0
+ }, D = _salDay || {}, fd = fdSum_(_fd, _fdPaid, Date.now());
+ let h = '<div class="big"><div class="big-l">راتبك المتراكم</div><div class="big-v c-ok">' + salN(salEarn_()) + ' <small>د.ع</small></div><div class="big-s">الصرف القادم ' + salWinL(salWin(per)) + "</div></div>";
+ if (due) h += '<div class="set" style="border-color:var(--ok)">' + kv("جاهزٌ للاستلام", salN(due), {
+  sum: 1,
+  c: "c-ok",
+  s: "راتبٌ مصروف — استلمه من المكتب"
+ }) + "</div>";
+ const lad = salMode(st) === "l", ex = (D.nf ? kv("زيادة الليل والمطر", salN(D.nf), {
+  s: "لك فوق الراتب"
+ }) : "") + (D.car ? kv("زيادة السيّارة", salN(D.car), {
+  s: "لك فوق الراتب"
+ }) : "");
+ h += lad ? ladDay() + (ex ? '<div class="set"><div class="set-l">زيادات اليوم</div>' + ex + "</div>" : "") : '<div class="set"><div class="set-l">اليوم</div>' + kv("طلباتك", salN(D.n)) + kv("راتبها", salN(D.base)) + ex + "</div>";
+ if (m && m.lad && m.lad.length) h += '<div class="set"><div class="set-l">أيّامك الأخيرة</div>' + m.lad.map(x => kv(salDateAr(x.d), salN(x.n * salTwo().base + x.b), {
+  s: ordN(x.n) + (x.e > x.n ? " · كمّله رصيدك إلى " + x.e : "") + (x.b ? " · منها مكافأة " + salN(x.b) : x.x ? ' · <span class="c-wn">لم تُضف مكافأة ' + salN(x.x) + " لكثرة الرفض</span>" : " · بلا مكافأة")
+ })).join("") + "</div>";
+ h += '<div class="set"><div class="set-l">هذه الفترة</div><div class="set-h">' + salPerL(per) + "</div>" + (w || kv("راتب الطلبات", salN(cur.base)) + (cur.lad || lad ? kv("مكافآت الأيّام", salN(cur.lad || 0), {
+  s: "تُضاف كلّ صباح عن اليوم الذي قبله"
+ }) : "") + (!lad || cur.bonus > (cur.lad || 0) ? kv("مكافآت التقييم", salN(cur.bonus - (cur.lad || 0)), {
+  s: "تُضاف كلّ سبت عن الأسبوع الذي انتهى"
+ }) : "") + kv("المجموع", salN(cur.sum), {
+  sum: 1
+ })) + "</div>";
+ if (fd.show) h += '<div class="set">' + kv("لك عند الشركة", salN(fd.tot), {
+  s: "أجور التوصيل المجّاني — خارج الراتب"
+ }) + '<button type="button" class="kv-b" style="width:100%" onclick="openFd()">التفاصيل</button></div>';
+ if (m) {
+  const old = P.filter(p => !p.cur);
+  if (old.length) h += '<div class="set"><div class="set-l">الفترات السابقة</div>' + old.map(p => kv(salPerL(p.k), salN(p.sum), {
+   s: p.paid >= p.sum && p.sum ? "صُرفت" : p.paid ? "صُرف منها " + salN(p.paid) : p.win[1] < st.today ? "تنتظر الصرف" : "تُصرف " + salWinL(p.win)
+  })).join("") + "</div>";
+  if (m.net.length || m.hnd.length) h += '<div class="set"><div class="set-l">ما صُرف لك</div>' + m.net.map(x => kv("راتبٌ صُرف", salN(x.g), {
+   s: salDateAr(x.d) + (x.cut ? " · خُصم منه " + salN(x.cut) + " كانت عليك" : "")
+  })).join("") + m.hnd.map(x => kv("استلمته نقداً", salN(x.amt), {
+   s: salDateAr(x.d),
+   c: "c-ok"
+  })).join("") + "</div>";
+  const ad = m.mv.filter(x => x.earn);
+  if (ad.length) h += '<div class="set"><div class="set-l">تعديلات الإدارة على راتبك</div>' + ad.map(x => kv(salDateAr(x.d), (x.earn > 0 ? "+" : "−") + salN(Math.abs(x.earn)))).join("") + "</div>";
+ }
+ if (m && m.plan && !lad && !m.plan.next) h += planCard_("أنت على التقييم. قارن عملك بنظام «الراتب الشهريّ» واختر الأنسب لك.");
+ pgHtml("erBody", h);
+}
+
+let _metD = null;
+
+function ladToday() {
+ const w = salTwo(), g = myGoal_(), n = +(_salDay && _salDay.ln) || 0, q = _metD || {}, off = (+q.completed_orders || 0) + (+q.rejected_orders || 0) + (+q.expired_offers || 0), ac = off >= w.acc_min ? (+q.completed_orders || 0) / off : null;
+ return {
+  w: w,
+  g: g,
+  n: n,
+  ac: ac,
+  low: ac != null && ac < Math.min(1, w.acc + .15),
+  sv: +(_salAcct && _salAcct.sv) || 0
+ };
+}
+
+function ladDay() {
+ const {w: w, g: g, n: n, low: low, sv: sv} = ladToday(), bo = ladBonus(n, w.s), now = n * w.base + (low ? 0 : bo), nx = w.s.find(x => x[0] > Math.max(n, g)), lf = g - n;
+ const help = lf > 0 && !low && n > 0 && lf <= Math.min(w.sv[0], sv);
+ return '<div class="set"><div class="set-l">' + (n > g ? "اليوم: " + ordN(n) : "اليوم: " + n + " من " + g) + '</div><div class="rdt" style="grid-template-columns:repeat(' + g + ',1fr)">' + Array.from({
+  length: g
+ }, (_, i) => "<i" + (i < n ? ' class="on"' : "") + "></i>").join("") + "</div>" + '<div class="set-h" style="font-size:.88rem;color:var(--ink2);margin-top:0">' + (lf > 0 ? "باقي " + ordN(lf) + ' ويكتمل يومك: <b class="c-ok">' + salN(ladPay(w, g)) + "</b>" : "اكتمل يومك." + (n > g || !nx ? " والزائد يُحفظ في رصيدك." : "") + (nx ? " وعند " + ordN(nx[0]) + " يصير يومك " + salN(ladPay(w, nx[0])) + "." : "")) + "</div>" + (help ? '<div class="set-h" style="font-size:.8rem">إن وقفت هنا يكمّله رصيدك.</div>' : "") + kv("أجر يومك حتى الآن", salN(now), {
+  sum: 1,
+  c: low && bo ? "" : "c-ok"
+ }) + (low && bo ? kv("مكافأة اليوم", salN(bo), {
+  s: "معلّقة حتى تُحسب صباح الغد",
+  c: "c-wn"
+ }) : "") + (low ? '<div class="set-h c-bd" style="font-size:.8rem">كثر رفض الطلبات اليوم. اقبل ما يصلك حتى لا تضيع مكافأتك.</div>' : "") + "</div>";
+}
+
+function ladMonth(m) {
+ const st = salState(), {w: w, g: g, n: n, low: low, sv: sv} = ladToday(), mo = st.today.slice(0, 7), pl = _salAcct && _salAcct.plan, K = [ mo + "-a", mo + "-b" ].filter(k => k >= salPer(w.start) && salPlanAt(pl, k) === "l");
+ if (!K.length) return "";
+ const end = new Date(Date.UTC(+mo.slice(0, 4), +mo.slice(5, 7), 0)).getUTCDate(), a = K[0].slice(8) === "a" ? 1 : 16, z = K[K.length - 1].slice(8) === "a" ? 15 : end, td = +st.today.slice(8), need = Math.round(w.days * K.length / 2), tgt = ladMon(w, g, need);
+ const R = m.pers.filter(p => K.includes(p.k)), D = {};
+ let sum = low ? 0 : ladBonus(n, w.s), full = n >= g && !low ? 1 : 0, hlp = 0, bad = 0;
+ R.forEach(p => {
+  sum += p.sum;
+  Object.assign(D, p.dd || {});
+ });
+ Object.keys(D).forEach(k => {
+  if (D[k][3]) bad++; else if (D[k][1] >= g) full++;
+  if (D[k][1] > D[k][0]) hlp++;
+ });
+ const left = z - td + (n >= g ? 0 : 1), nm = salDateAr(mo + "-01").replace(/^\d+ /, "");
+ let h = '<div class="big"><div class="big-l">' + (K.length === 2 ? "راتبك في " + nm : "راتبك " + salPerL(K[0])) + '</div><div class="big-v">' + salN(sum) + " <small>من " + salN(tgt) + '</small></div><div class="rbar"><i style="width:' + Math.min(100, Math.round(sum / tgt * 100)) + '%"></i></div><div class="big-s">' + (sum >= tgt || full >= need ? "وصلت راتبك. وكلّ طلبٍ بعده زيادة." : (full ? "أكملت " + dayA(full) + " من " + need + ". " : "راتبك " + dayA(need) + " كاملاً. ") + (left >= need - full ? full ? "ماشي على راتبك." : "" : "الأيّام الباقية لا تكفي له كاملاً، وكلّ يومٍ تكمله يزيده.")) + "</div></div>" + ladDay();
+ let c = "";
+ for (let d = a; d <= z; d++) {
+  const r = D[String(d).padStart(2, "0")], t = d === td, o = v => "<small>" + d + "</small>" + v;
+  c += t ? '<div class="t">' + o(n) + "</div>" : d > td ? '<div class="n">' + o("") + "</div>" : r ? '<div class="' + (r[3] ? "w" : r[1] >= g ? r[1] > r[0] ? "f" : "ok" : "") + '">' + o(r[0]) + "</div>" : '<div class="x">' + o("راحة") + "</div>";
+ }
+ h += '<div class="set"><div class="set-l">أيّامك</div><div class="rdy">' + c + '</div><div class="rlg"><span><i style="background:#a9dfbd"></i>يومٌ كامل</span>' + (hlp ? '<span><i style="box-shadow:inset 0 0 0 2px var(--royal)"></i>كمّله رصيدك</span>' : "") + (bad ? '<span><i style="background:#f2c48d"></i>بلا مكافأة لكثرة الرفض</span>' : "") + "</div></div>";
+ if (w.sv[0] > 0) h += '<div class="set"><div class="set-l">رصيد الطلبات الزائدة</div><div class="big-v" style="font-size:1.6rem;margin-top:4px">' + (sv ? ordN(sv) : "لا شيء بعد") + '</div><div class="set-h" style="font-size:.8rem">ما تنجزه فوق راتبك يُحفظ هنا، حتى ' + ordN(w.sv[1]) + "، ويكمّل يوماً ناقصاً من نفسه." + (hlp ? " كمّل لك " + dayA(hlp) + " هذا الشهر." : "") + "</div></div>";
+ return h;
+}
+
+let _pl = null, _plAt = 0, _plErr = false, _plBusy = false, _plSet = false, _plC = "", _plGo = 0, _plPk = false;
+
+function planSeen_() {
+ try {
+  return localStorage.getItem("nahla_plan_seen") === "1";
+ } catch (e) {
+  return true;
+ }
+}
+
+function planPeek_() {
+ if (_plPk || !realDrv_()) return;
+ _plPk = true;
+ get(ref(db, "sal/acct/" + drv.phone + "/plan")).then(s => {
+  const p = s.val();
+  if (p && !_plC) {
+   _plC = p.c === "l" ? "l" : "r";
+   _plGo = +p.g || 0;
+   paintMenu();
+  }
+ }).catch(() => {
+  _plPk = false;
+ });
+}
+
+function planGot_(P) {
+ if (P) {
+  _plC = (P.next || P).c;
+  _plGo = P.g || 0;
+ }
+}
+
+async function planLoad(force) {
+ const st = salState();
+ if (!salPlanOn(st) || _plBusy || !force && _pl && Date.now() - _plAt < 10 * 6e4) return;
+ if (!realDrv_()) {
+  _pl = _pl || {
+   plan: {
+    c: "r",
+    next: null
+   },
+   cmp: {
+    ok: false,
+    demo: true
+   }
+  };
+  _plAt = Date.now();
+  pgRe_();
+  return;
+ }
+ _plBusy = true;
+ _plErr = false;
+ pgRe_();
+ try {
+  const r = await salPost({
+   action: "SAL_PLAN",
+   op: "get"
+  });
+  if (!r || !r.success) throw new Error(r && r.msg || "no");
+  _pl = r;
+  _plAt = Date.now();
+  planGot_(r.plan);
+ } catch (e) {
+  _plErr = true;
+  track("sal_plan_fail", {
+   reason: String(e && e.message || e).slice(0, 60)
+  });
+ }
+ _plBusy = false;
+ pgRe_();
+}
+
+window.planRetry = () => planLoad(true);
+
+const perStart = per => salDateAr(per.slice(0, 7) + (per.slice(8) === "a" ? "-01" : "-16"));
+
+window.planPick = async function(c, g) {
+ const P = _pl && _pl.plan;
+ if (!P || _plSet) return;
+ const w = salTwo(), st = salState(), sel = P.next ? P.next.c : P.c, only = c === "l" && sel === "l";
+ g = c === "l" ? goalOf(g || P.g, w) : 0;
+ const keep = c === P.c && P.next, when = st.today < w.start ? "يبدأ " + salDateAr(w.start) + ". " : "";
+ if (!only && !confirm(keep ? "تلغي التغيير وتبقى على " + (c === "l" ? planName_("l", g) : "التقييم") + "؟" : c === "l" ? "تختار " + planName_("l", g) + "؟\n\n" + ordN(g) + " في اليوم، و" + w.days + " يوم عمل في الشهر. ومن أنجز أقلّ يأخذ أجر ما أنجزه.\n\n" + when + "يثبت معك فترة راتبٍ كاملة (نصف شهر)، وبعدها تقدر ترجع إلى التقييم." : "ترجع إلى التقييم؟\n\n" + when + "يبقى لك فترة راتبٍ كاملة (نصف شهر)، وبعدها تقدر تغيّره.")) return;
+ if (!realDrv_()) {
+  _pl.plan = {
+   c: c,
+   next: null,
+   g: g
+  };
+  _plG = 0;
+  planGot_(_pl.plan);
+  paintPlan();
+  toast("حساب تجربة: لا يُحفظ اختيارك", "warn");
+  return;
+ }
+ _plSet = true;
+ paintPlan();
+ try {
+  const r = await salPost({
+   action: "SAL_PLAN",
+   op: "set",
+   c: c,
+   g: g
+  });
+  if (!r || !r.success) {
+   toast(r && r.msg || "تعذّر — حاول مرّة ثانية", "warn");
+   return;
+  }
+  _pl.plan = r.plan;
+  _plG = 0;
+  planGot_(r.plan);
+  _myAt = 0;
+  const x = r.plan.next, nm = k => planName_(k, r.plan.g);
+  toast(x ? "تمّ. " + nm(x.c) + " يبدأ " + perStart(x.from) : only ? "تمّ. راتبك الآن " + kN(ladMon(w, goalOf(r.plan.g, w))) : "تمّ. نظامك " + nm(r.plan.c), "ok");
+  track("sal_plan", {
+   reason: c + (g || "") + (x ? ">" + x.from : "=" + salPer(st.today))
+  });
+  if (st.live && r.plan.c === "l") salMy(true);
+ } catch (e) {
+  toast("تعذّر الاتّصال — حاول مرّة ثانية", "warn");
+  track("sal_plan_fail", {
+   reason: "set:" + String(e && e.message || e).slice(0, 50)
+  });
+ } finally {
+  _plSet = false;
+  paintPlan();
  }
 };
+
+let _plG = 0;
+
+window.planGoal = g => {
+ _plG = g;
+ paintPlan();
+};
+
+function paintPlan() {
+ const st = salState(), P = _pl && _pl.plan;
+ if (!salPlanOn(st)) {
+  pgHtml("plBody", '<div class="pg-w">اختيار النظام غير مفتوح الآن.</div>');
+  return;
+ }
+ if (!P) {
+  pgHtml("plBody", _plErr ? '<div class="pg-w">تعذّر التحميل.<br><button type="button" class="kv-b" onclick="planRetry()">حاول مرّة ثانية</button></div>' : '<div class="pg-w">جارٍ التحميل…</div>');
+  return;
+ }
+ const w = salTwo(), c = st.c, x = P.next, M = _pl.cmp || {}, dis = _plSet ? " disabled" : "", pre = !st.live || st.today < w.start, sel = x ? x.c : P.c, onNow = !pre && P.c === "l";
+ const cur = goalOf(P.g, w), g = _plG || (P.g ? cur : sel === "l" ? cur : goalOf(M.g, w)), pay = salN(ladPay(w, g)), nm = k => planName_("l", k), day0 = salDateAr(st.today < w.start ? w.start : c.start), hold = "وحتى ذلك اليوم حسابك كما هو الآن.";
+ const cta = (t, k, gg) => '<button type="button" class="cta cta-1" style="margin-bottom:12px" onclick="planPick(\'' + k + "'" + (gg ? "," + gg : "") + ')"' + dis + ">" + t + "</button>";
+ let h = "";
+ if (onNow) {
+  const wt = myWait();
+  h += wt || ladMonth(_my);
+  if (x) h += '<div class="set"><div class="set-l">من ' + perStart(x.from) + ' تنتقل إلى التقييم</div><button type="button" class="kv-b" style="width:100%;margin-top:12px" onclick="planPick(\'l\')"' + dis + ">ابقَ على راتبي وألغِ التغيير</button></div>";
+ } else if (sel === "l") h += '<div class="big"><div class="big-l">اخترت</div><div class="big-v" style="font-size:1.9rem">' + nm(cur) + '</div><div class="big-s">يبدأ ' + (x ? perStart(x.from) + ". وقبله أنت على التقييم." : day0 + ". " + hold) + "</div></div>";
+ h += '<div class="big"><div class="big-l">' + (sel === "l" ? "غيّر راتبك متى شئت" : "اختر راتبك الشهريّ") + '</div><div class="rg">' + w.goals.map(q => '<button type="button" class="' + (q === g ? "on" : "") + '" aria-pressed="' + (q === g) + '" onclick="planGoal(' + q + ')"><b>' + kN(ladMon(w, q)) + "</b>" + ordN(q) + " باليوم</button>").join("") + "</div>" + '<div class="big-s" style="margin-top:14px">' + w.days + " يوم عمل في الشهر، والباقي راحتك.<br>يومك الكامل <b>" + pay + "</b>، ويُصرف مرّتين بالشهر.<br>كثرة رفض الطلبات تُسقط مكافأة اليوم." + (sel !== "l" && pre ? "<br>يبدأ " + day0 + "، " + hold : "") + "</div></div>";
+ if (sel === "l" && g !== cur) h += cta("اجعل راتبي " + kN(ladMon(w, g)), "l", g);
+ const s8 = w.s.filter(q => q[0] < g).pop() || w.s[0];
+ if (!onNow) h += '<div class="set"><div class="set-l">لماذا هو مريح</div>' + (w.sv[0] > 0 ? '<div class="rft"><b>الزائد يُحفظ لك</b>أوصلت ' + (g + 2) + " اليوم؟ تأخذ أجر الطلبين الزائدين، ويكمّلان لك يوماً ناقصاً أيضاً.</div>" : "") + '<div class="rft"><b>لا يضيع تعبك</b>وقفت عند ' + s8[0] + "؟ يومك " + salN(ladPay(w, s8[0])) + '. الراتب هدفك، وأجرك بما أنجزت، بلا خصمٍ ولا غرامة.</div><div class="rft"><b>تعرف أجرك كلّ مساء</b>لا تنتظر نهاية الأسبوع لتعرف درجتك.</div></div>';
+ const mo = v => Math.round(v / M.days * w.days / 5e3) * 5e3, av = M.ok ? Math.max(1, Math.floor(M.n / M.days)) : 0, ml = M.ok ? mo(M.lad) : 0, mr = M.ok ? mo(M.rat) : 0, d = g - av;
+ h += '<div class="set"><div class="set-l">على شغلك في آخر 14 يوماً</div>' + (M.ok ? '<div class="set-h" style="font-size:.8rem">لو عملت ' + w.days + " يوماً في الشهر بالطريقة نفسها:</div>" + kv(PLAN_N.l, salN(ml), {
+  sum: 1,
+  c: ml > mr ? "c-ok" : ""
+ }) + kv(PLAN_N.r, salN(mr), {
+  sum: 1,
+  c: mr > ml ? "c-ok" : ""
+ }) + '<div class="set-h" style="font-size:.82rem;color:var(--ink2)">' + (ml === mr ? "النظامان متقاربان لك الآن." : ml > mr ? "الراتب الشهريّ أربح لك الآن." : "التقييم أربح لك الآن.") + " تنجز نحو " + ordA(av) + " في اليوم" + (d > 0 ? "، زد " + ordA(d) + " ويصير راتبك " + kN(ladMon(w, g)) + "." : "، وهذا يكفي لراتب " + kN(ladMon(w, g)) + ".") + "</div>" : '<div class="set-h" style="font-size:.8rem">' + (M.demo ? "هذا حساب تجربة. المقارنة تظهر للكابتن الذي له طلبات." : "اعمل بضعة أيّامٍ أخرى لتظهر المقارنة.") + "</div>") + "</div>";
+ if (sel !== "l") h += cta("اختر " + nm(g), "l", g);
+ h += '<div class="set opt' + (sel === "r" ? " cur" : "") + '"><div class="set-l">' + PLAN_N.r + (sel === "r" ? '<span class="tg">' + (x ? "يبدأ " + perStart(x.from) : pre ? "نظامك" : "نظامك الآن") + "</span>" : "") + "</div><p>" + salN(c.base) + " لكلّ طلب ويزيد مع المسافة، وفوقه مكافأةٌ على كلّ طلب حسب درجة أسبوعك: " + [ 1, 2, 3 ].map(t => SAL_T[t].n + " " + salN(c.bonus[t])).join("، ") + ".</p><p><b>يناسبك</b> إذا كنت تعمل كلّ يوم وتنافس على الذهبيّ والماسيّ.</p>" + (sel === "l" ? '<button type="button" class="kv-b" style="width:100%;margin-top:12px" onclick="planPick(\'r\')"' + dis + ">" + (P.c === "r" ? "ابقَ على التقييم وألغِ الاختيار" : pre ? "ارجع إلى التقييم" : "انتقل إلى التقييم") + "</button>" : "") + "</div>";
+ h += '<div class="set-h" style="text-align:center;padding:0 10px 14px">النظام يثبت فترة راتبٍ كاملة: من 1 إلى 15، أو من 16 إلى آخر الشهر.</div>';
+ pgHtml("plBody", h);
+}
+
+function salDayLoad() {
+ const st = salState();
+ if (!st.live || !realDrv_()) return;
+ get(ref(db, "sal/days/" + st.today + "/" + drv.phone)).then(s => {
+  _salDay = s.val();
+  pgRe_();
+ }).catch(() => track("sal_day_fail"));
+ if (salMode(st) === "l") get(ref(db, "daily_metrics/" + drv.phone + "/" + st.today)).then(s => {
+  _metD = s.val();
+  pgRe_();
+ }).catch(() => track("sal_met_fail"));
+}
+
+PG_ON.pgPlan = () => {
+ try {
+  localStorage.setItem("nahla_plan_seen", "1");
+ } catch (e) {}
+ mnDot_();
+ _plG = 0;
+ paintPlan();
+ planLoad();
+ if (salMode(salState()) === "l") {
+  salMy();
+  salDayLoad();
+ }
+};
+
+const planCard_ = t => '<div class="set"><div class="set-l">نظامان للراتب</div><div class="set-h" style="font-size:.8rem">' + t + '</div><button type="button" class="kv-b" style="width:100%;margin-top:10px" onclick="openPg(\'pgPlan\')">قارن بينهما</button></div>';
+
+let _salDay = null;
+
+PG_ON.pgEarn = () => {
+ paintEarn();
+ salMy();
+ salDayLoad();
+};
+
+function outsNear(L) {
+ const me = locFresh() && lastLat ? [ lastLat, lastLng ] : null;
+ return L.map(o => {
+  const p = /^(\d{2}\.\d+),(\d{2}\.\d+)$/.exec(o.ll || "");
+  return {
+   ...o,
+   at: p ? [ +p[1], +p[2] ] : null,
+   e: p && me ? navEta_(me[0], me[1], +p[1], +p[2]) : null
+  };
+ }).sort((a, b) => (a.e ? a.e.km : 1e9) - (b.e ? b.e.km : 1e9));
+}
+
+function outsHtml(L) {
+ if (!L.length) return '<div class="set"><div class="set-l">المنافذ</div><div class="set-h">أماكن المنافذ وأرقامها تظهر هنا' + (window._salLive ? "." : " قبل يوم البدء.") + "</div></div>";
+ return '<div class="set"><div class="set-l">المنافذ</div>' + outsNear(L).map((o, i) => {
+  const t = o.ph.replace(/\D/g, ""), tel = t ? t[0] === "0" ? t : "0" + t : "";
+  return '<div class="ou-r" id="ouR' + i + '"><b>' + esc(o.n) + "</b><small>" + esc(o.ad) + "</small>" + (o.e ? "<small>يبعد عنك" + navTxt_(o.e).replace(" ·", "") + "</small>" : "") + (window._salLive && !o.ok ? '<small class="c-wn">لا يستلم الآن — اختر غيره</small>' : "") + (o.at || tel ? "<div>" + (o.at ? '<button type="button" class="kv-b' + (window._salLive && !o.ok ? "" : " go") + '" onclick="openLink(\'https://www.google.com/maps/dir/?api=1&destination=' + o.at.join(",") + "')\">الاتّجاه</button>" : "") + (tel ? '<button type="button" class="kv-b" onclick="openLink(\'tel:' + tel + "')\">اتّصال</button>" : "") + "</div>" : "") + "</div>";
+ }).join("") + "</div>";
+}
+
+let _omK = "", _omB = null;
+
+function outsMap(L) {
+ const P = outsNear(L).map((o, i) => ({
+  ll: o.ll,
+  n: o.n,
+  off: window._salLive && !o.ok,
+  i: i
+ })).filter(p => /^\d/.test(p.ll || "")), me = locFresh() && lastLat ? lastLat.toFixed(3) + "," + lastLng.toFixed(3) : "";
+ pgShow("pyMap", P.length > 0);
+ if (!P.length) {
+  _omK = "";
+  return;
+ }
+ const k = JSON.stringify([ P, me ]);
+ if (k === _omK) return;
+ _omK = k;
+ _omB = _omB || new Promise((ok, no) => {
+  if (window.PINMAP) return ok();
+  const x = document.createElement("script");
+  x.src = "pinmap.js?v=" + CURRENT_APP_VERSION;
+  x.onload = ok;
+  x.onerror = () => {
+   _omB = null;
+   _omK = "";
+   no(new Error("load"));
+  };
+  document.head.appendChild(x);
+ });
+ _omB.then(() => {
+  if (k !== _omK) return;
+  let on = null;
+  const m = PINMAP.make(document.getElementById("pyMapBox"), {
+   lock: true,
+   pins: P,
+   me: me,
+   onPin: x => {
+    const r = document.getElementById("ouR" + P[x].i);
+    if (on) on.classList.remove("on");
+    on = r;
+    if (r) {
+     r.classList.add("on");
+     r.scrollIntoView({
+      block: "center",
+      behavior: "smooth"
+     });
+    }
+   }
+  });
+  m.fit();
+ }).catch(() => {
+  pgShow("pyMap", false);
+  track("out_map_fail");
+ });
+}
+
+function paintPay() {
+ const st = salState(), c = st.c, w = myWait(), m = w ? null : _my;
+ pgShow("salPaySet", st.live);
+ if (!st.live) {
+  pgHtml("pyPre", '<div class="big"><div class="big-l">يبدأ التسديد في المنافذ</div><div class="big-v" style="font-size:1.8rem">' + salDateAr(c.start) + '</div><div class="big-s">حتى ذلك اليوم لا شيء عليك لأيّ منفذ.</div></div>' + '<div class="set"><div class="set-l">كيف يعمل؟</div><div class="stps"><p>أجرة التوصيل التي تستلمها من الزبون تُسجَّل هنا <b>عليك للشركة</b>، وراتبك عن الطلب يُسجَّل لك.</p>' + "<p>حين يصير عليك <b>" + salN(c.cap) + "</b> تسدّد في أقرب منفذ، وتقدر تسدّد قبلها متى شئت.</p><p>في المنفذ اضغط <b>رمز التسديد</b>، وأعطِ الموظّف الرمز والمبلغ.</p>" + '<p>يصلك الوصل هنا فوراً، وتستمرّ طلباتك.</p></div><div class="set-h">إذا وصلت الحدّ ولم تسدّد تتوقّف الطلبات الجديدة عنك حتى تسدّد، وطلباتك التي معك تبقى.</div></div>');
+  pgHtml("pyBody", m ? outsHtml(m.outs || []) : "");
+  outsMap(m ? m.outs || [] : []);
+  return;
+ }
+ pgHtml("pyPre", "");
+ const owe = salOwe_(), k = salCls(owe, c), min = salMin(owe, c), ov = document.getElementById("salOwe"), b = document.getElementById("pyBar");
+ ov.innerText = salN(owe);
+ ov.className = k === "bad" ? "c-bd" : k === "warn" ? "c-wn" : "";
+ b.style.width = Math.min(100, Math.round(owe * 100 / c.cap)) + "%";
+ b.style.background = "var(--" + k + ")";
+ pgTxt("salOweTxt", !owe ? "لا شيء عليك الآن." : (owe >= c.cap ? "وصلت الحدّ: لا تصلك طلباتٌ جديدة حتى تسدّد. " : "الحدّ " + salN(c.cap) + ". سدّد متى شئت في أيّ منفذ. ") + "أقلّ دفعة " + salN(min) + ".");
+ pgShow("salCodeBtn", owe > 0 && _salCodeExp <= srvNow());
+ let h = w;
+ if (m) {
+  h = outsHtml(m.outs);
+  const p = m.pays[0];
+  h += '<div class="set"><div class="set-l">آخر وصل</div>' + (p ? kv(esc(p.off || "منفذ"), salN(p.amt), {
+   s: (p.at ? esc(fdD_(p.at)) : salDateAr(p.d)) + (p.rv ? " · أُلغي وصُحّح" : ""),
+   c: p.rv ? "" : "c-ok"
+  }) + kv("رقم الوصل", '<span dir="ltr">' + esc(p.id) + "</span>") + (p.emp ? kv("استلمه", esc(p.emp)) : "") + kv("كان عليك", salN(p.before)) + kv("بقي عليك", salN(p.after)) : '<div class="set-h">بعد أوّل تسديدٍ يظهر وصله هنا.</div>') + "</div>";
+  const ad = m.mv.filter(x => x.owe);
+  if (ad.length) h += '<div class="set"><div class="set-l">تعديلات الإدارة على ما عليك</div>' + ad.map(x => kv(salDateAr(x.d), (x.owe > 0 ? "+" : "−") + salN(Math.abs(x.owe)))).join("") + "</div>";
+ }
+ if (debtNow > 0) h += '<div class="set">' + kv("عمولة المكتب", salN(debtNow), {
+  s: "حسابٌ منفصل يُدفع للمكتب، لا للمنفذ"
+ }) + "</div>";
+ pgHtml("pyBody", h);
+ outsMap(m ? m.outs || [] : []);
+}
+
+function paintRate() {
+ const st = salState(), c = st.c, x = salExp(st), t = x.t, W = _my && _my.wks || [];
+ pgShow("rtPlan", salMode(st) === "l");
+ const g = t != null ? salProg(x.r, c, t) : {
+  ratio: 0,
+  where: x.wait ? "" : "أوصل أوّل طلب ويظهر تقييمك المتوقّع فوراً.",
+  tip: ""
+ };
+ pgHtml("rtT", t != null ? salDot(t) : x.wait ? "…" : "يبدأ من أوّل طلب");
+ document.getElementById("salWkBar").style.width = Math.round(g.ratio * 100) + "%";
+ pgTxt("rtW", g.where);
+ pgTxt("salWkTip", g.tip);
+ const L = [ "الأسبوع الماضي", "قبل أسبوعين", "قبل 3 أسابيع", "قبل 4 أسابيع" ];
+ pgHtml("rtWks", W.length ? '<div class="wks">' + W.map((x, i) => "<div>" + (x.t != null && x.t >= 0 && x.t <= 3 ? salDot(x.t) : "—") + "<small>" + L[i] + "</small></div>").join("") + "</div>" : _myErr ? '<div class="pg-w">تعذّر التحميل.<br><button type="button" class="kv-b" onclick="salMyRetry()">حاول مرّة ثانية</button></div>' : '<div class="pg-w">جارٍ التحميل…</div>');
+ pgHtml("salRules", [ "الطلبات التي توصلها في الأسبوع", "الحضور أيّاماً أكثر", "ساعاتٌ أطول متاحاً في وقت الطلب", "العمل في المساء والليل", "قبول الطلبات التي تصلك", "حضور الشفت الذي حجزته" + (c.drop > 0 ? " — الغياب يُنزل تقييمك" : "") ].map(x => "• " + x).join("<br>"));
+ const tell = st.live || c.ann >= 1 || c.on === 2;
+ pgHtml("rtBon", '<div class="set-l">الدرجات</div>' + [ 3, 2, 1, 0 ].map(x => '<div class="kv"><span>' + salDot(x) + "</span><b>" + (tell ? c.bonus[x] ? "+" + salN(c.bonus[x]) + " لكلّ طلب" : "بلا مكافأة" : "") + "</b></div>").join("") + '<div class="set-h" style="margin-top:6px;line-height:1.9">التقييم يتبع حاجة العمل، ويبدأ من جديد كلّ سبت.' + (st.live ? "" : tell ? " وهو تجريبيّ الآن، ومن " + salDateAr(c.start) + " يرتبط براتبك." : " وهو تجريبيّ الآن.") + "</div>");
+ const off = doneToday + rejToday, rate = off > 0 ? Math.round(doneToday * 100 / off) : 100;
+ pgHtml("rtDay", kv("معدل القبول", rate + "%") + kv("طلباتٌ رفضتها", salN(rejToday)));
+}
+
+function mnDot_() {
+ const st = salState(), i = insState(_insCfg || {}, _insAcc, srvNow()).state;
+ document.getElementById("mnBtn").classList.toggle("al", st.live && (salOwe_() >= st.c.warn || salDue_() > 0) || salPlanOn(st) && !planSeen_() || fdSum_(_fd, _fdPaid, Date.now()).tot > 0 || i === "blocked" || i === "overdue" || i === "due_today");
+}
+
+window.paintMenu = function() {
+ const st = salState(), c = st.c, tell = st.live || st.trial && (c.ann >= 1 || c.on === 2), v = (id, t, k) => {
+  const b = document.querySelector("#" + id + " b");
+  b.innerText = t;
+  b.className = k || "";
+ };
+ pgTxt("mnNm", drv && drv.name || "كابتن");
+ const sh = myShift(), t = st.live || st.trial ? salExp(st).t : null;
+ pgTxt("mnSb", [ drv && drv.vehicle === "car" ? "سيّارة" : "درّاجة", sh && window._shiftsOff !== true ? winLabel(sh.h, sh.len) : "دوام حرّ" ].join(" · "));
+ const im = document.getElementById("mnImg"), ph = drv && drv.photo;
+ if (ph && im.getAttribute("src") !== ph) im.src = ph;
+ im.style.display = ph ? "" : "none";
+ pgShow("mnImgP", !ph);
+ pgShow("mrEarn", tell);
+ pgShow("mrPay", tell);
+ pgShow("mrRate", st.live || st.trial);
+ pgShow("mrPlan", salPlanOn(st));
+ if (salPlanOn(st)) {
+  if (!st.live) planPeek_();
+  v("mrPlan", st.live ? planName_(salMode(st), myGoal_()) : _plC ? planName_(_plC, _plGo) : "اختر نظامك", planSeen_() ? "" : "c-ok");
+ }
+ if (st.live) {
+  const o = salOwe_(), k = salCls(o, c);
+  v("mrEarn", salDue_() ? "جاهزٌ للاستلام" : salN(salEarn_()), "c-ok");
+  v("mrPay", o ? "عليك " + salN(o) : "لا شيء عليك", k === "bad" ? "c-bd" : k === "warn" ? "c-wn" : "");
+ } else if (tell) {
+  v("mrEarn", "يبدأ " + salDateAr(c.start));
+  v("mrPay", "");
+ }
+ v("mrRate", t != null ? "متوقّع: " + SAL_T[t].n : "");
+ const fd = fdSum_(_fd, _fdPaid, Date.now());
+ pgShow("mrFd", fd.show);
+ if (fd.show) v("mrFd", salN(fd.tot), "c-ok");
+ const s = insState(_insCfg || {}, _insAcc, srvNow()), on = s.state !== "off" && s.state !== "none";
+ pgShow("mrIns", on);
+ if (on) v("mrIns", {
+  complete: "مكتمل",
+  frozen: "مجمّد",
+  exempt: "معفى",
+  blocked: "متأخّر",
+  overdue: "متأخّر",
+  due_today: "اليوم قسطك"
+ }[s.state] || (s.target ? Math.round(s.paid * 100 / s.target) + "%" : ""), s.state === "blocked" ? "c-bd" : s.state === "overdue" || s.state === "due_today" ? "c-wn" : "");
+ v("mrDay", doneToday ? salN(doneToday) : "");
+};
+
+function paintVer() {
+ let nat = "";
+ try {
+  if (window.AndroidRadar && AndroidRadar.getNativeVersion) nat = " · APK " + AndroidRadar.getNativeVersion();
+ } catch (e) {}
+ let src = "?";
+ try {
+  src = localStorage.getItem("nahla_build_src") || "?";
+ } catch (e) {}
+ pgTxt("appVerLbl", "V" + (window.APP_VERSION || "?") + nat + " · " + src);
+}
 
 async function salPost(body) {
  const send = async () => {
@@ -5639,6 +6733,12 @@ async function salPost(body) {
  return await r.json();
 }
 
+function salCodeHide() {
+ _salCodeExp = 0;
+ clearInterval(_salCodeTimer);
+ pgShow("salCodeBox", false);
+}
+
 window.salCode = async function() {
  const btn = document.getElementById("salCodeBtn");
  btn.disabled = true;
@@ -5652,18 +6752,19 @@ window.salCode = async function() {
   }
   _salCodeExp = Number(r.exp) || 0;
   document.getElementById("salCodeV").innerText = r.code;
-  document.getElementById("salCodeBox").style.display = "";
+  pgShow("salCodeBox", true);
   clearInterval(_salCodeTimer);
   const tick = () => {
    const s = Math.max(0, Math.round((_salCodeExp - srvNow()) / 1e3));
-   document.getElementById("salCodeT").innerText = s ? "ينتهي بعد " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "انتهى الرمز — اطلب رمزاً جديداً";
+   document.getElementById("salCodeT").innerText = s ? "ينتهي بعد " + Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : "";
    if (!s) {
-    clearInterval(_salCodeTimer);
-    document.getElementById("salCodeV").innerText = "------";
+    salCodeHide();
+    pgRe_();
    }
   };
-  tick();
   _salCodeTimer = setInterval(tick, 1e3);
+  tick();
+  pgRe_();
   track("sal_code");
  } catch (e) {
   toast("تعذّر الاتّصال — حاول مرّة ثانية", "warn");
@@ -5721,6 +6822,7 @@ function listenMyStatus() {
   const v = snap.val();
   if (!v || typeof v.online !== "boolean") return;
   if (v.dev === devId() && v.by === "captain") return;
+  if (window._tapAt && Date.parse(v.at) < srvNow() - (Date.now() - window._tapAt)) return;
   if (v.online === false && isOnline) {
    track("desired_off_external", {
     reason: String(v.by || "")
@@ -7322,20 +8424,12 @@ window.openSettings = function() {
  try {
   paintInsurance();
  } catch (_) {}
- try {
-  const v = document.getElementById("appVerLbl");
-  let nat = "";
-  try {
-   if (window.AndroidRadar && AndroidRadar.getNativeVersion) nat = " · APK " + AndroidRadar.getNativeVersion();
-  } catch (e) {}
-  if (v) v.textContent = "V" + (window.APP_VERSION || "?") + nat + " · " + (localStorage.getItem("nahla_build_src") || "?");
- } catch (e) {}
  document.getElementById("goalStp").innerText = DAILY_GOAL;
  document.getElementById("remTog").checked = localStorage.getItem("nahla_rem") !== "off";
  document.getElementById("siHrs").innerText = (drv?.shiftHours || "--") + " س";
  document.getElementById("siMode").innerText = window._shiftsOff === true ? "دوام حر ♾️" : "نظام شفتات";
  const lv = level(Math.max(lifetime, lastWeek));
- document.getElementById("siLvl").innerText = lv.t.split(" ")[1] || lv.t;
+ document.getElementById("siLvl").innerText = window._salShow ? (x => x == null ? "أسبوعٌ جديد" : SAL_T[x].n)(salExp(salState()).t) : lv.t.split(" ")[1] || lv.t;
  document.getElementById("siTotal").innerText = lifetime;
  const stl = document.getElementById("siTotalL");
  if (stl) stl.innerText = weekOn ? "طلباتك هذا الأسبوع" : "إجمالي طلباتك";
@@ -7357,12 +8451,8 @@ window.openSettings = function() {
  try {
   paintShiftInfo();
  } catch (e) {}
- document.getElementById("setOv").classList.remove("dn");
-};
-
-window.closeSettings = function() {
- document.getElementById("setOv").classList.add("dn");
- toast(`🎯 هدفك اليومي: ${DAILY_GOAL} طلب`, "info");
+ navPaint_();
+ openPg("setOv");
 };
 
 window.chgGoal = function(d) {
@@ -7386,7 +8476,7 @@ function renderMilestones() {
   const e = document.getElementById("gm" + i);
   if (e) {
    e.dataset.v = v[x];
-   e.innerText = (x === 4 ? "🎯 " : "") + v[x];
+   e.innerText = v[x];
   }
  });
 }
@@ -7414,6 +8504,43 @@ function level(n) {
  };
 }
 
+let _fd = null, _fdPaid = null;
+
+function fdSum_(fd, paid, now) {
+ const L = Object.keys(fd || {}).map(id => ({
+  id: id,
+  a: Math.round(Number(fd[id] && fd[id].a) || 0),
+  at: Number(fd[id] && fd[id].at) || 0,
+  s: String(fd[id] && fd[id].s || "")
+ })).filter(x => x.a > 0).sort((a, b) => b.at - a.at);
+ const tot = L.reduce((s, x) => s + x.a, 0), n = L.length, p = paid && Number(paid.a) > 0 ? {
+  a: Math.round(Number(paid.a)),
+  at: Number(paid.at) || 0
+ } : null;
+ const cnt = n === 1 ? "طلب واحد" : n === 2 ? "طلبين" : n <= 10 ? n + " طلبات" : n + " طلباً";
+ return {
+  L: L,
+  tot: tot,
+  n: n,
+  p: p,
+  show: tot > 0 || !!(p && now - p.at < 3 * 864e5),
+  line: tot > 0 ? "أجرة " + cnt + " توصيلها مجّاني على الشركة — تستلمها من المكتب" : ""
+ };
+}
+
+const fdN_ = v => Number(v || 0).toLocaleString("en-US"), fdD_ = ms => {
+ const d = new Date(Number(ms) + 3 * 36e5).toISOString();
+ return d.slice(8, 10) + "-" + d.slice(5, 7) + " · " + d.slice(11, 16);
+};
+
+window.openFd = function() {
+ const r = fdSum_(_fd, _fdPaid, Date.now());
+ document.getElementById("fdTot").innerText = fdN_(r.tot) + " د.ع";
+ document.getElementById("fdList").innerHTML = r.L.map(x => `<div class="ldg-i"><div><div class="li-id">${esc(x.s || "طلب")}</div><div class="li-in"><span dir="ltr">#${esc(x.id)}</span> · <span dir="ltr">${esc(fdD_(x.at))}</span></div></div><div class="li-p">${fdN_(x.a)} <small style="font-size:.7rem;color:var(--muted);">د.ع</small></div></div>`).join("") || '<div style="text-align:center;padding:22px 0;color:var(--muted);font-weight:800;">لا مبلغ لك الآن.</div>';
+ document.getElementById("fdPaid").innerText = r.p ? "آخر مبلغ استلمته: " + fdN_(r.p.a) + " د.ع · " + fdD_(r.p.at) : "";
+ openPg("fdOv");
+};
+
 function refreshDash() {
  const lv = level(Math.max(lifetime, lastWeek)), b = document.getElementById("lvlBadge");
  if (b) {
@@ -7426,6 +8553,9 @@ function refreshDash() {
  document.getElementById("stDebt").innerText = debtNow;
  try {
   salDash();
+ } catch (_) {}
+ try {
+  mnDot_();
  } catch (_) {}
  const pct = Math.min(100, doneToday / DAILY_GOAL * 100);
  document.getElementById("goalFill").style.width = pct + "%";
@@ -7617,6 +8747,8 @@ function startListeners() {
   debtNow = Number(l.debt || 0);
   lastWeek = Math.max(0, Number(l.last_week_orders || 0));
   weekOn = !!l.week_start;
+  _fd = l.fd || null;
+  _fdPaid = l.fd_paid || null;
   refreshDash();
  });
  listen(() => ref(db, `daily_metrics/${drv.phone}/${today}/completed_orders`), s => {
@@ -7636,11 +8768,11 @@ function startListeners() {
     hour: "2-digit",
     minute: "2-digit"
    });
-   html += `<div class="ldg-i"><div><div class="li-id">#${esc(r.orderId)} — ${esc(r.resName)}</div>\n        <div class="li-in">📍 ${esc(r.area)}</div></div>\n        <div style="text-align:left;"><div class="li-p">${r.price} <small style="font-size:.7rem;color:var(--muted);">د.ع</small></div>\n        <div class="li-t">${t}</div></div></div>`;
+   html += `<div class="ldg-i"><div><div class="li-id">#${esc(r.orderId)} — ${esc(r.resName)}</div>\n        <div class="li-in">${esc(r.area)}</div></div>\n        <div style="text-align:left;"><div class="li-p">${salN(cleanNumber(r.price))} <small style="font-size:.7rem;color:var(--muted);">د.ع</small></div>\n        <div class="li-t">${t}</div></div></div>`;
   });
   earnToday = total;
   refreshDash();
-  document.getElementById("ldgTotal").innerHTML = `${total} <small style="font-size:1rem;">د.ع</small>`;
+  document.getElementById("ldgTotal").innerHTML = `${salN(total)} <small style="font-size:1rem;">د.ع</small>`;
   document.getElementById("ldgList").innerHTML = html || '<div style="text-align:center;padding:44px 0;color:var(--muted);font-weight:800;">لا رحلات اليوم بعد.</div>';
  });
  listen(() => ref(db, "system_settings/shifts_enabled"), s => {
@@ -8092,6 +9224,7 @@ function _offerScan(fb, myId, pump) {
   dropLat: f.dropLat,
   dropLng: f.dropLng,
   far_fee: f.far_fee || null,
+  co_fee: f.co_fee || null,
   car_bonus: f.car_bonus || null,
   fwd: fwdOf_(f)
  };
@@ -8167,6 +9300,9 @@ function _offerScan(fb, myId, pump) {
   _pEl.appendChild(_u);
  })();
  document.getElementById("alertOv").classList.remove("dn");
+ try {
+  pgHome_();
+ } catch (_) {}
  if (!_offerShown.has(curOrder.okey)) {
   _offerShown.add(curOrder.okey);
   slo("shown", {
@@ -8362,6 +9498,7 @@ function listenOrders() {
      dropLat: f.dropLat,
      dropLng: f.dropLng,
      far_fee: f.far_fee || null,
+     co_fee: f.co_fee || null,
      car_bonus: f.car_bonus || null,
      resNeed: f.res_need && typeof f.res_need === "object" ? {
       m: Number(f.res_need.m) || 0,
@@ -8713,6 +9850,7 @@ function finalizeAccept() {
   dropLat: curOrder.dropLat,
   dropLng: curOrder.dropLng,
   far_fee: curOrder.far_fee || null,
+  co_fee: curOrder.co_fee || null,
   car_bonus: curOrder.car_bonus || null,
   fwd: curOrder.fwd || null
  };
@@ -8938,19 +10076,19 @@ function sid(x) {
 
 function carIncomeLine_(f, myPhone) {
  if (!f) return null;
- const n = x => Number(x).toLocaleString("en-US"), t = f.trip;
+ const n = x => Number(x).toLocaleString("en-US"), t = f.trip, fw = typeof feeWord_ === "function" ? feeWord_() : "أجرتك";
  if (t && Number(t.n) >= 2 && (!t.to || String(t.to) === String(myPhone || ""))) {
   const res = Number(t.res) || 0, inc = (Number(t.fee) || 0) + res;
   return {
    trip: 1,
-   line: t.n + " طلبات · مجموع أجرتك " + n(inc) + " د.ع" + (res > 0 ? " (منها " + n(res) + " على المطاعم)" : "") + (Number(t.unk) > 0 ? " + " + t.unk + " غير مؤكّدة" : "") + " · " + n(Number(t.km) || 0) + " كم · قبولك يقبلها كلّها"
+   line: t.n + " طلبات · مجموع " + fw + " " + n(inc) + " د.ع" + (res > 0 ? " (منها " + n(res) + " على المطاعم)" : "") + (Number(t.unk) > 0 ? " + " + t.unk + " غير مؤكّدة" : "") + " · " + n(Number(t.km) || 0) + " كم · قبولك يقبلها كلّها"
   };
  }
  const l = f.car_load;
  if (l && typeof l === "object" && Number(l.n) >= 2) {
   return {
    trip: 0,
-   line: "مع ما معك: " + l.n + " طلبات · مجموع أجرتك " + n(Number(l.fee) || 0) + " د.ع" + (Number(l.unk) > 0 ? " + " + l.unk + " غير مؤكّدة" : "") + (Number(l.km) > 0 ? " · " + n(Number(l.km)) + " كم" : "")
+   line: "مع ما معك: " + l.n + " طلبات · مجموع " + fw + " " + n(Number(l.fee) || 0) + " د.ع" + (Number(l.unk) > 0 ? " + " + l.unk + " غير مؤكّدة" : "") + (Number(l.km) > 0 ? " · " + n(Number(l.km)) + " كم" : "")
   };
  }
  return null;
@@ -8961,16 +10099,18 @@ function feeLine(o) {
  const m = String(o.area || "").match(/توصيل(?:\s*بسيارة)?\s*:?\s*([\d][\d,٬]*)/);
  const n = m ? Number(String(m[1]).replace(/[,٬]/g, "")) || 0 : 0;
  let res = 0, cust = 0;
+ const co = o.co_fee && typeof o.co_fee === "object" ? Number(o.co_fee.y) || 0 : 0;
  if (o.far_fee && typeof o.far_fee === "object") res += Number(o.far_fee.y) || 0;
  const cb = o.car_bonus;
  if (cb && typeof cb === "object") {
   if (cb.by === "res") res += Number(cb.y) || 0; else if (cb.by === "cust") cust += Number(cb.y) || 0;
  }
- if (!res && !cust) return "";
+ if (!res && !cust && !co) return "";
  const f = x => Number(x).toLocaleString("en-US"), p = [];
  if (n) p.push(f(n) + " من الزبون" + (cust ? " (فيها زيادة السيّارة " + f(cust) + ")" : "")); else if (cust) p.push("زيادة السيّارة " + f(cust) + " من الزبون");
  if (res) p.push(f(res) + " على المطعم — اخصمها من فلوسه");
- return "💵 الأجرة كلّها " + f(n + res + (n ? 0 : cust)) + " د.ع · " + p.join(" + ");
+ if (co) p.push(f(co) + " على الشركة — تنضاف لحسابك، وسلّم المطعم المبلغ كاملاً");
+ return "💵 الأجرة كلّها " + f(n + res + co + (n ? 0 : cust)) + " د.ع · " + p.join(" + ");
 }
 
 function jss(x) {
@@ -8993,9 +10133,7 @@ function modal(icon, title, body, kind) {
  }, 3e4);
 }
 
-window.openLedger = () => document.getElementById("ledger").classList.remove("dn");
-
-window.closeLedger = () => document.getElementById("ledger").classList.add("dn");
+window.openLedger = () => openPg("ledger");
 
 const SAFE_LINK_SCHEMES = [ "https:", "tel:", "whatsapp:", "geo:", "mailto:", "sms:" ];
 
@@ -9269,9 +10407,10 @@ function navTxt_(e) {
 
 function fareOf_(o) {
  const m = String(o && o.area || "").match(/توصيل(?:\s*بسيارة)?\s*:?\s*([\d][\d,٬]*)/);
- const n = m ? Number(String(m[1]).replace(/[,٬]/g, "")) || 0 : 0;
- if (!n) return 0;
+ if (!m) return 0;
+ const n = Number(String(m[1]).replace(/[,٬]/g, "")) || 0;
  let res = 0;
+ if (o.co_fee && typeof o.co_fee === "object") res += Number(o.co_fee.y) || 0;
  if (o.far_fee && typeof o.far_fee === "object") res += Number(o.far_fee.y) || 0;
  const cb = o.car_bonus;
  if (cb && typeof cb === "object" && cb.by === "res") res += Number(cb.y) || 0;
@@ -9409,7 +10548,7 @@ function renderOrders() {
   } else {
    stops = `<div class="done-ln">${ICO.ok}<span>تمّ الاستلام من ${esc(o.resName)}</span>${rpn ? `<button class="dl-b" onclick="openLink('tel:${rpn}')">${ICO.call}اتصال</button>` : ""}</div>\n        <div class="stn-cur rp dn2">\n          <div class="stn-r"><div class="stn-k">المحطّة الحاليّة · التسليم</div><span class="chip">2 من 2</span></div>\n          ${custHd}${locBox}\n          ${pinLL ? nvBtn_(pinLL) : `<div class="mini">${centerB}</div>`}\n          ${ctel || swa || photo ? `<div class="tb3">\n            ${ctel ? `<button class="tbb" onclick="openLink('tel:${ctel}')">${ICO.call}<span>اتصال بالزبون</span></button>` : ""}\n            ${swa ? `<button class="tbb g" onclick="${swa}">${ICO.wa}<span>رسالة الزبون</span></button>` : ""}\n            ${photo}</div>` : ""}\n        </div>`;
   }
-  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">أجرتك ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        ${isItt ? occNew_(o) ? `<button class="occb new" onclick="occOpen('${sid(o.id)}')">🔴 رسالة جديدة من الزبون — اضغط للردّ${o.ittOct ? `<span class="occb-t">«${esc(o.ittOct)}»</span>` : ""}</button>` : `<button class="occb" onclick="occOpen('${sid(o.id)}')">💬 راسل الزبون من التطبيق</button>` : ""}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
+  html += `<div class="ord" id="o-${sid(o.id)}">\n      <div class="ord-strip ${strip}"></div>\n      <div class="ord-b">\n        <div class="ord-hd">\n          <div><div class="ord-no">طلب <span dir="ltr">#${sid(o.id)}</span></div><div class="ord-tags">${tags}</div>\n            <div id="t-${sid(o.id)}" class="ord-tm tm-ok">${ICO.clk} --:--</div></div>\n          <div class="ord-pr"><div class="ord-pv">${num(o.price).toLocaleString("en-US")}<small> د.ع</small></div>\n            ${fare ? `<div class="fee-y">${feeWord_()} ${fare.toLocaleString("en-US")}</div>` : ""}\n            <button class="sup" onclick="openChat()" style="margin-top:9px;">${ICO.sup} ليدر<span class="sup-dot" id="d-${sid(o.id)}"></span></button></div>\n        </div>\n        ${_fw ? `<div class="ready" style="background:#eef2ff;color:#3730a3">${ICO.clk}<span class="ready-t">${o.fwd.way ? "🛵 على طريقك — استلمه بطريقك وسلّمه بنفس المنطقة" : "⏭️ طلبك التالي — بعد ما تسلّم الطلب الحاليّ، روح للمطعم"}</span></div>` : ""}\n        ${ready}\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<div class="ready" style="background:#FFF4E5;color:#8A4B00">📣<span class="ready-t">المطعم ما ردّ على الطلب — أوّل ما توصل بلّغهم بالطلب وراوِهم الوصل</span></div>` : ""}\n        ${feeLine(o) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:12px;background:#FFF6E0;color:#7A4F00;font-weight:800;font-size:.85rem;line-height:1.6">${esc(feeLine(o))}</div>` : ""}\n        ${stops}\n        ${isItt ? occNew_(o) ? `<button class="occb new" onclick="occOpen('${sid(o.id)}')">🔴 رسالة جديدة من الزبون — اضغط للردّ${o.ittOct ? `<span class="occb-t">«${esc(o.ittOct)}»</span>` : ""}</button>` : `<button class="occb" onclick="occOpen('${sid(o.id)}')">💬 راسل الزبون من التطبيق</button>` : ""}\n        <button class="cta ${bCls}" ${dis} onclick="orderAction('${sid(o.id)}','${sid(act)}',this)">${bTxt}</button>\n        ${isItt && o.ittAuto && o.state !== "picked_up" ? `<button class="refz" onclick="ittClosed('${sid(o.id)}',this)">🚪 المطعم مغلق</button>` : ""}\n        ${isItt && o.state === "picked_up" ? `<button class="refz" onclick="ittRefused('${sid(o.id)}',this)">📵 الزبون رفض الاستلام</button>` : ""}\n        ${RELEASE_BTN && o.state === "heading" && !sup ? `<button class="refz" onclick="relOpen('${sid(o.id)}')">🙏 ما أكدر أوصل — حرّر الطلب</button>` : ""}\n      </div></div>`;
  });
  if (lastHtml !== html) {
   box.innerHTML = html;
