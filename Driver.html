@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.88-NahlaGate";
+const CURRENT_APP_VERSION = "34.89-NahlaPic";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -1155,7 +1155,7 @@ window.__SND = {
     <div class="grab"></div>
     <div class="sheet-t" id="salSheetT">💵 راتبي</div>
     <div class="set" id="salPaySet">
-      <div class="set-l">💰 عليك للصيرفة</div>
+      <div class="set-l">💰 عليك للشركة</div>
       <div class="sg">
         <div class="sb"><div class="sb-v" id="salOwe">0</div><div class="sb-l">عليك الآن (د.ع)</div></div>
         <div class="sb"><div class="sb-v" id="salMin">0</div><div class="sb-l">أقلّ دفعة (د.ع)</div></div>
@@ -1163,7 +1163,7 @@ window.__SND = {
       </div>
       <div class="set-h" id="salOweTxt" style="margin-top:8px;line-height:1.8"></div>
       <div id="salCodeBox" style="display:none;margin-top:10px;text-align:center;padding:12px;border:2px dashed var(--royal);border-radius:14px">
-        <div class="set-h">أعطِ هذا الرمز لموظّف الصيرفة</div>
+        <div class="set-h">أعطِ هذا الرمز لموظّف المنفذ</div>
         <div id="salCodeV" dir="ltr" style="font-size:2.2rem;font-weight:900;letter-spacing:.35em;margin:6px 0">------</div>
         <div class="set-h" id="salCodeT"></div>
       </div>
@@ -4946,7 +4946,7 @@ const EFF_TXT = {
  off_by_break: "☕ في استراحة (من الإشعار)",
  off_by_captain: "⚪ في استراحة",
  insurance_due: "🛡️ غير مرئيّ: قسط التأمين متأخّر — سلّمه للإدارة وترجع تلقائياً",
- sal_due: "💵 غير مرئيّ: وصلت حدّ ما عليك للصيرفة — سدّد في أقرب صيرفة وترجع تلقائياً. طلباتك الحاليّة تبقى معك.",
+ sal_due: "💵 غير مرئيّ: وصلت حدّ ما عليك للشركة — سدّد في أقرب منفذ وترجع تلقائياً. طلباتك الحاليّة تبقى معك.",
  account_off: "⛔ حسابك موقوف من الإدارة — لا تصلك طلبات. راجع الإدارة.",
  ops_block: "⛔ حسابك موقوف عن استلام الطلبات. راجع الإدارة في مكتبها لحلّ الموضوع."
 };
@@ -5541,13 +5541,13 @@ function paintSal() {
   document.getElementById("salHead").innerText = "💵 راتبي";
   bar.style.width = Math.min(100, Math.round(owe * 100 / c.cap)) + "%";
   bar.style.background = owe >= c.cap ? "var(--bad)" : owe >= c.warn ? "var(--warn)" : "var(--ok)";
-  ol.innerText = owe >= c.cap ? "🔴 عليك " + salN(owe) + " — وصلت الحدّ. سدّد في الصيرفة لترجع تستلم طلبات." : "عليك للصيرفة " + salN(owe) + " من " + salN(c.cap);
+  ol.innerText = owe >= c.cap ? "🔴 عليك " + salN(owe) + " — وصلت الحدّ. سدّد في أقرب منفذ لترجع تستلم طلبات." : "عليك للشركة " + salN(owe) + " من " + salN(c.cap);
   ol.style.color = owe >= c.cap ? "var(--bad-dp)" : owe >= c.warn ? "var(--warn-dp)" : "var(--ink2)";
   const g = salProg(r, c, t);
   document.getElementById("salLine").innerText = "راتبك المتراكم " + salN(earn) + " د.ع · " + g.where + " " + g.tip;
   if (owe >= c.warn && owe < c.cap && _salWarned !== st.today) {
    _salWarned = st.today;
-   toast("💵 عليك " + salN(owe) + " — قربت من حدّ " + salN(c.cap) + ". سدّد في أقرب صيرفة.", "warn");
+   toast("💵 عليك " + salN(owe) + " — قربت من حدّ " + salN(c.cap) + ". سدّد في أقرب منفذ.", "warn");
   }
   salDash();
  } catch (e) {
@@ -5567,7 +5567,7 @@ function salDash() {
  if (!window._salLive) return;
  const owe = Math.max(0, Math.round(+(_salAcct && _salAcct.owe) || 0)), d = document.getElementById("stDebt"), l = document.getElementById("stDebtL");
  if (d) d.innerText = salN(owe);
- if (l) l.innerText = "عليك للصيرفة";
+ if (l) l.innerText = "عليك للشركة";
 }
 
 window.openSal = async function() {
@@ -5578,7 +5578,7 @@ window.openSal = async function() {
  document.getElementById("salSheetT").innerText = money ? "💵 راتبي" : "🏅 تقييمي";
  document.getElementById("salPaySet").style.display = money ? "" : "none";
  document.getElementById("salEarnSet").style.display = money ? "" : "none";
- document.getElementById("salRules").innerHTML = "• الطلبات التي توصلها في الأسبوع<br>• الحضور أيّاماً أكثر<br>• ساعاتٌ أطول متاحاً في وقت الطلب<br>• العمل في المساء والليل<br>• قبول الطلبات التي تصلك<br>• حضور الشفت الذي حجزته — الغياب يُنزل تقييمك" + "<br><br>🔴 الأحمر · 🥈 الفضّيّ · 🥇 الذهبيّ · 💎 الماسيّ" + (money ? " — ومكافأة كلّ طلب: 🥈 " + salN(c.bonus[1]) + " · 🥇 " + salN(c.bonus[2]) + " · 💎 " + salN(c.bonus[3]) + ". وزيادة الليل والمطر وزيادة السيّارة تبقى معك." : "") + "<br>التقييم يتبع حاجة العمل كلّ أسبوع، ويبدأ من جديد كلّ سبت." + (money ? "" : " وهو تجريبيّ الآن، ومن " + salDateAr(c.start) + " يرتبط براتبك.");
+ document.getElementById("salRules").innerHTML = "• الطلبات التي توصلها في الأسبوع<br>• الحضور أيّاماً أكثر<br>• ساعاتٌ أطول متاحاً في وقت الطلب<br>• العمل في المساء والليل<br>• قبول الطلبات التي تصلك<br>• حضور الشفت الذي حجزته — الغياب يُنزل تقييمك" + "<br><br>🔴 الأحمر · 🥈 الفضّيّ · 🥇 الذهبيّ · 💎 الماسيّ" + (money ? " — ومكافأة كلّ طلب: 🥈 " + salN(c.bonus[1]) + " · 🥇 " + salN(c.bonus[2]) + " · 💎 " + salN(c.bonus[3]) + ". وزيادة الليل والمطر وزيادة السيّارة تبقى معك." : "") + "<br>التقييم يتبع حاجة العمل كلّ أسبوع، ويبدأ من جديد كلّ سبت." + (money ? "" : " وهو تجريبيّ الآن.");
  const r = salRec(), t = salTier(r, c), g = salProg(r, c, t);
  document.getElementById("salWkTxt").innerText = "تقييمك حتى الآن: " + SAL_T[t].i + " " + SAL_T[t].n + " — " + g.where;
  document.getElementById("salWkBar").style.width = Math.round(g.ratio * 100) + "%";
@@ -5590,7 +5590,7 @@ window.openSal = async function() {
  const owe = Math.max(0, Math.round(+(_salAcct && _salAcct.owe) || 0)), earn = Math.round(+(_salAcct && _salAcct.earn) || 0);
  document.getElementById("salOwe").innerText = salN(owe);
  document.getElementById("salMin").innerText = salN(salMin(owe, c));
- document.getElementById("salOweTxt").innerText = owe >= c.cap ? "🔴 وصلت الحدّ: لا تصلك طلبات جديدة حتى تسدّد. ادفع " + salN(salMin(owe, c)) + " على الأقلّ." : "تسدّد في أيّ صيرفة متى شئت، ويجب أن تسدّد حين يصير عليك " + salN(c.cap) + ". أقلّ دفعة " + c.min_pct + "٪ ممّا عليك.";
+ document.getElementById("salOweTxt").innerText = owe >= c.cap ? "🔴 وصلت الحدّ: لا تصلك طلبات جديدة حتى تسدّد. ادفع " + salN(salMin(owe, c)) + " على الأقلّ." : "تسدّد في أيّ منفذ متى شئت، ويجب أن تسدّد حين يصير عليك " + salN(c.cap) + ". أقلّ دفعة " + c.min_pct + "٪ ممّا عليك.";
  const lp = _salAcct && _salAcct.last_pay;
  document.getElementById("salLastPay").innerText = lp && lp.amt ? "آخر تسديد: " + salN(lp.amt) + " د.ع" + (lp.off ? " في " + lp.off : "") + " — " + new Date(Number(lp.at) + 3 * 36e5).toISOString().slice(0, 16).replace("T", " ") : "";
  document.getElementById("salEarnTxt").innerText = "المتراكم لك ولم يُصرف: " + salN(earn) + " د.ع. يُصرف راتب الأيّام من 1 إلى 15 بين 16 و20 من الشهر، وراتب 16 إلى آخره بين 1 و5 من الشهر التالي.";
@@ -5598,7 +5598,7 @@ window.openSal = async function() {
  try {
   const [dS, pS] = await Promise.all([ get(ref(db, `sal/days/${st.today}/${drv.phone}`)), get(ref(db, `sal/per/${salPer(st.today)}/${drv.phone}`)) ]);
   const d = dS.val() || {}, p = pS.val() || {};
-  document.getElementById("salTodayTxt").innerText = "اليوم: " + salN(d.n) + " طلباً · راتبها " + salN(d.base) + " · عنها للصيرفة " + salN(d.owe) + (d.nf ? " · زيادة الليل والمطر لك " + salN(d.nf) : "") + (d.car ? " · زيادة السيّارة لك " + salN(d.car) : "") + "\nهذه الفترة: " + salN(p.base) + " عن الطلبات + " + salN(p.bonus) + " مكافآت" + (p.paid ? " · صُرف " + salN(p.paid) : "") + ".";
+  document.getElementById("salTodayTxt").innerText = "اليوم: " + salN(d.n) + " طلباً · راتبها " + salN(d.base) + " · عنها للشركة " + salN(d.owe) + (d.nf ? " · زيادة الليل والمطر لك " + salN(d.nf) : "") + (d.car ? " · زيادة السيّارة لك " + salN(d.car) : "") + "\nهذه الفترة: " + salN(p.base) + " عن الطلبات + " + salN(p.bonus) + " مكافآت" + (p.paid ? " · صُرف " + salN(p.paid) : "") + ".";
  } catch (e) {
   document.getElementById("salTodayTxt").innerText = "";
  }

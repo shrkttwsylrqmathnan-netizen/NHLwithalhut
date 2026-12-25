@@ -1,11 +1,11 @@
 /* 🙂 [V35.189] صورة وجه الكابتن — المالك 22-12: «صورة واضحة محترمة متناسقة للجميع للوجه لكي يتعرّف عليه المطاعم والليدرز بسهولة»
-   و«اجعلها مع تأكيد الهويّة مرّةً واحدة». الهاتف يوجّهه ويلتقط وحده، ثمّ يُخرج الصورة بشكلٍ واحد: وجهٌ بالحجم والمكان نفسيهما وخلفيّةٌ واحدة.
-     IDPIC.start(video, say) ⇒ { shoot(), stop(), done: Promise<canvas> }     IDPIC.make(canvas) ⇒ { big, small, bg } أو null (لا وجه)
-   كلّه في الهاتف: لا صورة تخرج من هنا. عزل الخلفيّة: MediaPipe Selfie Segmentation 0.1.1675465747 (Google، رخصة Apache-2.0، في seg/). */
+   و«اجعلها مع تأكيد الهويّة مرّةً واحدة». الهاتف يوجّهه ويلتقط وحده، ثمّ يُخرج الصورة بشكلٍ واحد: وجهٌ بالحجم والمكان نفسيهما.
+   🌿 [V35.199] الخلفيّة كما هي — المالك 25-12: «لا اريد تغير خلفية الصورة… لان تغير الخلفية يشوه الصورة اتركها طبيعية افضل».
+     IDPIC.start(video, say) ⇒ { shoot(), stop(), done: Promise<canvas> }     IDPIC.make(canvas) ⇒ { big, small } أو null (لا وجه)
+   كلّه في الهاتف: لا صورة تخرج من هنا. */
 (function () {
   "use strict";
-  var base = (document.currentScript && document.currentScript.src || "").replace(/[^\/]*$/, "");
-  var K = 1.88, EY = .475, OUT = 900, SMALL = 400, BG = "#E6EBF2", HOLD = 1500, FRONT = .6;      /* ضلع الصورة بعرض الوجه (المالك: «يجب أن يكون وجهه قريباً»: الرأس ≈ ٧٠٪ من الصورة كصورة الجواز) · موضع الوجه من أعلاها · المقاسان · الخلفيّة الواحدة · مهلة الابتسامة قبل الالتقاط (المالك: «اعجبتني الابتسامة») */
+  var K = 1.88, EY = .475, OUT = 900, SMALL = 400, HOLD = 1500, FRONT = .6;      /* ضلع الصورة بعرض الوجه (المالك: «يجب أن يكون وجهه قريباً»: الرأس ≈ ٧٠٪ من الصورة كصورة الجواز) · موضع الوجه من أعلاها · المقاسان · مهلة الابتسامة قبل الالتقاط (المالك: «اعجبتني الابتسامة») */
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   function canvas(w, h) { var c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h); return c; }
 
@@ -77,33 +77,22 @@
     return g;
   }
 
-  /* ── عزل الشخص عن خلفيّته ── */
-  var sg = null, SIMD = (function () { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
-  function seg() {
-    if (!SIMD) return Promise.reject(new Error("nosimd"));
-    return sg || (sg = new Promise(function (ok, no) { if (window.SelfieSegmentation) return ok(); var e = document.createElement("script"); e.src = base + "seg/selfie_segmentation.js"; e.onload = ok; e.onerror = function () { e.remove(); no(new Error("seg")); }; document.head.appendChild(e); }).then(function () {
-      var S = new SelfieSegmentation({ locateFile: function (f) { return base + "seg/" + f; } }), next = null; S.setOptions({ modelSelection: 0, selfieMode: false }); S.onResults(function (r) { if (next) { next(r.segmentationMask); next = null; } });
-      return S.initialize().then(function () { return { mask: function (c) { return new Promise(function (ok, no) { next = ok; S.send({ image: c }).catch(no); }); }, close: function () { sg = null; try { S.close(); } catch (e) {} } }; });
-    }).catch(function (e) { sg = null; throw e; }));
-  }
-
   /* ── الصورة الواحدة الشكل ── */
-  async function make(src, ms, at) {      /* at: وضعه صاحبه بيده */
+  async function make(src, at) {      /* at: وضعه صاحبه بيده */
     var f = at || await IDFACE.find(src); if (!f || (!at && (f.q < (f.turn ? 60 : 24) || f.s < Math.min(src.width, src.height) * .16))) return null;   /* وجهٌ مشكوكٌ فيه أو بعيد = لا وجه */ if (f.turn) src = IDFACE.turned(src, f.turn);
-    var side = Math.max(1.7 * f.s, Math.min(K * f.s, 2 * Math.min(f.x, src.width - f.x) / .97, (src.height - f.y) / (1 - EY))), n = Math.max(480, Math.min(OUT, Math.round(side))), a = canvas(n, n), g = a.getContext("2d", { willReadFrequently: true }), k = n / side, x0 = f.x - side / 2, y0 = f.y - side * EY;
-    g.fillStyle = BG; g.fillRect(0, 0, n, n); g.imageSmoothingQuality = "high"; g.drawImage(src, -x0 * k, -y0 * k, src.width * k, src.height * k);
-    var fx = n / 2, fy = n * EY, fs = f.s * k, z = 100 / fs, w = Math.round(n * z), q = canvas(w, w), h = q.getContext("2d", { willReadFrequently: true }); h.drawImage(a, 0, 0, w, w);
+    var side0 = Math.max(1.7 * f.s, Math.min(K * f.s, 2 * Math.min(f.x, src.width - f.x) / .97, (src.height - f.y) / (1 - EY), f.y / EY)), side = Math.min(side0, src.width, src.height), n = Math.max(480, Math.min(OUT, Math.round(side))), a = canvas(n, n), g = a.getContext("2d", { willReadFrequently: true }), k = n / side, x0 = Math.max(0, Math.min(src.width - side, f.x - side / 2)), y0 = Math.max(0, Math.min(src.height - side, f.y - side * EY));
+    g.imageSmoothingQuality = "high"; g.drawImage(src, -x0 * k, -y0 * k, src.width * k, src.height * k);
+    var fx = (f.x - x0) * k, fy = (f.y - y0) * k, fs = f.s * k, z = 100 / fs, w = Math.round(n * z), q = canvas(w, w), h = q.getContext("2d", { willReadFrequently: true }); h.drawImage(a, 0, 0, w, w);
     var d = h.getImageData(0, 0, w, w).data, px = new Uint8Array(w * w); for (var i = 0, j = 0; i < px.length; i++, j += 4) px[i] = (2 * d[j] + 7 * d[j + 1] + d[j + 2]) / 10; var p = pose(px, w, w, { x: fx * z, y: fy * z, s: 100 });
     var str = !!at || (p.c >= .48 && Math.abs(p.t) <= 12 && Math.abs(p.d) <= .1);
-    if (str && !at && Math.abs(p.t) >= 1.5) { g.fillRect(0, 0, n, n); g.save(); g.translate(fx, fy); g.rotate(-p.t * Math.PI / 180); g.drawImage(src, -f.x * k, -f.y * k, src.width * k, src.height * k); g.restore(); }   /* الميل البسيط يُعدَّل: كلّ الوجوه قائمة */
+    if (str && !at && Math.abs(p.t) >= 1.5 && inside(src, f, x0, y0, side, p.t)) { g.save(); g.translate(fx, fy); g.rotate(-p.t * Math.PI / 180); g.drawImage(src, -f.x * k, -f.y * k, src.width * k, src.height * k); g.restore(); }   /* الميل البسيط يُعدَّل: كلّ الوجوه قائمة */
     even(g, n);
-    var bg = 0;
-    try {
-      var tm, m = await Promise.race([seg().then(function (s) { return s.mask(a); }), new Promise(function (_, no) { tm = setTimeout(function () { no(new Error("slow")); }, ms || 22000); })]); clearTimeout(tm);
-      if (m && paste(a, g, m, n, fx, fy, fs)) bg = 1;
-    } catch (e) { console.warn("portrait:", e && e.message); }
     var t = canvas(SMALL, SMALL); h = t.getContext("2d"); h.imageSmoothingQuality = "high"; h.drawImage(a, 0, 0, SMALL, SMALL);
-    return { big: a.toDataURL("image/jpeg", .88), small: t.toDataURL("image/jpeg", .85), bg: bg, n: n, str: str, p: p };
+    return { big: a.toDataURL("image/jpeg", .88), small: t.toDataURL("image/jpeg", .85), n: n, str: str, p: p };
+  }
+  /* هل تبقى زوايا الإطار داخل اللقطة بعد تعديل الميل؟ وإلّا تُترك كما صُوّرت */
+  function inside(src, f, x0, y0, side, t) {
+    var c = Math.cos(t * Math.PI / 180), s = Math.sin(t * Math.PI / 180); return [[x0, y0], [x0 + side, y0], [x0, y0 + side], [x0 + side, y0 + side]].every(function (q) { var u = q[0] - f.x, v = q[1] - f.y, x = f.x + u * c - v * s, y = f.y + u * s + v * c; return x >= 0 && y >= 0 && x <= src.width && y <= src.height; });
   }
   /* الإضاءة: لقطةٌ ناقصة الضوء تُرفع كلّها بنسبةٍ واحدة حتى يبلغ أسطع ما فيها البياض. لا يُنظر إلى لون البشرة ولا يُغيَّر وحده */
   function even(g, n) {
@@ -111,21 +100,5 @@
     for (v = 255, c *= .02; v > 0 && (c -= H[v]) > 0;) v--; var k = Math.min(1.4, 228 / Math.max(1, v)); if (k < 1.04) return;
     for (i = 0; i < q.length; i += 4) { q[i] *= k; q[i + 1] *= k; q[i + 2] *= k; } g.putImageData(D, 0, 0);
   }
-  /* القناع يُنعَّم حدُّه، ولا يُقبل إن أكل من الوجه أو أبقى الخلفيّة كلّها */
-  function paste(a, g, mask, n, fx, fy, fs) {
-    var c = canvas(n, n), h = c.getContext("2d", { willReadFrequently: true }); h.imageSmoothingQuality = "high"; h.drawImage(mask, 0, 0, n, n); var M = h.getImageData(0, 0, n, n), d = M.data, A = new Uint8Array(n * n), i, op = true;
-    for (i = 3; i < d.length; i += 4000) if (d[i] < 250) { op = false; break; }      /* القناع في الشفافيّة، وعلى بعض الأجهزة في الأحمر */
-    for (i = 0; i < A.length; i++) A[i] = op ? d[i * 4] : d[i * 4 + 3];
-    soft(A, n, Math.max(1, Math.round(n / 150))); for (i = 0; i < A.length; i++) { var v = (A[i] / 255 - .42) / .4; v = v < 0 ? 0 : v > 1 ? 1 : v; A[i] = 255 * v * v * (3 - 2 * v); }
-    var face = 0, fc = 0, all = 0; for (var y = 0; y < n; y += 6) for (var x = 0; x < n; x += 6) { all += A[y * n + x]; if (Math.abs(x - fx) < fs * .26 && Math.abs(y - fy) < fs * .36) { face += A[y * n + x]; fc++; } }
-    face /= fc * 255; all /= Math.ceil(n / 6) * Math.ceil(n / 6) * 255; if (face < .93 || all < .2 || all > .97) return false;
-    var I = g.getImageData(0, 0, n, n), q = I.data, B = [parseInt(BG.slice(1, 3), 16), parseInt(BG.slice(3, 5), 16), parseInt(BG.slice(5), 16)];
-    for (i = 0; i < A.length; i++) { var w = A[i]; if (w === 255) continue; for (var j = 0; j < 3; j++) q[i * 4 + j] = (q[i * 4 + j] * w + B[j] * (255 - w)) / 255; } g.putImageData(I, 0, 0); return true;
-  }
-  /* تنعيمٌ بالمتوسّط مرّتين أفقيّاً وعموديّاً: القناع صغير، ومن غيره يخرج حدّ الشعر مسنَّناً */
-  function soft(A, n, r) {
-    var T = new Uint8Array(A.length), w = 2 * r + 1; for (var p = 0; p < 2; p++) { run(A, T, 1, n); run(T, A, n, 1); }
-    function run(S, D, dx, dy) { for (var y = 0; y < n; y++) { var o = y * dy, s = S[o] * (r + 1); for (var x = 0; x < r; x++) s += S[o + x * dx]; for (x = 0; x < n; x++) { s += S[o + Math.min(n - 1, x + r) * dx]; D[o + x * dx] = s / w; s -= S[o + Math.max(0, x - r) * dx]; } } }
-  }
-  window.IDPIC = { start: start, make: make, pose: pose, box: function (Z, side) { return { x: Z.x, y: Z.y - side / 2 + side * EY, s: side / K }; }, warm: function () { return seg().catch(function () {}); }, free: function () { if (sg) sg.then(function (s) { s.close(); }, function () {}); }, SAY: SAY };
+  window.IDPIC = { start: start, make: make, pose: pose, box: function (Z, side) { return { x: Z.x, y: Z.y - side / 2 + side * EY, s: side / K }; }, SAY: SAY };
 })();

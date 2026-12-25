@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--royal:#FFB300;--dk:#E65100;--soft:#F1F4FE;--ink:#111827;--ink2:#334155;--mut:#64748B;--line:rgba(255,179,0,.22);--bg2:#FFF8E1;--ok:#059669;--okb:#EAF8F1;--bad:#DC2626;--badb:#FDF0F0;--warn:#A75700;--warnb:#FEF5E7}
+:root.ofc{--royal:#0b6b55;--dk:#07503f;--soft:#e8f4f0;--ok:#0b6b55}   
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:'Cairo',Tahoma,sans-serif;color:var(--ink);background:#fff;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;line-height:1.65}
@@ -71,7 +72,7 @@ label.f{display:block;font-weight:800;font-size:.92rem;margin:16px 0 6px}
 <input type="file" id="self" accept="image/*" capture="user" hidden>
 <script src="mrz.js?v=35190"></script>
 <script src="face.js?v=35190"></script>
-<script src="portrait.js?v=35190"></script>
+<script src="portrait.js?v=35199"></script>
 <script>
 "use strict";
 
@@ -105,7 +106,9 @@ const S = {
  nm: null,
  nmP: null,
  strip: ""
-}, REG = !!(P && P.reg);
+}, REG = !!(P && P.reg), OFC = !!(P && P.office);
+
+if (OFC) document.documentElement.classList.add("ofc");
 
 if (KP) $("#dots").lastElementChild.remove();
 
@@ -113,6 +116,8 @@ if (FO) {
  document.title = $("header b").textContent = "صورتك";
  $("#dots").style.display = "none";
 }
+
+if (OFC) document.title = $("header b").textContent = "هويّة صاحب الحساب";
 
 if (REG) {
  document.title = "تسجيل كابتن جديد";
@@ -208,7 +213,7 @@ function shot(k, err) {
  const back = k === "back";
  S.step = back ? 1 : 0;
  S.cur = k;
- paint("<h1>" + (back ? "صوّر ظهر البطاقة" : "صوّر وجه البطاقة") + "</h1><p>" + (back ? "الجهة التي فيها ثلاثة أسطرٍ من الأحرف والأرقام في الأسفل. يقرأ هاتفك منها الرقم الوطنيّ." : "الجهة التي فيها صورتك واسمك.") + "</p>" + (err ? '<div class="n r">' + esc(err) + "</div>" : "") + '<div class="pic">' + CARD(back) + "</div><ul>" + tip("البطاقة تملأ الشاشة وأطرافها الأربعة ظاهرة") + tip("ضوءٌ جيّد بلا لمعةٍ على البطاقة") + tip("ثبّت يدك حتى تتّضح الكتابة") + "</ul>" + (back ? "" : '<div class="n i">لا يرى المطعم بطاقتك ولا أيّ كابتن. تُحفظ في سجلّك عند الإدارة وحدها.</div>'), [ [ "افتح الكاميرا", () => $("#cam").click() ] ].concat(back ? [ [ "رجوع", () => look("front"), "s" ] ] : []));
+ paint("<h1>" + (back ? "صوّر ظهر البطاقة" : "صوّر وجه البطاقة") + "</h1><p>" + (back ? "الجهة التي فيها ثلاثة أسطرٍ من الأحرف والأرقام في الأسفل. يقرأ هاتفك منها الرقم الوطنيّ." : "الجهة التي فيها صورتك واسمك.") + "</p>" + (err ? '<div class="n r">' + esc(err) + "</div>" : "") + '<div class="pic">' + CARD(back) + "</div><ul>" + tip("البطاقة تملأ الشاشة وأطرافها الأربعة ظاهرة") + tip("ضوءٌ جيّد بلا لمعةٍ على البطاقة") + tip("ثبّت يدك حتى تتّضح الكتابة") + "</ul>" + (back ? "" : '<div class="n i">' + (OFC ? "بطاقتك للإدارة وحدها، ولا يراها أيّ كابتن." : "لا يرى المطعم بطاقتك ولا أيّ كابتن. تُحفظ في سجلّك عند الإدارة وحدها.") + "</div>"), [ [ "افتح الكاميرا", () => $("#cam").click() ] ].concat(back ? [ [ "رجوع", () => look("front"), "s" ] ] : []));
 }
 
 $("#cam").onchange = async e => {
@@ -353,7 +358,7 @@ const camOff = () => {
 function selfie(err, file) {
  camOff();
  S.step = 2;
- paint("<h1>" + (FO ? "صوّر وجهك" : "والآن صوّر وجهك") + "</h1><p>بهذه الصورة يعرفك المطعم والليدر. يلتقطها هاتفك وحده ويجعل خلفيّتها مثل صور بقيّة الكباتن.</p>" + (err ? '<div class="n r">' + esc(err) + "</div>" : "") + FACE + "<ul>" + tip("اخلع الخوذة والنظّارة الشمسيّة والكمامة") + tip("واجه الضوء، ولا تجعله خلفك") + tip("انظر إلى الكاميرا مباشرةً ورأسك مستقيم، وابتسم") + "</ul>", [ [ "افتح الكاميرا", () => file ? $("#self").click() : live() ] ].concat(S.me ? [ [ "أبقِ صورتي السابقة", mine, "s" ] ] : FO ? [] : [ [ "رجوع", () => look("back"), "s" ] ]));
+ paint("<h1>" + (FO ? "صوّر وجهك" : "والآن صوّر وجهك") + "</h1><p>" + (OFC ? "بهذه الصورة تعرف الإدارة أنّك صاحب البطاقة. يلتقطها هاتفك وحده." : "بهذه الصورة يعرفك المطعم والليدر. يلتقطها هاتفك وحده.") + "</p>" + (err ? '<div class="n r">' + esc(err) + "</div>" : "") + FACE + "<ul>" + tip(OFC ? "اخلع النظّارة الشمسيّة والكمامة" : "اخلع الخوذة والنظّارة الشمسيّة والكمامة") + tip("واجه الضوء، ولا تجعله خلفك") + tip("انظر إلى الكاميرا مباشرةً ورأسك مستقيم، وابتسم") + "</ul>", [ [ "افتح الكاميرا", () => file ? $("#self").click() : live() ] ].concat(S.me ? [ [ "أبقِ صورتي السابقة", mine, "s" ] ] : FO ? [] : [ [ "رجوع", () => look("back"), "s" ] ]));
  IDFACE.boot().catch(() => {});
 }
 
@@ -417,11 +422,10 @@ function dress(c, at) {
   paint('<div class="sp"></div><h1 class="c">نجهّز صورتك</h1><p class="c">لحظات قليلة.</p>', []);
   let r = null;
   try {
-   r = await IDPIC.make(c, 22e3, at);
+   r = await IDPIC.make(c, at);
   } catch (e) {
    console.warn("portrait:", e && e.message);
   }
-  IDPIC.free();
   if (!r) {
    S.miss++;
    return S.miss > 1 ? frame(c) : selfie("لم يظهر وجهك واضحاً. واجه الكاميرا وفي ضوءٍ جيّد، بلا خوذةٍ ولا نظّارة.", S.file);
@@ -434,7 +438,7 @@ function dress(c, at) {
 
 function mine() {
  S.step = 2;
- paint('<h1 class="c">هكذا يراك المطعم والليدر</h1><img class="me" alt="صورتك" src="' + S.me.big + '"><p class="c" style="margin-top:16px">هل وجهك واضح؟ إن لم تعجبك الصورة فأعدها.</p><div id="er"></div>', [ [ FO ? "أرسل صورتي" : "هذه صورتي، التالي", FO ? sendFace : confirmStep, FO ? "g" : "", "go" ], [ "أعد التصوير", () => S.file ? selfie("", true) : live(), "s" ] ]);
+ paint('<h1 class="c">' + (OFC ? "صورتك في حسابك" : "هكذا يراك المطعم والليدر") + '</h1><img class="me" alt="صورتك" src="' + S.me.big + '"><p class="c" style="margin-top:16px">هل وجهك واضح؟ إن لم تعجبك الصورة فأعدها.</p><div id="er"></div>', [ [ FO ? "أرسل صورتي" : "هذه صورتي، التالي", FO ? sendFace : confirmStep, FO ? "g" : "", "go" ], [ "أعد التصوير", () => S.file ? selfie("", true) : live(), "s" ] ]);
 }
 
 function frame(src) {
@@ -586,7 +590,7 @@ function confirmStep(err) {
  if (typeof err !== "string") err = "";
  const r = S.r, ok = !!(r && r.ok), old = ok && r.exp && r.exp < (new Date).toISOString().slice(0, 10), nr = S.nm && S.nm.full || "", whole = !!(S.nm && S.nm.whole);
  ocrOff();
- paint("<h1>راجع معلوماتك ثمّ " + (REG ? "سجّل" : "أرسل") + "</h1><p>" + (ok && whole ? "قرأها هاتفك من البطاقة. صحّح اسمك إن كان فيه حرفٌ خطأ." : "أكمل ما لم يستطع هاتفك قراءته، كما هو في البطاقة.") + "</p>" + (S.me ? '<div class="fc"><img alt="صورتك" src="' + S.me.small + '"><div><b>صورتك في التطبيق</b><span>يعرفك بها المطعم والليدر.</span><button type="button" id="re">أعد تصويرها</button></div></div>' : "") + '<label class="f" for="nm">الاسم الثلاثيّ كما في البطاقة</label>' + (S.strip ? '<div class="strip"><img alt="اسمك في البطاقة" src="' + S.strip + '"></div>' : '<div class="pic has"><img alt="" src="' + S.front.url + '"></div>') + '<input class="in tx" id="nm" style="margin-top:8px" autocomplete="off" maxlength="60" placeholder="اسمك واسم أبيك وجدّك" value="' + esc(S.typedName !== undefined ? S.typedName : nr) + '">' + '<label class="f" for="nid">الرقم الوطنيّ</label><input class="in" id="nid" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="0000 0000 0000" value="' + esc(grp(S.typed || r && r.nid || "")) + '"' + (ok ? " readonly" : "") + ">" + (ok ? '<div class="n g">تاريخ الميلاد: ' + dmy(r.dob) + (MALE[r.sex] ? " · " + MALE[r.sex] : "") + (r.exp ? "<br>البطاقة صالحة حتى: " + dmy(r.exp) : "") + "</div>" : r && r.nid ? '<div class="n w">هذا الرقم تخمينٌ من الصورة. قارنه رقماً رقماً بالبطاقة.</div>' : '<div class="n w">لم يستطع هاتفك التأكّد من الرقم. اكتبه من وجه البطاقة: 12 رقماً.</div>') + (REG && P.shift ? '<div class="n g">شفتك: ' + esc(P.shift) + "</div>" : "") + (old ? '<div class="n w">بطاقتك منتهية الصلاحيّة. نقبلها الآن، وجدّدها حين تستطيع.</div>' : "") + '<label class="ck"><input type="checkbox" id="ok"><span>' + (S.me ? "هذه هويّتي وصورتي أنا، وأوافق أن تحفظهما الشركة في سجلّي وأن تظهر صورتي واسمي للمطاعم والليدرز في التطبيق." : "هذه هويّتي أنا، وأوافق أن تحفظها الشركة في سجلّي.") + '</span></label><div id="er">' + (err ? '<div class="n r">' + esc(err) + "</div>" : "") + "</div>", [ [ REG ? "تسجيل حسابي" : "إرسال هويّتي", send, "g", "go" ], [ ok ? "أعد تصوير الظهر" : "أعد تصوير الظهر ليُقرأ وحده", () => shot("back"), "s" ] ]);
+ paint("<h1>راجع معلوماتك" + (OFC ? "" : " ثمّ " + (REG ? "سجّل" : "أرسل")) + "</h1><p>" + (ok && whole ? "قرأها هاتفك من البطاقة. صحّح اسمك إن كان فيه حرفٌ خطأ." : "أكمل ما لم يستطع هاتفك قراءته، كما هو في البطاقة.") + "</p>" + (S.me ? '<div class="fc"><img alt="صورتك" src="' + S.me.small + '"><div><b>' + (OFC ? "صورتك في حسابك" : "صورتك في التطبيق") + "</b><span>" + (OFC ? "تقارنها الإدارة ببطاقتك." : "يعرفك بها المطعم والليدر.") + '</span><button type="button" id="re">أعد تصويرها</button></div></div>' : "") + '<label class="f" for="nm">الاسم الثلاثيّ كما في البطاقة</label>' + (S.strip ? '<div class="strip"><img alt="اسمك في البطاقة" src="' + S.strip + '"></div>' : '<div class="pic has"><img alt="" src="' + S.front.url + '"></div>') + '<input class="in tx" id="nm" style="margin-top:8px" autocomplete="off" maxlength="60" placeholder="اسمك واسم أبيك وجدّك" value="' + esc(S.typedName !== undefined ? S.typedName : nr) + '">' + '<label class="f" for="nid">الرقم الوطنيّ</label><input class="in" id="nid" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="0000 0000 0000" value="' + esc(grp(S.typed || r && r.nid || "")) + '"' + (ok ? " readonly" : "") + ">" + (ok ? '<div class="n g">تاريخ الميلاد: ' + dmy(r.dob) + (MALE[r.sex] ? " · " + MALE[r.sex] : "") + (r.exp ? "<br>البطاقة صالحة حتى: " + dmy(r.exp) : "") + "</div>" : r && r.nid ? '<div class="n w">هذا الرقم تخمينٌ من الصورة. قارنه رقماً رقماً بالبطاقة.</div>' : '<div class="n w">لم يستطع هاتفك التأكّد من الرقم. اكتبه من وجه البطاقة: 12 رقماً.</div>') + (REG && P.shift ? '<div class="n g">شفتك: ' + esc(P.shift) + "</div>" : "") + (old ? '<div class="n w">بطاقتك منتهية الصلاحيّة. نقبلها الآن، وجدّدها حين تستطيع.</div>' : "") + '<label class="ck"><input type="checkbox" id="ok"><span>' + (OFC ? "هذه هويّتي وصورتي أنا، وأوافق أن تحفظهما الشركة في سجلّ حسابي وأن يُكتب اسمي في كلّ وصلٍ أوقّعه." : S.me ? "هذه هويّتي وصورتي أنا، وأوافق أن تحفظهما الشركة في سجلّي وأن تظهر صورتي واسمي للمطاعم والليدرز في التطبيق." : "هذه هويّتي أنا، وأوافق أن تحفظها الشركة في سجلّي.") + '</span></label><div id="er">' + (err ? '<div class="n r">' + esc(err) + "</div>" : "") + "</div>", [ [ OFC ? "متابعة" : REG ? "تسجيل حسابي" : "إرسال هويّتي", send, "g", "go" ], [ ok ? "أعد تصوير الظهر" : "أعد تصوير الظهر ليُقرأ وحده", () => shot("back"), "s" ] ]);
  if (S.me) $("#re").onclick = () => selfie("", S.file);
  $("#nm").oninput = () => {
   S.typedName = $("#nm").value;
@@ -641,8 +645,7 @@ async function sendFace() {
  const [j] = await post({
   action: "face",
   me: S.me.big,
-  mes: S.me.small,
-  mbg: S.me.bg
+  mes: S.me.small
  });
  $("#x").disabled = false;
  b.disabled = false;
@@ -672,6 +675,24 @@ async function send() {
  if (!nid) return er("الرقم الوطنيّ 12 رقماً. راجعه من وجه البطاقة.");
  if (!$("#ok").checked) return er("أشّر على الموافقة أوّلاً.");
  if (!P) return er("افتح هذه الصفحة من تطبيق الكابتن.");
+ if (OFC) {
+  if (!S.me) return selfie("صوّر وجهك أوّلاً.");
+  S.sent = true;
+  camOff();
+  ocrOff();
+  return P.done({
+   consent: true,
+   nid: nid,
+   l1: ok ? r.l1 : "",
+   l2: ok ? r.l2 : "",
+   front: S.front.url,
+   back: S.back.url,
+   me: S.me.big,
+   mes: S.me.small,
+   nm: nm,
+   nr: S.nm && S.nm.full || ""
+  });
+ }
  const b = $("#go");
  b.disabled = true;
  b.textContent = REG ? "جارٍ تسجيلك…" : "جارٍ الإرسال…";
@@ -687,8 +708,7 @@ async function send() {
   face: S.face || "",
   ...S.me ? {
    me: S.me.big,
-   mes: S.me.small,
-   mbg: S.me.bg
+   mes: S.me.small
   } : {},
   nm: nm,
   nr: S.nm && S.nm.full || "",
@@ -722,14 +742,14 @@ $("#x").onclick = () => {
   camOff();
   return P.close();
  }
- if (!S.sent && S.front && !confirm(REG ? "لم يكتمل تسجيلك بعد. هل تخرج؟" : "لم تُرسل هويّتك بعد. هل تخرج؟")) return;
+ if (!S.sent && S.front && !confirm(REG || OFC ? "لم يكتمل تسجيلك بعد. هل تخرج؟" : "لم تُرسل هويّتك بعد. هل تخرج؟")) return;
  camOff();
  P.close();
 };
 
 if (P && P.later) $("#x").textContent = "لاحقاً";
 
-FO ? selfie(P.why || "") : shot("front", P ? "" : "افتح هذه الصفحة من تطبيق الكابتن.");
+FO ? selfie(P.why || "") : shot("front", P ? P.why || "" : "افتح هذه الصفحة من تطبيق الكابتن.");
 </script>
 </body>
 </html>
