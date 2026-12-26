@@ -34,7 +34,7 @@
  } catch (_) {}
 })();
 
-const CURRENT_APP_VERSION = "34.93-NahlaForgot";
+const CURRENT_APP_VERSION = "34.94-NahlaOps";
 
 window.APP_VERSION = CURRENT_APP_VERSION;
 
@@ -731,6 +731,7 @@ select.inp-clay{appearance:none;-webkit-appearance:none;cursor:pointer;
 
 #mnBtn{position:relative;} #mnBtn i{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#FFC53D;border:2px solid var(--royal);display:none;} #mnBtn.al i{display:block;}
 .stop{display:flex;align-items:center;gap:12px;margin-top:13px;background:#FDECEC;border:1px solid var(--bad);border-radius:var(--r);padding:12px 14px;}
+.stop.q{background:#fff;border-color:var(--line);} .stop.q div{color:var(--ink,#1b2436);} .stop.q button{background:var(--bg2);color:var(--ink,#1b2436);border:1px solid var(--line);}
 .stop div{flex:1;font-size:.86rem;font-weight:800;color:var(--bad-dp);line-height:1.6;} .stop button{border:0;background:var(--bad-dp);color:#fff;border-radius:11px;min-height:44px;padding:0 18px;font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;}
 .stats.two{grid-template-columns:1fr 1fr;}
 .radar{overflow:hidden;} .rad-tog{flex-wrap:wrap;} #effLine{flex-basis:100%;text-align:center;margin-top:0!important;}
@@ -982,6 +983,8 @@ window.__SND = {
   <div class="wrap">
     
     <div class="stop" id="salStop" style="display:none"><div id="salStopT"></div><button type="button" onclick="openPg('pgPay')">سدّد</button></div>
+    
+    <div class="stop q" id="opsStop" style="display:none"><div id="opsStopT"></div><button type="button" onclick="openPg('pgOps')">التفاصيل</button></div>
     <div class="radar off" id="radar">
       <div class="radar-c">
         <div class="rw"></div><div class="rw"></div><div class="rw"></div>
@@ -1012,6 +1015,7 @@ window.__SND = {
       <button type="button" class="mn-r" id="mrEarn" onclick="openPg('pgEarn')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></svg><span>مستحقّاتي</span><b></b></button>
       <button type="button" class="mn-r" id="mrPay" onclick="openPg('pgPay')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/></svg><span>مدفوعاتي للمنفذ</span><b></b></button>
       <button type="button" class="mn-r" id="mrFd" onclick="openFd()"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v9h16v-9"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7S9 2 6.5 3.5 8 7 12 7zM12 7s3-5 5.5-3.500S16 7 12 7z"/></svg><span>لك عند الشركة</span><b></b></button>
+      <button type="button" class="mn-r" id="mrOps" style="display:none" onclick="openPg('pgOps')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h3"/></svg><span>العمولة التشغيليّة</span><b></b></button>
       <button type="button" class="mn-r" id="mrIns" onclick="openPg('pgIns')"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>التأمين</span><b></b></button>
       <button type="button" class="mn-r" id="mrDay" onclick="openLedger()"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>سجلّ رحلات اليوم</span><b></b></button>
       <div class="mn-g">حسابي</div>
@@ -1075,6 +1079,18 @@ window.__SND = {
 <div id="pgPlan" class="pg dn">
   <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>نظام راتبي</h2></div>
   <div id="plBody"></div>
+</div>
+
+
+<div id="pgOps" class="pg dn">
+  <div class="pg-h"><button type="button" class="pg-x" onclick="pgBack()" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button><h2>العمولة التشغيليّة</h2></div>
+  <div class="big">
+    <div class="big-l">عليك الآن</div>
+    <div class="big-v" id="opV"></div>
+    <div class="goal-bar"><div class="goal-fill" id="opBar" style="width:0%"></div></div>
+    <div class="big-s" id="opT" style="font-weight:800"></div>
+  </div>
+  <div id="opBody"></div>
 </div>
 
 
@@ -6155,7 +6171,8 @@ function pgRe_() {
   pgEarn: paintEarn,
   pgPay: paintPay,
   pgRate: paintRate,
-  pgPlan: paintPlan
+  pgPlan: paintPlan,
+  pgOps: paintOps
  }[window.PG && PG.cur];
  if (f) f();
 }
@@ -6169,6 +6186,8 @@ PG_ON.pgRate = () => {
  paintRate();
  salMy();
 };
+
+PG_ON.pgOps = () => paintOps();
 
 PG_ON.pgIns = () => paintInsurance();
 
@@ -6635,9 +6654,54 @@ function paintRate() {
  pgHtml("rtDay", kv("معدل القبول", rate + "%") + kv("طلباتٌ رفضتها", salN(rejToday)));
 }
 
+let _ops = 0, _opsPaid = "", _opsLim = 5e3, _opsFee = 1e3, _opsCfg = false;
+
+function opsRed_() {
+ return _ops >= _opsLim - _opsFee;
+}
+
+function opsSet_(l) {
+ _ops = Math.max(0, Math.round(Number(l && l.debt_ops) || 0));
+ _opsPaid = l && l.ops_paid_at || "";
+ if (_ops > 0 && !_opsCfg) {
+  _opsCfg = true;
+  Promise.all([ "limit", "fee" ].map(k => get(ref(db, "system_settings/ops_fee/" + k)))).then(q => {
+   const a = Number(q[0].val()), b = Number(q[1].val());
+   if (a > 0) _opsLim = a;
+   if (b > 0) _opsFee = b;
+   opsPaint_();
+  }).catch(() => {
+   _opsCfg = false;
+  });
+ }
+ opsPaint_();
+}
+
+function opsPaint_() {
+ const e = document.getElementById("opsStop");
+ if (!e) return;
+ e.style.display = _ops > 0 ? "" : "none";
+ e.className = opsRed_() ? "stop" : "stop q";
+ document.getElementById("opsStopT").innerText = _ops >= _opsLim ? "عليك عمولة تشغيليّة " + salN(_ops) + " د.ع. توقّفت الطلبات الجديدة عنك حتى تسدّدها عند الإدارة." : opsRed_() ? "عليك عمولة تشغيليّة " + salN(_ops) + " د.ع. سدّدها اليوم عند الإدارة حتى لا تتوقّف طلباتك." : "العمولة التشغيليّة: عليك " + salN(_ops) + " د.ع.";
+ try {
+  mnDot_();
+ } catch (_) {}
+ if (window.PG && PG.cur === "pgOps") paintOps();
+}
+
+function paintOps() {
+ const v = document.getElementById("opV"), b = document.getElementById("opBar"), red = opsRed_();
+ v.innerText = salN(_ops) + " د.ع";
+ v.className = "big-v " + (red ? "c-bd" : _ops ? "" : "c-ok");
+ b.style.width = Math.min(100, Math.round(_ops * 100 / _opsLim)) + "%";
+ b.style.background = "var(--" + (red ? "bad" : "ok") + ")";
+ pgTxt("opT", !_ops ? "لا شيء عليك." : _ops >= _opsLim ? "وصلت الحدّ: لا تصلك طلباتٌ جديدة حتى تسدّد." : "عند " + salN(_opsLim) + " تتوقّف الطلبات الجديدة عنك حتى تسدّد.");
+ pgHtml("opBody", '<div class="set">' + kv("في اليوم", salN(_opsFee) + " د.ع") + kv("مكان التسديد", "عند الإدارة") + (_opsPaid ? kv("آخر تسديد", esc(fdD_(Date.parse(_opsPaid)))) : "") + '<div class="set-h" style="margin-top:6px;line-height:1.9">سدّد أيّ مبلغٍ منها متى شئت، ويصلك تأكيد التسديد في محادثة الإدارة.</div></div>');
+}
+
 function mnDot_() {
  const st = salState(), i = insState(_insCfg || {}, _insAcc, srvNow()).state;
- document.getElementById("mnBtn").classList.toggle("al", st.live && (salOwe_() >= st.c.warn || salDue_() > 0) || salPlanOn(st) && !planSeen_() || fdSum_(_fd, _fdPaid, Date.now()).tot > 0 || i === "blocked" || i === "overdue" || i === "due_today");
+ document.getElementById("mnBtn").classList.toggle("al", st.live && (salOwe_() >= st.c.warn || salDue_() > 0) || salPlanOn(st) && !planSeen_() || fdSum_(_fd, _fdPaid, Date.now()).tot > 0 || i === "blocked" || i === "overdue" || i === "due_today" || opsRed_());
 }
 
 window.paintMenu = function() {
@@ -6673,6 +6737,8 @@ window.paintMenu = function() {
  const fd = fdSum_(_fd, _fdPaid, Date.now());
  pgShow("mrFd", fd.show);
  if (fd.show) v("mrFd", salN(fd.tot), "c-ok");
+ pgShow("mrOps", _ops > 0 || !!_opsPaid);
+ v("mrOps", _ops ? "عليك " + salN(_ops) : "لا شيء عليك", _ops ? opsRed_() ? "c-bd" : "c-wn" : "c-ok");
  const s = insState(_insCfg || {}, _insAcc, srvNow()), on = s.state !== "off" && s.state !== "none";
  pgShow("mrIns", on);
  if (on) v("mrIns", {
@@ -8741,7 +8807,14 @@ function startListeners() {
  listen(() => ref(db, `ledgers/drivers/${drv.phone}`), s => {
   try {
    ofShow_((s.val() || {}).debt_ops);
-  } catch (_) {}
+   opsSet_(s.val() || {});
+  } catch (e) {
+   try {
+    track("ops_fail", {
+     reason: String(e && e.message || e).slice(0, 60)
+    });
+   } catch (_) {}
+  }
   const l = s.val() || {};
   lifetime = Math.max(0, Number(l.completed_orders || 0));
   debtNow = Number(l.debt || 0);
