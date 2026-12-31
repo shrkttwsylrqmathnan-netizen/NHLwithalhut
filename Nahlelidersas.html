@@ -1421,6 +1421,8 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
   </div>
 
   <div class="wrap">
+    
+    <div class="anBar" style="display:none"></div>
 
     
     <div class="hof reveal" id="hofBox" style="animation-delay:.02s">
@@ -1495,6 +1497,7 @@ body.itt-on #fbSt{bottom:calc(222px + env(safe-area-inset-bottom));}
       <div class="rfx-sum" id="rfSum"></div>
     </div>
     <div id="eveCard" style="display:none;margin:8px 10px 0"></div>
+    <div class="anBar" style="display:none"></div>
     <div id="pzBar" style="display:none;margin:8px 10px 0;padding:11px 14px;border-radius:12px;background:#eef4ff;border:1px solid #b9cdf5;color:#1f4f8f;font-weight:800;font-size:.86rem;line-height:1.6"></div>
     <div id="emgBar" style="display:none;margin:8px 10px 0;padding:11px 14px;border-radius:12px;background:#fff4e5;border:1px solid #f6c77d;color:#8a4b00;font-weight:800;font-size:.86rem;line-height:1.6">🆘 وضع الطوارئ مفعّل: التوزيع وإنهاء الطلبات آليّان الآن. لا تعيين ولا إنهاء من اللوحة — تابعوا المحادثات والتأمين واتّصلوا بكباتن المساء.</div>
     <div id="greenBar" style="display:none;margin:8px 10px 0"></div>
@@ -2874,6 +2877,12 @@ function attachDataListeners() {
   window._ra = snap.val() || null;
   try {
    paintPz();
+  } catch (_) {}
+ });
+ listen("system_settings/staff_notice", snap => {
+  window._an = snap.val() || null;
+  try {
+   paintAn();
   } catch (_) {}
  });
  listen("ledgers/drivers", snap => {
@@ -5412,6 +5421,34 @@ function paintEve() {
 }
 
 let _pzT = null;
+
+let _anT = null;
+
+function anLeft(ms) {
+ const t = Math.max(0, Math.ceil(ms / 1e3)), z = n => String(n).padStart(2, "0"), h = Math.floor(t / 3600);
+ return (h ? h + ":" : "") + z(Math.floor(t / 60) % 60) + ":" + z(t % 60);
+}
+
+function paintAn() {
+ clearTimeout(_anT);
+ const a = window._an, now = Date.now(), u = a ? Number(a.until) || 0 : 0, off = a ? Number(a.off) || u : 0, on = !!(a && a.txt && off > now), run = on && u > now, red = on && u - now < 6e5;
+ document.querySelectorAll(".anBar").forEach(b => {
+  if (!on) {
+   b.style.display = "none";
+   b.dataset.k = "";
+   return;
+  }
+  const k = String(a.txt) + "|" + (run ? 1 : 0) + (red ? 1 : 0);
+  if (b.dataset.k !== k) {
+   b.dataset.k = k;
+   b.style.cssText = "display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:10px;padding:13px 16px;border-radius:14px;" + (red ? "background:#fdecec;border:1px solid #efa5a5;color:#8f1d1d" : "background:#fff7e3;border:1px solid #efcb74;color:#5f4200");
+   b.innerHTML = '<div style="flex:1;min-width:190px"><div style="font-size:.76rem;font-weight:700;opacity:.8;margin-bottom:3px">تعميم من الإدارة</div><div style="font-size:.95rem;font-weight:800;line-height:1.7">' + esc(a.txt) + "</div></div>" + (run ? '<div style="text-align:center"><div style="font-size:.74rem;font-weight:700;opacity:.8">الوقت الباقي</div><div class="anN" dir="ltr" style="font-size:1.75rem;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums"></div></div>' : '<div style="font-size:.95rem;font-weight:900">' + esc(a.end || "حان الموعد") + "</div>");
+  }
+  const n = b.querySelector(".anN");
+  if (n) n.textContent = anLeft(u - now);
+ });
+ if (on) _anT = setTimeout(paintAn, run ? 1e3 - now % 1e3 + 10 : Math.min(off - now + 500, 6e4));
+}
 
 function paintPz() {
  const b = document.getElementById("pzBar");
