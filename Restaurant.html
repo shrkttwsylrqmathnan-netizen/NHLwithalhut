@@ -990,6 +990,8 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
   "طلب آخر ينتظر بعده": "داواکارییەکی تر لە دوایدا چاوەڕێیە",
   "طلبات الشهر": "داواکارییەکانی مانگ",
   "العمولة (د.ع)": "کۆمیسیۆن (د.ع)",
+  "الاشتراك (د.ع)": "بەشداریی مانگانە (د.ع)",
+  "اشتراك وعمولة (د.ع)": "بەشداری و کۆمیسیۆن (د.ع)",
   "نظام الدفع": "سیستەمی پارەدان",
   "طابعة الكاشير — جسر نحلة والفحص": "چاپکەری کاشێر — پردی نحلة و پشکنین",
   "سياسة الخصوصية": "سیاسەتی تایبەتمەندی",
@@ -4001,7 +4003,7 @@ window.nahlaOpen = window.nahlaOpen || function(what, id) {
                     </div>
                     <div class="stat-divider"></div>
                     <div class="stat-item">
-                        <span class="stat-label">العمولة (د.ع)</span>
+                        <span class="stat-label" id="statUnpaidL">العمولة (د.ع)</span>
                         <span class="stat-value text-danger" id="statUnpaid">0</span>
                     </div>
                     <div class="stat-divider"></div>
@@ -12984,6 +12986,13 @@ function rebuildOrderLists() {
  if (window.currentLedgerData) {
   document.getElementById("statMonthOrders").innerText = (window.currentLedgerData.completed_orders || 0) + globalLiveCount;
   document.getElementById("statUnpaid").innerText = (parseFloat(window.currentLedgerData.debt) || 0) + globalLiveDebt;
+  {
+   const d0 = parseFloat(window.currentLedgerData.debt) || 0, s0 = Math.min(d0, Number((window.currentLedgerData.sub || {}).a) || 0), tl = s0 <= 0 ? "العمولة (د.ع)" : s0 >= d0 + globalLiveDebt ? "الاشتراك (د.ع)" : "اشتراك وعمولة (د.ع)", el0 = document.getElementById("statUnpaidL");
+   if (el0 && el0.dataset.t !== tl) {
+    el0.dataset.t = tl;
+    el0.innerText = tl;
+   }
+  }
  }
  try {
   advOnOrdersChanged();

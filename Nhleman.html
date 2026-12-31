@@ -2754,17 +2754,13 @@ body.th-o{--a-bg:#f7f7f7;--a-fill:#f4f4f4;--a-ink:#1a1a1a;--a-sub:#6f6f6f;--a-se
     <div id="pg-clearing" class="pg tab-p">
       <div class="pg-ttl">طلبات التصفير</div>
       <div class="arch-alert" style="margin-bottom:12px">
-        🧾 الليدر يرفع الطلب بعد استلامه المبلغ. القبول <b>يُعلّم الطلب فقط</b> —
-        ثم صفّر الدفتر بزرّ «صفّر الدين» بجواره، وهو الوحيد الذي يمسّ المال.
-        والمبلغ المعروض <b>حيٌّ من الدفتر</b> لا الرقم الذي كتبه الليدر.
+        الليدر يرفع الطلب بعد أن يقبض المبلغ. «اقبل واخصم» يطرح ما قبضه من دين المطعم فوراً بعد تأكيدك، وما اكتمل من طلباتٍ بعد القبض يبقى ديناً للمرّة القادمة.
       </div>
       <div id="clrList"></div>
 
       <div class="pg-ttl" style="margin-top:26px">استلام الاشتراكات</div>
       <div class="arch-alert" style="margin-bottom:12px">
-        📅 الاشتراك الشهري <b>ليس ديناً في الدفتر</b> — عمولته صفر بالطلب،
-        ويُحاسَب في تقريرك الشهري. فالتأكيد هنا <b>توثيقٌ لما قبضه الليدر</b>
-        لا تصفير. طابِق المبلغ بجدول الاشتراكات في بريد الإغلاق.
+        الاشتراك دينٌ على المطعم مثل عمولة الطلبات. حين تؤكّد ما قبضه الليدر ينزل من دينه، وإن قُبض جزءٌ بقي الباقي عليه.
       </div>
       <div id="subList"></div>
     </div>
@@ -4077,6 +4073,7 @@ function setupFB() {
     debt: ch.child("debt").val() || 0,
     completed_orders: Math.max(0, ch.child("completed_orders").val() || 0),
     balance: ch.child("balance").val() || 0,
+    sub: Number(ch.child("sub/a").val()) || 0,
     last_week_orders: (v => v === null || v === undefined ? null : Number(v) || 0)(ch.child("last_week_orders").val()),
     week_start: ch.child("week_start").val() || "",
     debt_ops: ch.child("debt_ops").val() || 0
@@ -5918,41 +5915,90 @@ window.clearShift = async function() {
  }, "إزالة الموعد", "أُزيل الموعد");
 };
 
-window.rstDebt = function(type, id, el, got) {
- const n = nP(id);
- const lM = type === "RES" ? liveLed.restaurants : liveLed.drivers;
- const full = lM?.[n]?.debt || 0;
- const part = got !== undefined && got !== null && isFinite(Number(got)) && Number(got) >= 0 && Number(got) < full;
- const debt = part ? Number(got) : full;
- const list = type === "RES" ? gD?.restaurants : gD?.drivers;
- const nm = list?.find(i => nP(i[2]) === n)?.[1] || id;
- if (!confirm(part ? `خصم ${debt.toLocaleString("ar-EG-u-nu-latn")} د.ع (المقبوض) من دين ${nm}؟\nالدين الآن ${full.toLocaleString("ar-EG-u-nu-latn")} — يبقى ${Math.max(0, Math.round(full - debt)).toLocaleString("ar-EG-u-nu-latn")} د.ع.` : `تصفير ديون ${nm} (${debt.toLocaleString("ar-EG-u-nu-latn")} د.ع)؟`)) return;
- if (el) {
-  el.disabled = true;
+const _rstBusy = {};
+
+const rstN = v => Math.round(Number(v) || 0).toLocaleString("ar-EG-u-nu-latn");
+
+const rstRead = path => Promise.race([ db.ref(path).once("value").then(s => s.val()), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 9e3)) ]);
+
+window.rstDebt = async function(type, id, el, got) {
+ const n = nP(id), res = type === "RES", kind = res ? "restaurants" : "drivers", key = kind + "/" + n;
+ if (!MP) {
+  toast("انتهت الجلسة. ادخل من جديد ثمّ أعد التصفير", "e");
+  return false;
  }
- const apiType = type === "RES" ? "RESTAURANT" : "DRIVER";
- fetch(API, {
-  method: "POST",
-  headers: {
-   "Content-Type": "text/plain"
-  },
-  body: JSON.stringify({
-   action: "RESET_DEBT",
-   type: apiType,
-   id: id,
-   seen: debt,
-   token: TOK,
-   pass: MP
-  })
- }).then(r => r.json()).then(d => {
-  if (d && d.success) {
-   const rem = Number(d.remaining) || 0;
-   toast(rem > 0 ? `تم التصفير ✅ — وبقي ${rem.toLocaleString("ar-EG-u-nu-latn")} د.ع من طلباتٍ اكتملت للتوّ` : "تم التصفير ✅");
-   logAudit("resetDebt", `تصفير ${type === "DRV" ? "كابتن" : "مطعم"}: ${nm} — ${debt} د.ع` + (rem > 0 ? ` (بقي ${rem})` : ""));
-  } else toast("فشل التصفير", "e");
- }).catch(() => toast("تم الإرسال")).finally(() => {
+ if (_rstBusy[key]) return false;
+ _rstBusy[key] = 1;
+ if (el) el.disabled = true;
+ try {
+  let full;
+  try {
+   full = Number(await rstRead("ledgers/" + key + "/debt")) || 0;
+  } catch (e) {
+   toast("تعذّرت قراءة الدَّين الآن. لم يُصفَّر شيء، أعد المحاولة", "e");
+   return false;
+  }
+  const g = got === undefined || got === null || got === "" ? NaN : Number(got), part = isFinite(g) && g >= 0 && g < full, debt = part ? g : full;
+  const nm = ((res ? gD?.restaurants : gD?.drivers) || []).find(i => nP(i[2]) === n)?.[1] || id;
+  const q = full <= 0 ? `لا دَين على ${nm} الآن. هل تُغلق الطلب؟` : part ? `خصم ${rstN(debt)} د.ع (المقبوض) من دين ${nm}؟\nالدَّين الآن ${rstN(full)}، ويبقى ${rstN(full - debt)} د.ع من طلباتٍ اكتملت بعد القبض أو لم تُدفع.` : `تصفير دين ${nm} كلّه (${rstN(debt)} د.ع)؟`;
+  if (!confirm(q)) return false;
+  const t0 = Date.now();
+  let d = null;
+  try {
+   d = await (await fetch(API, {
+    method: "POST",
+    headers: {
+     "Content-Type": "text/plain"
+    },
+    body: JSON.stringify({
+     action: "RESET_DEBT",
+     type: res ? "RESTAURANT" : "DRIVER",
+     id: id,
+     seen: debt,
+     token: TOK,
+     pass: MP
+    })
+   })).json();
+  } catch (e) {
+   let at = 0;
+   try {
+    await new Promise(z => setTimeout(z, 2500));
+    at = Date.parse(await rstRead("ledgers/reset_events/" + (res ? "RESTAURANT" : "DRIVER") + "/" + n)) || 0;
+   } catch (_) {}
+   if (at < t0 - 12e4) {
+    toast("انقطع الاتصال ولم يتأكّد التصفير. تحقّق من الدَّين ثمّ أعد المحاولة", "e");
+    return false;
+   }
+   d = {
+    success: true,
+    remaining: Math.max(0, full - debt)
+   };
+  }
+  if (!d || !d.success) {
+   toast("لم يُصفَّر: " + (d && d.msg || "رفض الخادم الطلب"), "e");
+   return false;
+  }
+  const rem = Number(d.remaining) || 0;
+  toast(debt > 0 ? `خُصم ${rstN(debt)} د.ع من ${esc(nm)} ✅` + (rem > 0 ? ` وبقي ${rstN(rem)} د.ع من طلباتٍ اكتملت بعد القبض` : " ولم يبقَ عليه شيء") : "أُغلق الطلب، ولا دَين عليه");
+  logAudit("resetDebt", `تصفير ${res ? "مطعم" : "كابتن"}: ${nm} — ${debt} د.ع` + (rem > 0 ? ` (بقي ${rem})` : ""));
+  return true;
+ } finally {
+  delete _rstBusy[key];
   if (el) el.disabled = false;
- });
+ }
+};
+
+window.clrAccept = async function(phone, el) {
+ const r = clrReqs[phone] || {}, got = r.received !== undefined && r.received !== null && isFinite(Number(r.received)) ? Number(r.received) : undefined;
+ if (!await rstDebt("RES", phone, el, got)) return;
+ if ((r.status || "pending") !== "pending") return;
+ const w = (clrReqs[phone] || {}).ts === r.ts ? db.ref("clearing_requests/" + phone).update({
+  status: "approved",
+  decided_at: (new Date).toISOString(),
+  decided_by: "admin"
+ }) : Promise.resolve();
+ w.catch(() => {});
+ logAudit("clearingDecision", "قبول طلب تصفير: " + (r.name || phone) + " — " + (Number(r.debt_at_request) || 0) + " د.ع · رفعه " + (r.byName || r.by || "?"));
 };
 
 let _map = null, _drvMk = {}, _resMk = {}, _rtLn = {}, _focusOrd = null, _focusPair = {
@@ -10310,7 +10356,8 @@ function a3Res(item) {
   area: item[R.AREA] || "",
   cm: a3Cl(cDisp(String(item[R.COMM] || "")).text),
   orders: l.completed_orders || 0,
-  debt: l.debt || 0
+  debt: l.debt || 0,
+  sub: Math.min(Number(l.sub) || 0, l.debt || 0)
  };
 }
 
@@ -10346,7 +10393,7 @@ function a3ResB(n) {
   parts: [ {
    ic: "payments",
    n: "المال",
-   info: [ [ "عمولة مستحقّة", `<b class="${x.debt > 0 ? "g-rd" : ""}">${a3N(x.debt)} د.ع</b>` ], [ "طلبات منجزة", a3N(x.orders) ], [ "عمولته", esc(x.cm) ], [ "حسابه", un ? un.own === UN_SELF ? "عندنا" : "عند " + esc(unName(un.own)) : "" ] ],
+   info: [ [ "مستحقٌّ عليه", `<b class="${x.debt > 0 ? "g-rd" : ""}">${a3N(x.debt)} د.ع</b>` ], [ "منه اشتراك", x.sub > 0 ? a3N(x.sub) + " د.ع" : "" ], [ "طلبات منذ آخر تصفير", a3N(x.orders) ], [ "عمولته", esc(x.cm) ], [ "حسابه", un ? un.own === UN_SELF ? "عندنا" : "عند " + esc(unName(un.own)) : "" ] ],
    acts: [ [ "payments", "تصفير العمولة", `rstDebt('RES','${pj}',this)`, "g" ] ]
   }, {
    ic: "pause_circle",
@@ -14424,7 +14471,7 @@ function renderClearing() {
   const distLine = r.kanz ? '<div style="margin-top:4px;font-size:.74rem;font-weight:700;color:' + (r.dist === null ? "var(--ink3,#4B5563)" : r.dist <= 150 ? "var(--jade,#05A357)" : "#b45309") + '">📍 ' + (r.dist === null ? "سُجّل بلا موقع" : r.dist <= 150 ? "سُجّل عند المطعم (" + Math.round(r.dist) + " م)" : "سُجّل على بعد " + (r.dist < 1e3 ? Math.round(r.dist) + " م" : Math.round(r.dist / 100) / 10 + " كم") + " من المطعم") + "</div>" : "";
   const drift = r.claimed && r.debt !== r.claimed ? '<div style="margin-top:8px;font-size:.74rem;color:var(--fire-d,#ea580c);font-weight:700">' + "⚠️ تغيّر الدين منذ الطلب: " + r.claimed.toLocaleString("ar-EG-u-nu-latn") + " ← " + r.debt.toLocaleString("ar-EG-u-nu-latn") + " د.ع</div>" : "";
   const cardStyle = "margin-bottom:10px;padding:16px;background:var(--base,#fff);border:1px solid var(--line,rgba(138,83,0,.1));border-radius:var(--r4,16px);box-shadow:var(--sh-xs,0 1px 3px rgba(10,22,40,.08))" + (st === "approved" ? ";border-color:var(--jade,#05A357);background:var(--jade-l,#e6faf3)" : "");
-  return '<div style="' + cardStyle + '">' + '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">' + '<div style="flex:1;min-width:170px">' + '<div style="font-size:.95rem;font-weight:900;margin-bottom:3px">' + esc(r.name) + "</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563)">' + esc(r.phone) + " · " + r.orders.toLocaleString("ar-EG-u-nu-latn") + " طلب</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563);margin-top:4px">رفعه: ' + esc(r.by) + " · " + esc(String(r.ts).slice(0, 16).replace("T", " ")) + "</div>" + "</div>" + '<div style="text-align:left">' + '<div style="font-size:1.15rem;font-weight:900;color:var(--rose,#ef4444)">' + r.debt.toLocaleString("ar-EG-u-nu-latn") + "</div>" + '<div style="font-size:.68rem;color:var(--ink4,#9CA3AF)">د.ع · الدين الآن</div>' + "</div>" + "</div>" + (r.note ? '<div style="margin-top:9px;padding:9px 11px;background:var(--base3,#f1f5f9);border-radius:8px;font-size:.79rem;color:var(--ink2,#1f2937);line-height:1.7">' + esc(r.note) + "</div>" : "") + gotLine + distLine + drift + '<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + badge + '<div style="flex:1"></div>' + (st === "pending" ? "<button onclick=\"clrDecide('" + ej(r.phone) + "','approved',this)\" style=\"background:var(--jade,#05A357);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:104px\">قبول</button>" + "<button onclick=\"clrDecide('" + ej(r.phone) + "','rejected',this)\" style=\"background:var(--base3,#f1f5f9);color:var(--ink2,#1f2937);border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:104px\">رفض</button>" : "") + (st === "approved" ? "<button onclick=\"rstDebt('RES','" + ej(r.phone) + "',this" + (r.got !== null ? "," + r.got : "") + ')" style="background:var(--rose,#ef4444);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:.85rem;font-weight:900;cursor:pointer;min-height:46px;min-width:130px;box-shadow:0 4px 14px rgba(239,68,68,.3)">' + (r.got !== null && r.got < r.debt ? "💵 اخصم المقبوض (" + Math.round(r.got).toLocaleString("ar-EG-u-nu-latn") + ")" : "💵 صفّر الدين الآن") + "</button>" : "") + "</div>" + "</div>";
+  return '<div style="' + cardStyle + '">' + '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">' + '<div style="flex:1;min-width:170px">' + '<div style="font-size:.95rem;font-weight:900;margin-bottom:3px">' + esc(r.name) + "</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563)">' + esc(r.phone) + " · " + r.orders.toLocaleString("ar-EG-u-nu-latn") + " طلب</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563);margin-top:4px">رفعه: ' + esc(r.by) + " · " + esc(String(r.ts).slice(0, 16).replace("T", " ")) + "</div>" + "</div>" + '<div style="text-align:left">' + '<div style="font-size:1.15rem;font-weight:900;color:var(--rose,#ef4444)">' + r.debt.toLocaleString("ar-EG-u-nu-latn") + "</div>" + '<div style="font-size:.68rem;color:var(--ink4,#9CA3AF)">د.ع · الدين الآن</div>' + "</div>" + "</div>" + (r.note ? '<div style="margin-top:9px;padding:9px 11px;background:var(--base3,#f1f5f9);border-radius:8px;font-size:.79rem;color:var(--ink2,#1f2937);line-height:1.7">' + esc(r.note) + "</div>" : "") + gotLine + distLine + drift + '<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + badge + '<div style="flex:1"></div>' + (st === "pending" ? "<button onclick=\"clrAccept('" + ej(r.phone) + '\',this)" style="background:var(--jade,#059669);color:#fff;border:none;border-radius:10px;padding:12px 14px;font-size:.84rem;font-weight:900;cursor:pointer;min-height:44px">' + (r.got !== null && r.got < r.debt ? "اقبل واخصم " + Math.round(r.got).toLocaleString("ar-EG-u-nu-latn") : "اقبل وصفّر الدَّين") + "</button>" + "<button onclick=\"clrDecide('" + ej(r.phone) + "','rejected',this)\" style=\"background:var(--base3,#f1f5f9);color:var(--ink2,#1f2937);border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:84px\">رفض</button>" : "") + (st === "approved" ? "<button onclick=\"clrAccept('" + ej(r.phone) + '\',this)" style="background:var(--rose,#ef4444);color:#fff;border:none;border-radius:10px;padding:12px 22px;font-size:.85rem;font-weight:900;cursor:pointer;min-height:46px;min-width:130px;box-shadow:0 4px 14px rgba(239,68,68,.3)">' + (r.got !== null && r.got < r.debt ? "💵 اخصم المقبوض (" + Math.round(r.got).toLocaleString("ar-EG-u-nu-latn") + ")" : "💵 صفّر الدين الآن") + "</button>" : "") + "</div>" + "</div>";
  }).join("");
 }
 
@@ -14905,8 +14952,8 @@ function renderSubs() {
  box.innerHTML = rows.map(function(r) {
   const st = r.status;
   const badge = st === "approved" ? '<span style="background:var(--jade-l,#e6faf3);color:var(--jade,#05A357);padding:5px 11px;border-radius:8px;font-size:.72rem;font-weight:800">مؤكَّد</span>' : st === "rejected" ? '<span style="background:var(--rose-l,#fef2f2);color:var(--rose,#ef4444);padding:5px 11px;border-radius:8px;font-size:.72rem;font-weight:800">مرفوض</span>' : '<span style="background:var(--amber-l,#fffbeb);color:#b45309;padding:5px 11px;border-radius:8px;font-size:.72rem;font-weight:800">جديد</span>';
-  const gap = r.declared && r.amount !== r.declared ? '<div style="margin-top:8px;font-size:.74rem;color:var(--fire-d,#ea580c);font-weight:700">' + "⚠️ أقلّ من المعلن: قُبض " + r.amount.toLocaleString("ar-EG-u-nu-latn") + " من " + r.declared.toLocaleString("ar-EG-u-nu-latn") + " د.ع" + " — راجع نشاطه في جدول الاشتراكات ببريد الإغلاق</div>" : "";
-  return '<div style="margin-bottom:10px;padding:16px;background:var(--base,#fff);border:1px solid var(--line,rgba(138,83,0,.1));border-radius:var(--r4,16px);box-shadow:var(--sh-xs,0 1px 3px rgba(10,22,40,.08))">' + '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">' + '<div style="flex:1;min-width:170px">' + '<div style="font-size:.95rem;font-weight:900;margin-bottom:3px">' + esc(r.name) + "</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563)">' + esc(r.phone) + " · اشتراك " + esc(subMonLabel(r.month)) + "</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563);margin-top:4px">سجّله: ' + esc(r.by) + " · " + esc(String(r.ts).slice(0, 16).replace("T", " ")) + "</div>" + "</div>" + '<div style="text-align:left">' + '<div style="font-size:1.15rem;font-weight:900;color:var(--violet,#7c3aed)">' + r.amount.toLocaleString("ar-EG-u-nu-latn") + "</div>" + '<div style="font-size:.68rem;color:var(--ink4,#9CA3AF)">د.ع · قُبض</div>' + "</div>" + "</div>" + (r.note ? '<div style="margin-top:9px;padding:9px 11px;background:var(--base3,#f1f5f9);border-radius:8px;font-size:.79rem;color:var(--ink2,#1f2937);line-height:1.7">' + esc(r.note) + "</div>" : "") + gap + '<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + badge + '<div style="flex:1"></div>' + (st === "pending" ? "<button onclick=\"subDecide('" + ej(r.month) + "','" + ej(r.phone) + "','approved',this)\" style=\"background:var(--jade,#05A357);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:104px\">تأكيد الاستلام</button>" + "<button onclick=\"subDecide('" + ej(r.month) + "','" + ej(r.phone) + "','rejected',this)\" style=\"background:var(--base3,#f1f5f9);color:var(--ink2,#1f2937);border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:104px\">رفض</button>" : "") + "</div>" + "</div>";
+  const gap = r.declared && r.amount !== r.declared ? '<div style="margin-top:8px;font-size:.74rem;color:var(--fire-d,#ea580c);font-weight:700">' + "أقلّ من المستحقّ: قُبض " + r.amount.toLocaleString("ar-EG-u-nu-latn") + " من " + r.declared.toLocaleString("ar-EG-u-nu-latn") + " د.ع" + " — راجع نشاطه في جدول الاشتراكات ببريد الإغلاق</div>" : "";
+  return '<div style="margin-bottom:10px;padding:16px;background:var(--base,#fff);border:1px solid var(--line,rgba(138,83,0,.1));border-radius:var(--r4,16px);box-shadow:var(--sh-xs,0 1px 3px rgba(10,22,40,.08))">' + '<div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">' + '<div style="flex:1;min-width:170px">' + '<div style="font-size:.95rem;font-weight:900;margin-bottom:3px">' + esc(r.name) + "</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563)">' + esc(String(r.phone).replace(/_2$/, "")) + " · " + (/_2$/.test(r.phone) ? "باقي " : "") + "اشتراك " + esc(subMonLabel(r.month)) + "</div>" + '<div style="font-size:.74rem;color:var(--ink3,#4B5563);margin-top:4px">سجّله: ' + esc(r.by) + " · " + esc(String(r.ts).slice(0, 16).replace("T", " ")) + "</div>" + "</div>" + '<div style="text-align:left">' + '<div style="font-size:1.15rem;font-weight:900;color:var(--violet,#7c3aed)">' + r.amount.toLocaleString("ar-EG-u-nu-latn") + "</div>" + '<div style="font-size:.68rem;color:var(--ink4,#9CA3AF)">د.ع · قُبض</div>' + "</div>" + "</div>" + (r.note ? '<div style="margin-top:9px;padding:9px 11px;background:var(--base3,#f1f5f9);border-radius:8px;font-size:.79rem;color:var(--ink2,#1f2937);line-height:1.7">' + esc(r.note) + "</div>" : "") + gap + '<div style="margin-top:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + badge + '<div style="flex:1"></div>' + (st === "pending" ? "<button onclick=\"subDecide('" + ej(r.month) + "','" + ej(r.phone) + "','approved',this)\" style=\"background:var(--jade,#05A357);color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:104px\">اقبل واخصم</button>" + "<button onclick=\"subDecide('" + ej(r.month) + "','" + ej(r.phone) + "','rejected',this)\" style=\"background:var(--base3,#f1f5f9);color:var(--ink2,#1f2937);border:none;border-radius:10px;padding:11px 20px;font-size:.82rem;font-weight:800;cursor:pointer;min-height:42px;min-width:84px\">رفض</button>" : "") + "</div>" + "</div>";
  }).join("");
 }
 
