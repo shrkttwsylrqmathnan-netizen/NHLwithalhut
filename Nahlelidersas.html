@@ -2445,6 +2445,9 @@ window.doLogout = async function() {
  } catch (e) {}
  fbL.forEach(({ref: ref, cb: cb}) => ref.off("value", cb));
  fbL = [];
+ try {
+  _flForget();
+ } catch (_) {}
  sessionStorage.clear();
  STOKEN = "";
  location.reload();
@@ -2712,9 +2715,9 @@ function listen(path, cb) {
  try {
   if (_flTake(cb)) return;
  } catch (_) {}
- const ref = db.ref(path);
+ const ref = typeof path === "string" ? db.ref(path) : path.q();
  const cancel = async err => {
-  console.warn("🔒 رُفضت قراءة " + path + ":", err && err.message);
+  console.warn("🔒 رُفضت قراءة " + (path.n || path) + ":", err && err.message);
   _healTries++;
   authBanner(true, "⚠️ تعذّر تحميل البيانات — الأرقام المعروضة غير صحيحة. جارٍ إعادة الاتصال…");
   const ok = await healAuth();
@@ -2824,7 +2827,13 @@ function attachDataListeners() {
    _eveKick();
   } catch (_) {}
  };
- listen("drivers_locations", _locCb);
+ let _flSd = false;
+ try {
+  _flSd = _flSeedBoot(_locCb);
+ } catch (e) {
+  console.warn("🪶 seed:", e && e.message);
+ }
+ if (!_flSd) listen("drivers_locations", _locCb);
  listen("ops_eve/now", snap => {
   window._eveNow = snap.val() || null;
   try {
@@ -3590,10 +3599,27 @@ function cpFind() {
  };
 }
 
+let _cpT = null;
+
+function cpFresh(q, L) {
+ clearTimeout(_cpT);
+ _cpT = setTimeout(() => {
+  try {
+   if (L.length) _flMany(L, cpPaint); else if (q.length > 2 && _flOn && _flNow() - _flBaseAt > 12e4) {
+    const w = _flFull();
+    if (w) w.then(cpPaint);
+   }
+  } catch (e) {
+   console.warn("cpFresh:", e && e.message);
+  }
+ }, 400);
+}
+
 function cpPaint() {
  const m = document.getElementById("cpModal"), l = document.getElementById("cpList");
  if (!m || !l || !m.classList.contains("open")) return;
  const {q: q, L: L} = cpFind();
+ cpFresh(q, L.slice(0, q ? 40 : 20));
  if (!L.length) {
   l.innerHTML = '<div class="bc-none">' + (q ? "لا كابتن بهذا الاسم أو الرقم" : "لم يفتح أيّ كابتن تطبيقه اليوم. ابحث بالاسم أو الرقم.") + "</div>";
   return;
@@ -5877,6 +5903,11 @@ function _uiBackToList() {
  _ccCtxSig = "";
  _ccRenderedKeys = new Set;
  try {
+  _ccOneSet(null);
+ } catch (e) {
+  console.warn("ccOne:", e && e.message);
+ }
+ try {
   ntStop();
  } catch (e) {}
  const p = document.getElementById("ccPanel");
@@ -6242,37 +6273,139 @@ function _ccSlaChip(c) {
  return `<span class="cc-sla ${cls}">⏱ ${txt}</span>`;
 }
 
+const CC_WIN_MS = 48 * 36e5;
+
+let _ccWinD = {}, _ccOldD = {}, _ccOne = null, _ccT0 = 0, _ccOff = 0, _ccOldP = null, _ccOldAt = 0, _ccOldT = null;
+
+function _ccMix() {
+ _ccChats = Object.assign({}, _ccOldD, _ccOne && _ccOne.v ? {
+  [_ccOne.p]: _ccOne.v
+ } : null, _ccWinD);
+}
+
+function _ccWinQ() {
+ _ccT0 = Date.now() + _ccOff - CC_WIN_MS;
+ return db.ref("driver_chats").orderByChild("last_msg_at").startAt(_ccT0);
+}
+
+function _ccOneSet(p) {
+ if (_ccOne && _ccOne.p === p) return;
+ if (_ccOne) {
+  const o = _ccOne;
+  _ccOne = null;
+  clearTimeout(o.t);
+  try {
+   o.ref.off("value", o.cb);
+  } catch (e) {
+   console.warn("ccOne:", e && e.message);
+  }
+  fbL = fbL.filter(l => l.cb !== o.cb);
+  if (o.v) _ccOldD[o.p] = o.v;
+  _ccMix();
+ }
+ if (!p || _ccWinD[p]) return;
+ const o = {
+  p: p,
+  v: _ccOldD[p] || null,
+  ok: !!_ccOldD[p],
+  ref: db.ref("driver_chats/" + p)
+ };
+ const paint = () => {
+  if (_ccOne !== o || _ccActive !== p) return;
+  const c = _ccChats[p] || {};
+  document.getElementById("ccTitle").textContent = "🛵 " + (c.driver_name || dN(p) || "كابتن");
+  renderThread();
+  renderCtx();
+ };
+ const ready = () => {
+  if (o.ok) return;
+  o.ok = true;
+  _ccRenderedKeys = new Set;
+  const m = document.getElementById("ctMsgs");
+  if (m) m.innerHTML = "";
+  if (_ccOne === o && _ccActive === p) renderThread(true);
+ };
+ o.cb = s => {
+  if (_ccOne !== o) return;
+  o.v = s.val();
+  if (!o.v) delete _ccOldD[p];
+  _ccMix();
+  ready();
+  paint();
+  renderChatList();
+ };
+ _ccOne = o;
+ fbL.push({
+  ref: o.ref,
+  cb: o.cb
+ });
+ o.t = setTimeout(ready, 6e3);
+ o.ref.on("value", o.cb, err => {
+  console.warn("ccOne:", err && err.message);
+  ready();
+ });
+}
+
+const _ccLoading = p => !!(_ccOne && _ccOne.p === p && !_ccOne.ok);
+
+function _ccOldLoad() {
+ if (_ccOldP || _ccOldAt || !_ccT0) return;
+ _ccOldP = db.ref("driver_chats").orderByChild("last_msg_at").endAt(_ccT0 - 1).once("value").then(s => {
+  _ccOldP = null;
+  _ccOldAt = Date.now();
+  _ccOldD = Object.assign({}, _ccOldD, s.val() || {});
+  _ccMix();
+  _ccListSig = "";
+  renderChatList();
+ }, e => {
+  _ccOldP = null;
+  console.warn("ccOld:", e && e.message);
+  toast("تعذّر تحميل المحادثات الأقدم", "e");
+  _ccListSig = "";
+  renderChatList();
+ });
+ _ccListSig = "";
+ renderChatList();
+}
+
+window.ccOldLoad = _ccOldLoad;
+
+function _ccOldRow() {
+ if (_ccOldAt) return "";
+ return _ccOldP ? '<div class="cc-empty" style="padding:16px">جارٍ تحميل المحادثات الأقدم…</div>' : '<button class="bc-btn" onclick="ccOldLoad()">اعرض المحادثات الأقدم من يومين</button>';
+}
+
+const _ccWinCb = snap => {
+ _ccWinD = snap.val() || {};
+ if (_ccOne && _ccWinD[_ccOne.p]) _ccOneSet(null);
+ _ccMix();
+ _ccOnChats();
+};
+
+function _ccBind() {
+ _visOff(_ccWinCb);
+ listen({
+  n: "driver_chats",
+  q: _ccWinQ
+ }, _ccWinCb);
+}
+
 function startChatCenter() {
  if (_ccStarted) return;
  _ccStarted = true;
  document.getElementById("chatFab").style.display = canDo("message") ? "flex" : "none";
- listen("driver_chats", snap => {
-  _ccChats = snap.val() || {};
-  let totalUnread = 0;
-  Object.values(_ccChats).forEach(c => {
-   totalUnread += Number(c && c.unread_leader || 0);
-  });
-  const b = document.getElementById("chatFabBdg");
-  b.textContent = totalUnread;
-  b.classList.toggle("on", totalUnread > 0);
-  if (totalUnread > _ccPrevUnread) {
-   const last = Object.values(_ccChats).sort((a, b2) => (b2.last_msg_at || 0) - (a.last_msg_at || 0))[0];
-   const viewing = last && _ccActive && nP(last.driver_phone || "") === nP(_ccActive) && document.hasFocus();
-   if (!viewing) _ccBeep();
-   if (!viewing && last && last.last_from === "driver") {
-    const nm = esc(last.driver_name || "كابتن"), tx = esc(String(last.last_msg || "").slice(0, 40));
-    toast(`💬 ${nm}: ${tx}`);
-    _ccNotify(`💬 ${last.driver_name || "كابتن"}`, String(last.last_msg || ""));
+ _ccBind();
+ try {
+  db.ref(".info/serverTimeOffset").on("value", s => {
+   const o = Number(s.val()) || 0;
+   if (Math.abs(o - _ccOff) > 36e5) {
+    _ccOff = o;
+    _ccBind();
    }
-  }
-  _ccPrevUnread = totalUnread;
-  renderChatList();
-  _aiEscUpdate("d");
-  if (_ccActive) {
-   renderThread();
-   renderCtx();
-  }
- });
+  });
+ } catch (e) {
+  console.warn("ccOff:", e && e.message);
+ }
  setInterval(() => {
   const cc = document.getElementById("chatCenter");
   if (cc && cc.classList.contains("open") && !_ccActive) {
@@ -6280,6 +6413,33 @@ function startChatCenter() {
    renderChatList();
   }
  }, 6e4);
+}
+
+function _ccOnChats() {
+ let totalUnread = 0;
+ Object.values(_ccChats).forEach(c => {
+  totalUnread += Number(c && c.unread_leader || 0);
+ });
+ const b = document.getElementById("chatFabBdg");
+ b.textContent = totalUnread;
+ b.classList.toggle("on", totalUnread > 0);
+ if (totalUnread > _ccPrevUnread) {
+  const last = Object.values(_ccChats).sort((a, b2) => (b2.last_msg_at || 0) - (a.last_msg_at || 0))[0];
+  const viewing = last && _ccActive && nP(last.driver_phone || "") === nP(_ccActive) && document.hasFocus();
+  if (!viewing) _ccBeep();
+  if (!viewing && last && last.last_from === "driver") {
+   const nm = esc(last.driver_name || "كابتن"), tx = esc(String(last.last_msg || "").slice(0, 40));
+   toast(`💬 ${nm}: ${tx}`);
+   _ccNotify(`💬 ${last.driver_name || "كابتن"}`, String(last.last_msg || ""));
+  }
+ }
+ _ccPrevUnread = totalUnread;
+ renderChatList();
+ _aiEscUpdate("d");
+ if (_ccActive) {
+  renderThread();
+  renderCtx();
+ }
 }
 
 window.ccSetSort = function() {
@@ -6296,12 +6456,15 @@ window.ccSetSort = function() {
 window.ccSetFilter = function(f) {
  _ccFilter = f;
  document.querySelectorAll("#chatCenter .cc-f").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+ if (f === "all" || f === "closed") _ccOldLoad();
  _ccListSig = "";
  renderChatList();
 };
 
 window.ccSetSearch = function(v) {
  _ccSearch = String(v || "").trim().toLowerCase();
+ clearTimeout(_ccOldT);
+ if (_ccSearch.length > 1) _ccOldT = setTimeout(_ccOldLoad, 500);
  document.getElementById("ccSearchX").style.display = _ccSearch ? "block" : "none";
  _ccListSig = "";
  renderChatList();
@@ -6421,7 +6584,7 @@ function renderChatList() {
  });
  [ "inbox", "open", "mine", "others", "all", "closed" ].forEach(k => {
   const n = document.getElementById("fn" + k.charAt(0).toUpperCase() + k.slice(1));
-  if (n) n.textContent = cnt[k];
+  if (n) n.textContent = cnt[k] + ((k === "all" || k === "closed") && !_ccOldAt ? "+" : "");
  });
  const arr = all.filter(c => _ccPassFilter(c) && _ccMatch(c)).sort((a, b) => {
   const ea = _ccAiEsc(a), eb = _ccAiEsc(b);
@@ -6449,6 +6612,7 @@ function renderChatList() {
    h += `<div class="cc-conv${et ? " cc-esc" : ""}" onclick="openThread('${ej(c.phone)}')">\n        <div class="cc-av" style="${on ? "box-shadow:0 0 0 2.5px #86efac" : ""}">${drvAvatar(c.phone) || "🛵"}</div>\n        <div style="min-width:0">\n          <div class="cc-nm">${esc(c.driver_name || "كابتن")}</div>\n          <div class="cc-lm">${_ccLastWho(c)}${esc(c.last_msg || "...")}</div>\n          ${_ccStChip(c)}${_ccSlaChip(c)}\n          ${et ? _escCard(et, c.ai_esc_sum, "أحالها رفيقك في العمل") : ""}\n        </div>\n        <div class="cc-meta"><div class="cc-tm">${t}</div>${ub > 0 ? `<div class="cc-ub">${ub}</div>` : ""}</div>\n      </div>`;
   });
  }
+ h += _ccOldRow();
  if (h === _ccListSig) return;
  _ccListSig = h;
  el.innerHTML = h;
@@ -7370,6 +7534,11 @@ window.openThread = function(phone) {
  _ccWinStart = null;
  _ccNewWhileUp = 0;
  _ccUnreadAt = Number(c.unread_leader || 0);
+ try {
+  _ccOneSet(phone);
+ } catch (e) {
+  console.warn("ccOne:", e && e.message);
+ }
  renderThread(true);
  requestAnimationFrame(() => {
   if (_ccActive !== phone) return;
@@ -7425,6 +7594,12 @@ function renderThread(force) {
  const c = _ccChats[_ccActive] || {};
  const zone = document.getElementById("ccClaimZone"), msgs = document.getElementById("ctMsgs");
  const me = nP(EMP_PHONE);
+ if (_ccLoading(_ccActive)) {
+  zone.innerHTML = "";
+  msgs.innerHTML = '<div class="cc-empty">جارٍ فتح المحادثة…</div>';
+  _ccSetComposer(false, "جارٍ فتح المحادثة…");
+  return;
+ }
  if (c.status === "claimed" && nP(c.claimed_by) === me) {
   zone.innerHTML = `<button class="ct-claim" style="background:linear-gradient(135deg,#64748b,#475569);box-shadow:none" onclick="closeConversation()">🔒 إغلاق المحادثة</button>`;
   _ccSetComposer(true);
@@ -11181,6 +11356,187 @@ let _flMiss = {};
 
 const _flNeed = new Set, _flOneP = new Map;
 
+const FL_BASE_MS = 432e5, FL_BACK_MS = 21e5, FL_ROW_MS = 3e5, FL_ROW_MAX = 40;
+
+const FL_DROP = /^(lat|lng|web_at|sess|.*token.*)$/i;
+
+let _flSeed = false, _flBaseAt = 0, _flSeenAt = 0;
+
+const _flRowAt = {};
+
+const _flNow = () => Date.now() + _flSrvOff;
+
+function _flKey() {
+ let p = "";
+ try {
+  p = firebase.app().options.projectId || "";
+ } catch (_) {}
+ return "fl_base1_" + p;
+}
+
+function _flForget() {
+ _flBaseAt = 0;
+ _flSeenAt = 0;
+ try {
+  localStorage.removeItem(_flKey());
+ } catch (_) {}
+}
+
+function _flSave() {
+ if (!_flOn || !_flBaseAt || !Object.keys(drvLocs).length) return;
+ try {
+  const d = {};
+  Object.keys(drvLocs).forEach(p => {
+   const s = drvLocs[p];
+   if (!s || typeof s !== "object") return;
+   const o = d[p] = {};
+   Object.keys(s).forEach(k => {
+    if (!FL_DROP.test(k)) o[k] = s[k];
+   });
+  });
+  localStorage.setItem(_flKey(), JSON.stringify({
+   v: 1,
+   u: nP(EMP_PHONE),
+   f: _flBaseAt,
+   a: _flSeenAt,
+   o: _flSrvOff,
+   d: d
+  }));
+ } catch (e) {
+  console.warn("🪶 save:", e && e.message);
+  try {
+   localStorage.removeItem(_flKey());
+  } catch (_) {}
+ }
+}
+
+function _flLoad() {
+ try {
+  const j = JSON.parse(localStorage.getItem(_flKey()) || "null");
+  if (!j) return null;
+  const now = Date.now() + (Number(j.o) || 0);
+  if (j.v === 1 && j.u && j.u === nP(EMP_PHONE) && j.f > 0 && j.a >= j.f && j.a <= now + 6e4 && now - j.f < FL_BASE_MS && j.d && typeof j.d === "object" && Object.keys(j.d).length) return j;
+  localStorage.removeItem(_flKey());
+ } catch (e) {
+  console.warn("🪶 load:", e && e.message);
+  try {
+   localStorage.removeItem(_flKey());
+  } catch (_) {}
+ }
+ return null;
+}
+
+function _flSeedBoot(cb) {
+ if (_flLocCb) return false;
+ const j = _flLoad();
+ if (!j) return false;
+ Object.keys(j.d).forEach(p => {
+  const o = j.d[p];
+  if (o && o.status === "active") o.status = "inactive";
+ });
+ _flSeed = true;
+ _flBaseAt = j.f;
+ _flSeenAt = j.a;
+ cb({
+  val: () => j.d
+ });
+ _locLastEvAt = 0;
+ try {
+  const v = document.getElementById("vDrv");
+  if (v) v.textContent = "…";
+ } catch (_) {}
+ return true;
+}
+
+function _flUnseed() {
+ if (!_flSeed || _flOn) return;
+ _flSeed = false;
+ _flBaseAt = 0;
+ _flSeenAt = 0;
+ if (!fbL.some(l => l.cb === _flLocCb)) listen("drivers_locations", _flLocCb);
+}
+
+function _flDoneFull() {
+ const now = Date.now();
+ _flFullAt = now;
+ _flVisAcc = 0;
+ _flVisSince = document.visibilityState !== "hidden" ? now : 0;
+ _flMiss = {};
+ _flNeed.clear();
+}
+
+function _flRefresh() {
+ if (_flFullP || document.visibilityState === "hidden") return _flFullP;
+ const at = _flNow();
+ if (!_flBaseAt || !_flSeenAt || at - _flBaseAt >= FL_BASE_MS || at < _flSeenAt - 6e4) return _flFull();
+ _flFullP = db.ref("drivers_locations").orderByChild("last_update").startAt(new Date(_flSeenAt - FL_BACK_MS).toISOString()).once("value").then(s => {
+  _flFullP = null;
+  if (!_flOn) return;
+  const v = s.val() || {};
+  Object.keys(v).forEach(p => {
+   if (v[p] && typeof v[p] === "object") drvLocs[p] = v[p];
+  });
+  _flSeenAt = at;
+  _flDoneFull();
+  _flLocCb({
+   val: () => drvLocs
+  });
+  _flSave();
+ }, e => {
+  _flFullP = null;
+  _flFullFail = Date.now();
+  console.warn("🪶 fleet delta:", e && e.message);
+ });
+ return _flFullP;
+}
+
+const _flActQ = () => db.ref("drivers_locations").orderByChild("status").equalTo("active");
+
+const _flActCb = snap => {
+ if (!_flOn) return;
+ const v = snap.val() || {};
+ Object.keys(v).forEach(p => {
+  if (v[p] && typeof v[p] === "object") drvLocs[p] = v[p];
+ });
+ Object.keys(drvLocs).forEach(p => {
+  const o = drvLocs[p];
+  if (o && o.status === "active" && !v[p]) o.status = "inactive";
+ });
+ _flMiss = {};
+ _flLocCb({
+  val: () => drvLocs
+ });
+};
+
+function _flMany(list, after) {
+ if (!_flOn) return;
+ const now = Date.now(), L = (list || []).filter(p => /^7\d{9}$/.test(p) && !(now - (_flRowAt[p] || 0) < FL_ROW_MS)).slice(0, FL_ROW_MAX);
+ if (!L.length) return;
+ L.forEach(p => {
+  _flRowAt[p] = now;
+ });
+ Promise.all(L.map(p => db.ref("drivers_locations/" + p).once("value").then(s => {
+  if (!_flOn) return 0;
+  const v = s.val();
+  if (v === null) delete drvLocs[p]; else if (typeof v === "object") drvLocs[p] = v;
+  return 1;
+ }, e => {
+  _flRowAt[p] = 0;
+  console.warn("🪶 row:", e && e.message);
+  return 0;
+ }))).then(r => {
+  if (!_flOn || !r.some(Boolean)) return;
+  _flLocCb({
+   val: () => drvLocs
+  });
+  try {
+   after();
+  } catch (e) {
+   console.warn("🪶 rows:", e && e.message);
+  }
+ });
+}
+
 const _flCb = snap => {
  if (!_flOn) return;
  const v = snap.val(), now = Date.now();
@@ -11195,7 +11551,7 @@ const _flCb = snap => {
  if (stale) return;
  const fresh = at !== _flLastAt;
  _flLastAt = at;
- if (fbL.some(l => l.cb === _flLocCb)) return;
+ if (fbL.some(l => l.cb === _flActCb)) return;
  _flMerge(v.d && typeof v.d === "object" ? v.d : {}, fresh, now);
  _flLocCb({
   val: () => drvLocs
@@ -11218,6 +11574,7 @@ function _flBoot(locCb, presCb) {
   });
  } catch (_) {}
  _flFlag();
+ if (_flSeed) setTimeout(_flUnseed, 2e4);
 }
 
 function _flFlag() {
@@ -11228,7 +11585,9 @@ function _flFlag() {
  };
  ent.cb = s => {
   try {
-   _flMode(s.val() === true);
+   const on = s.val() === true;
+   _flMode(on);
+   if (!on) _flUnseed();
   } catch (e) {
    console.warn("🛰️ fleet mode:", e && e.message);
   }
@@ -11237,6 +11596,7 @@ function _flFlag() {
  ref.on("value", ent.cb, err => {
   console.warn("🛰️ fleet_live_panels:", err && err.message);
   fbL = fbL.filter(l => l !== ent);
+  _flUnseed();
   setTimeout(_flFlag, 12e4);
  });
 }
@@ -11262,10 +11622,19 @@ function _flMode(on) {
   _flHidAt = vis ? 0 : now;
   _flVisSince = vis ? now : 0;
   _flVisAcc = 0;
-  if (live) _flFullAt = now; else {
+  if (live) {
+   _flFullAt = now;
+   _flBaseAt = _flSeenAt = _flNow();
+   setTimeout(_flSave, 3e3);
+  } else {
    _flFullAt = 0;
-   _flFull();
+   if (!_flSeed) {
+    _flBaseAt = 0;
+    _flSeenAt = 0;
+   }
+   _flRefresh();
   }
+  _flSeed = false;
   _visOff(_flLocCb);
   _visOff(_flPresCb);
   _flSync();
@@ -11277,6 +11646,7 @@ function _flMode(on) {
    _flTickT = null;
   }
   _visOff(_flCb);
+  _visOff(_flActCb);
   _visOff(_flLocCb);
   _visOff(_flPresCb);
   _visPaths = [ [ "drivers_locations", _flLocCb ], [ "drivers_presence", _flPresCb ] ];
@@ -11287,10 +11657,10 @@ function _flMode(on) {
  }
 }
 
-function _flWant(p, cb, on) {
+function _flWant(p, cb, on, q) {
  const has = fbL.some(l => l.cb === cb);
  if (on && !has) {
-  const ref = db.ref(p), ent = {
+  const ref = q ? q() : db.ref(p), ent = {
    ref: ref,
    cb: cb,
    fl: true
@@ -11313,7 +11683,7 @@ function _flSync() {
  if (!_flOn) return;
  const vis = document.visibilityState !== "hidden";
  _flWant("fleet_live", _flCb, vis && (!_flDenied || Date.now() - _flDenied > FL_DENY_MS));
- _flWant("drivers_locations", _flLocCb, vis && (isMapOpen || _flStale));
+ _flWant("drivers_locations", _flActCb, vis && (isMapOpen || _flStale), _flActQ);
  _flWant("drivers_presence", _flPresCb, vis);
 }
 
@@ -11392,9 +11762,10 @@ function _flOne(ph) {
 }
 
 function _flFresh(phone, after) {
- if (!_flOn || fbL.some(l => l.cb === _flLocCb)) return;
+ if (!_flOn) return;
  const p = nP(phone);
  if (!p) return;
+ if (fbL.some(l => l.cb === _flActCb) && (drvLocs[p] || {}).status === "active") return;
  _flOne(p).then(ch => {
   if (ch) {
    try {
@@ -11406,16 +11777,14 @@ function _flFresh(phone, after) {
 
 function _flFull() {
  if (_flFullP || document.visibilityState === "hidden") return _flFullP;
+ const at = _flNow();
  _flFullP = db.ref("drivers_locations").once("value").then(s => {
   _flFullP = null;
   if (!_flOn) return;
-  const now = Date.now();
-  _flFullAt = now;
-  _flVisAcc = 0;
-  _flVisSince = document.visibilityState !== "hidden" ? now : 0;
-  _flMiss = {};
-  _flNeed.clear();
+  _flBaseAt = _flSeenAt = at;
+  _flDoneFull();
   _flLocCb(s);
+  _flSave();
  }, e => {
   _flFullP = null;
   _flFullFail = Date.now();
@@ -11427,11 +11796,7 @@ function _flFull() {
 function _flTick() {
  if (!_flOn || document.visibilityState === "hidden") return;
  const now = Date.now();
- if (fbL.some(l => l.cb === _flLocCb)) {
-  _flFullAt = now;
-  _flVisAcc = 0;
-  _flVisSince = now;
- } else if (!_flFullP && now - _flFullFail > 12e4 && (!_flFullAt || _flVisAcc + (_flVisSince ? now - _flVisSince : 0) >= FL_FULL_MS)) _flFull();
+ if (!_flFullP && now - _flFullFail > 12e4 && (!_flFullAt || _flVisAcc + (_flVisSince ? now - _flVisSince : 0) >= FL_FULL_MS)) _flRefresh();
  if (!_flStale && _flAtSrv && _flConnAt && now - Math.max(_flConnAt, _flAttAt) > 6e4 && now + _flSrvOff - _flAtSrv > FL_STALE_MS) _flStale = true;
  _flSync();
  _flDrain();
@@ -11457,7 +11822,7 @@ document.addEventListener("visibilitychange", () => {
     if (el) el.textContent = "…";
    } catch (_) {}
   }
-  if (!_flFullAt || away >= FL_FULL_MS || _flVisAcc >= FL_FULL_MS) _flFull();
+  if (!_flFullAt || away >= FL_FULL_MS || _flVisAcc >= FL_FULL_MS) _flRefresh();
  }
  _flSync();
 });
