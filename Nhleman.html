@@ -757,6 +757,7 @@ body{background:var(--base2);}
   padding:3px;gap:2px;margin-bottom:8px;border:1px solid var(--line2);}
 .ctb{flex:1;text-align:center;padding:7px 4px;font-weight:800;color:var(--ink3);
   border-radius:8px;cursor:pointer;transition:all .18s;font-size:.67rem;user-select:none;}
+.cm-say{margin:-2px 0 11px;padding:9px 12px;border-radius:10px;background:#f1f5f9;color:var(--ink2,#334155);font-size:.84rem;font-weight:600;line-height:1.7}.cm-say.er{background:#fef2f2;color:#b91c1c}
 .ctb.on{background:#fff;color:var(--sky-d);box-shadow:var(--sh-xs);}
 .cb-box{background:var(--base2);border-radius:10px;padding:10px;
   margin-bottom:8px;border:1px solid var(--line2);}
@@ -2053,25 +2054,30 @@ body.th-o{--a-bg:#f7f7f7;--a-fill:#f4f4f4;--a-ink:#1a1a1a;--a-sub:#6f6f6f;--a-se
       <input type="text" id="eArea" class="fc" disabled style="margin-bottom:11px;background:#f1f5f9;color:#94a3b8;cursor:not-allowed" placeholder="المنطقة">
       <label class="el">⚙️ نظام العمولة</label>
       <div class="ct">
-        <div class="ctb on" id="ctbF" onclick="sCT('fixed')">💰 ثابت</div>
-        <div class="ctb" id="ctbS" onclick="sCT('split')">📊 مناصفة</div>
-        <div class="ctb" id="ctbM" onclick="sCT('monthly')">📅 شهري</div>
+        <div class="ctb on" id="ctbF" onclick="sCT('fixed')">لكلّ طلب</div>
+        <div class="ctb" id="ctbS" onclick="sCT('split')">مناصفة</div>
+        <div class="ctb" id="ctbM" onclick="sCT('monthly')">اشتراك شهريّ</div>
+        <div class="ctb" id="ctbX" onclick="sCT('x')">بلا عمولة</div>
       </div>
       <div id="cbF" class="cb-box">
         <label class="el" style="margin-bottom:3px">العمولة لكل طلب (د.ع)</label>
-        <input type="number" id="cF" class="fc" placeholder="2000" oninput="rCP()">
+        <input type="number" id="cF" class="fc" placeholder="500" oninput="rCP()">
       </div>
       <div id="cbS" class="cb-box" style="display:none">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
-          <div><label class="el" style="margin-bottom:3px">نصيب الكابتن (د.ع)</label><input type="number" id="cSD" class="fc" placeholder="1000" oninput="rCP()"></div>
-          <div><label class="el" style="margin-bottom:3px">نصيب المطعم (د.ع)</label><input type="number" id="cSR" class="fc" placeholder="1000" oninput="rCP()"></div>
+          <div><label class="el" style="margin-bottom:3px">نصيب الكابتن (د.ع)</label><input type="number" id="cSD" class="fc" placeholder="250" oninput="rCP()"></div>
+          <div><label class="el" style="margin-bottom:3px">نصيب المطعم (د.ع)</label><input type="number" id="cSR" class="fc" placeholder="250" oninput="rCP()"></div>
         </div>
       </div>
       <div id="cbM" class="cb-box" style="display:none">
         <label class="el" style="margin-bottom:3px">قيمة الاشتراك الشهري (د.ع)</label>
         <input type="number" id="cM" class="fc" placeholder="150000" oninput="rCP()">
       </div>
-      <div id="cPW" style="margin-bottom:9px;display:none"><span class="cm-prev" id="cPT">---</span></div>
+      <div id="cbX" class="cb-box" style="display:none">
+        <label class="el" style="margin-bottom:3px">لماذا بلا عمولة؟</label>
+        <input type="text" id="cX" class="fc" maxlength="120" placeholder="مثلاً: اتّفاقٌ خاصّ مع صاحب المطعم" oninput="rCP()">
+      </div>
+      <div id="cPW" class="cm-say" style="display:none"><span id="cPT"></span></div>
       <label class="el">نظام الدفع <span style="color:var(--ink4);font-weight:600">(للعرض فقط)</span></label>
       <select id="ePT" class="fc" disabled style="margin-bottom:11px;background:#f1f5f9;color:#94a3b8;cursor:not-allowed">
         <option value="المطعم يدفع">المطعم يدفع</option>
@@ -5921,7 +5927,7 @@ const rstN = v => Math.round(Number(v) || 0).toLocaleString("ar-EG-u-nu-latn");
 
 const rstRead = path => Promise.race([ db.ref(path).once("value").then(s => s.val()), new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 9e3)) ]);
 
-window.rstDebt = async function(type, id, el, got) {
+window.rstDebt = async function(type, id, el, got, by) {
  const n = nP(id), res = type === "RES", kind = res ? "restaurants" : "drivers", key = kind + "/" + n;
  if (!MP) {
   toast("انتهت الجلسة. ادخل من جديد ثمّ أعد التصفير", "e");
@@ -5955,6 +5961,7 @@ window.rstDebt = async function(type, id, el, got) {
      type: res ? "RESTAURANT" : "DRIVER",
      id: id,
      seen: debt,
+     by: String(by || "").slice(0, 60),
      token: TOK,
      pass: MP
     })
@@ -5990,7 +5997,7 @@ window.rstDebt = async function(type, id, el, got) {
 
 window.clrAccept = async function(phone, el) {
  const r = clrReqs[phone] || {}, got = r.received !== undefined && r.received !== null && isFinite(Number(r.received)) ? Number(r.received) : undefined;
- if (!await rstDebt("RES", phone, el, got)) return;
+ if (!await rstDebt("RES", phone, el, got, r.byName || r.by)) return;
  if ((r.status || "pending") !== "pending") return;
  const w = (clrReqs[phone] || {}).ts === r.ts ? db.ref("clearing_requests/" + phone).update({
   status: "approved",
@@ -6600,25 +6607,83 @@ window.toggleManualMap = function() {
 
 window.sCT = function(t) {
  eCT = t;
- [ "F", "S", "M" ].forEach(x => document.getElementById("ctb" + x)?.classList.toggle("on", x === t.charAt(0).toUpperCase()));
+ [ "F", "S", "M", "X" ].forEach(x => document.getElementById("ctb" + x)?.classList.toggle("on", x === t.charAt(0).toUpperCase()));
  document.getElementById("cbF").style.display = t === "fixed" ? "" : "none";
  document.getElementById("cbS").style.display = t === "split" ? "" : "none";
  document.getElementById("cbM").style.display = t === "monthly" ? "" : "none";
+ {
+  const x = document.getElementById("cbX");
+  if (x) x.style.display = t === "x" ? "" : "none";
+ }
  rCP();
 };
 
 window.rCP = function() {
- const v = rdCV();
- const w = document.getElementById("cPW"), t = document.getElementById("cPT");
- if (!v || v === "0") {
-  if (w) w.style.display = "none";
+ const v = rdCV(), w = document.getElementById("cPW"), t = document.getElementById("cPT");
+ if (!w || !t) return;
+ const c = cmCheck(v, eCT === "x" ? document.getElementById("cX").value : "");
+ if (!c.ok && c.k === "none" && eCT !== "x") {
+  w.style.display = "none";
   return;
  }
- if (w) w.style.display = "";
- if (t) t.textContent = cDisp(v).text;
+ w.style.display = "";
+ w.classList.toggle("er", !c.ok);
+ t.textContent = c.ok ? c.say : c.m;
 };
 
+const CMK = {
+ min: 50,
+ max: 5e3,
+ subMin: 5e3,
+ subMax: 1e6
+};
+
+function cmCheck(raw, ex) {
+ const N = n => Number(n).toLocaleString("en-US"), no = (k, m) => ({
+  ok: false,
+  k: k,
+  m: m
+ });
+ const s = String(raw == null ? "" : raw).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,٬]/g, "").trim(), e = String(ex || "").trim();
+ if (!s || s === "null" || /^(شهري\s*)?0*$/.test(s) || /^0+\/0+$/.test(s)) return e ? {
+  ok: true,
+  k: "ex",
+  say: "لا يُسجَّل عليه شيء عن طلباته. السبب: " + e
+ } : no("none", eCT === "x" ? "اكتب السبب. من غير سببٍ لا يُحفظ «بلا عمولة»." : "اكتب عمولة المطعم، أو اختر «بلا عمولة» واكتب السبب.");
+ let m = s.match(/^شهري\s*(\d+)$/);
+ if (m) {
+  const a = +m[1];
+  if (a < CMK.subMin) return no("bad", "اشتراكٌ شهريّ بمبلغ " + N(a) + " د.ع فقط. إن كان عن كلّ طلب فاختر «لكلّ طلب».");
+  if (a > CMK.subMax) return no("bad", "اشتراكٌ شهريّ بمبلغ " + N(a) + " د.ع أكبر من المعقول. راجع الأصفار.");
+  return {
+   ok: true,
+   k: "sub",
+   say: "يدفع المطعم " + N(a) + " د.ع كلّ شهر، مهما كان عدد طلباته."
+  };
+ }
+ const one = n => n > 0 && n < CMK.min ? "عمولةٌ قدرها " + N(n) + " د.ع للطلب. الأرجح أنّ صفراً نقص." : n > CMK.max ? N(n) + " د.ع عن كلّ طلب أكبر من المعقول. إن كان المبلغ للشهر كلّه فاختر «اشتراك شهريّ»." : "";
+ m = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+ if (m) {
+  const d = +m[1], r = +m[2], w = one(d) || one(r);
+  return w ? no("bad", w) : {
+   ok: true,
+   k: "split",
+   say: "عن كلّ طلب: يدفع الكابتن " + N(d) + " د.ع والمطعم " + N(r) + " د.ع."
+  };
+ }
+ if (!/^\d+$/.test(s)) return no("bad", "العمولة المكتوبة غير مفهومة. اكتبها رقماً فقط.");
+ const w = one(+s);
+ return w ? no("bad", w) : {
+  ok: true,
+  k: "per",
+  say: "يدفع المطعم " + N(+s) + " د.ع عن كلّ طلب. مئة طلبٍ = " + N(+s * 100) + " د.ع."
+ };
+}
+
+let _cv0 = null;
+
 function rdCV() {
+ if (eCT === "x") return "0";
  if (eCT === "fixed") return document.getElementById("cF").value.trim() || "0";
  if (eCT === "split") {
   const d = document.getElementById("cSD").value.trim(), r = document.getElementById("cSR").value.trim();
@@ -6630,6 +6695,10 @@ function rdCV() {
 
 function ldCV(cs) {
  const s = String(cs || "").toLowerCase().trim();
+ [ "cF", "cSD", "cSR", "cM", "cX" ].forEach(x => {
+  const e = document.getElementById(x);
+  if (e) e.value = "";
+ });
  if (s.includes("شهري")) {
   sCT("monthly");
   const m = s.match(/\d+/);
@@ -6641,9 +6710,10 @@ function ldCV(cs) {
   document.getElementById("cSR").value = p[1] || "";
  } else {
   sCT("fixed");
-  document.getElementById("cF").value = cs || "";
+  document.getElementById("cF").value = cs && s !== "0" ? cs : "";
  }
  rCP();
+ _cv0 = rdCV();
 }
 
 function bldPL(js) {
@@ -7131,7 +7201,22 @@ window.svEdit = async function() {
  const pwd = document.getElementById("ePW").value.trim();
  if (pwd) upd.password = pwd;
  if (eType === "RES") {
-  upd.comm = rdCV();
+  const cv = rdCV(), cx = eCT === "x" ? document.getElementById("cX").value.trim() : "";
+  if (cv !== _cv0 || cx || eCT === "x") {
+   const ck = cmCheck(cv, cx);
+   if (!ck.ok) {
+    btn.disabled = false;
+    btn.classList.remove("loading");
+    toast(ck.m, "e");
+    document.getElementById("cbF").parentElement.scrollIntoView({
+     block: "center",
+     behavior: "smooth"
+    });
+    return;
+   }
+   upd.comm = cv;
+   if (cx) upd.comm_ex = cx;
+  }
   upd.priceList = rdPL();
   const lat = parseFloat(document.getElementById("eLat").value), lng = parseFloat(document.getElementById("eLng").value);
   if (!isNaN(lat) && !isNaN(lng)) {
@@ -7172,6 +7257,16 @@ window.svEdit = async function() {
    })
   });
   const d = await r.json();
+  if (d && d.success && eType === "RES" && upd.comm !== undefined) {
+   _cv0 = upd.comm;
+   const q = nP(ePh);
+   if (upd.comm_ex) _cmEx[q] = 1; else delete _cmEx[q];
+   const jr = _jn.r.map[q];
+   if (jr) {
+    jr.cm = upd.comm;
+    joinPaint();
+   }
+  }
   if (d && d.success) {
    toast(photoSaved ? "تم الحفظ بنجاح ✅ — مع الصورة" : "تم الحفظ بنجاح ✅");
    logAudit("updateEntity", "تحديث " + (eType === "DRV" ? "كابتن" : "مطعم") + ": " + upd.name);
@@ -14851,10 +14946,20 @@ window.joinEdit = async function(k, p) {
  opEdit(JN[k].t, p);
 };
 
+const _cmEx = {};
+
 window.joinDo = async function(k, p, cmd) {
  const J = JN[k], S = _jn[k], x = S.map[p];
  if (!x || _jnBusy[k + p]) return;
  const nm = x.n || "0" + p, what = k === "d" ? "الكابتن" : "مطعم";
+ if (cmd === "ACCEPT" && k === "r") {
+  const ck = cmCheck(x.cm, "");
+  if (!ck.ok && !_cmEx[p]) {
+   toast("اضبط عمولته أوّلاً ثمّ وافق عليه. " + ck.m, "e");
+   await joinEdit(k, p);
+   return;
+  }
+ }
  if (cmd === "ACCEPT" && !confirm("الموافقة على " + what + " «" + nm + "»؟" + (k === "r" ? "\nالعمولة: " + joinComm(x.cm).replace(/&[a-z#0-9]+;/g, " ") + (Number(x.la) && Number(x.ln) ? "" : "\n⚠️ موقعه غير محدّد — لن تُوزَّع طلباته حتى تضبطه.") : "") + "\nيدخل ويبدأ العمل فوراً.")) return;
  if (!gD) {
   await loadData();
