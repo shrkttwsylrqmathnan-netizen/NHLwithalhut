@@ -5921,6 +5921,82 @@ window.clearShift = async function() {
  }, "إزالة الموعد", "أُزيل الموعد");
 };
 
+const RST_FREE = "بلا قبض (إعفاء أو تصحيح)";
+
+const rstNames = () => {
+ try {
+  const a = JSON.parse(localStorage.getItem("rst_by") || "[]");
+  return Array.isArray(a) ? a.filter(x => typeof x === "string" && x.trim()).slice(0, 6) : [];
+ } catch (_) {
+  return [];
+ }
+};
+
+function rstAsk(q) {
+ return new Promise(done => {
+  const w = document.createElement("div"), was = document.activeElement;
+  w.className = "mbg open";
+  w.id = "rstAskM";
+  w.innerHTML = '<div class="mcard" role="dialog" aria-modal="true" aria-labelledby="raT" style="max-width:420px"><h4 id="raT" style="font-weight:900;color:var(--ink);font-size:1.05rem;line-height:1.6;margin:0 0 14px;white-space:pre-line"></h4>' + '<label class="el" for="raN" style="font-size:.9rem;color:var(--ink2);margin-bottom:7px">من قبض المبلغ؟</label><input type="text" id="raN" class="fc" maxlength="40" autocomplete="off" placeholder="اكتب اسم الذي قبض">' + '<div id="raC" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:10px"></div>' + '<p id="raE" role="alert" style="display:none;color:#c81e1e;font-weight:800;font-size:.85rem;margin:10px 0 0"></p>' + '<div style="display:flex;gap:9px;margin-top:18px"><button type="button" id="raX" class="k-bt s" style="flex:1;height:46px">إلغاء</button><button type="button" id="raG" class="k-bt" style="flex:1.4;height:46px">صفّر الدَّين</button></div></div>';
+  const $ = i => w.querySelector("#" + i), inp = $("raN");
+  $("raT").textContent = q;
+  const end = v => {
+   document.removeEventListener("keydown", key, true);
+   w.remove();
+   try {
+    was && was.focus && was.focus();
+   } catch (_) {}
+   done(v);
+  };
+  const go = () => {
+   const v = inp.value.replace(/\s+/g, " ").trim();
+   if (v.length < 2 || !/[\u0621-\u064Aa-zA-Z]/.test(v)) {
+    $("raE").textContent = "اكتب اسم الذي قبض المبلغ، أو اختر «بلا قبض».";
+    $("raE").style.display = "block";
+    inp.focus();
+    return;
+   }
+   if (v !== RST_FREE) try {
+    localStorage.setItem("rst_by", JSON.stringify([ v ].concat(rstNames().filter(x => x !== v)).slice(0, 6)));
+   } catch (_) {}
+   end(v);
+  };
+  const key = e => {
+   if (e.key === "Escape") {
+    e.preventDefault();
+    end(null);
+   } else if (e.key === "Enter" && e.target === inp) {
+    e.preventDefault();
+    go();
+   }
+  };
+  rstNames().concat(RST_FREE).forEach(n => {
+   const b = document.createElement("button");
+   b.type = "button";
+   b.className = "k-bt s";
+   b.textContent = n;
+   b.onclick = () => {
+    inp.value = n;
+    $("raE").style.display = "none";
+    [ ...$("raC").children ].forEach(x => x.classList.toggle("s", x !== b));
+   };
+   $("raC").appendChild(b);
+  });
+  inp.oninput = () => {
+   [ ...$("raC").children ].forEach(x => x.classList.toggle("s", x.textContent !== inp.value.trim()));
+   $("raE").style.display = "none";
+  };
+  $("raX").onclick = () => end(null);
+  $("raG").onclick = go;
+  w.onclick = e => {
+   if (e.target === w) end(null);
+  };
+  document.addEventListener("keydown", key, true);
+  document.body.appendChild(w);
+  if (matchMedia("(hover:hover)").matches) inp.focus();
+ });
+}
+
 const _rstBusy = {};
 
 const rstN = v => Math.round(Number(v) || 0).toLocaleString("ar-EG-u-nu-latn");
@@ -5947,7 +6023,13 @@ window.rstDebt = async function(type, id, el, got, by) {
   const g = got === undefined || got === null || got === "" ? NaN : Number(got), part = isFinite(g) && g >= 0 && g < full, debt = part ? g : full;
   const nm = ((res ? gD?.restaurants : gD?.drivers) || []).find(i => nP(i[2]) === n)?.[1] || id;
   const q = full <= 0 ? `لا دَين على ${nm} الآن. هل تُغلق الطلب؟` : part ? `خصم ${rstN(debt)} د.ع (المقبوض) من دين ${nm}؟\nالدَّين الآن ${rstN(full)}، ويبقى ${rstN(full - debt)} د.ع من طلباتٍ اكتملت بعد القبض أو لم تُدفع.` : `تصفير دين ${nm} كلّه (${rstN(debt)} د.ع)؟`;
-  if (!confirm(q)) return false;
+  let who = String(by || "").trim();
+  if (who || debt <= 0) {
+   if (!confirm(q)) return false;
+  } else {
+   who = await rstAsk(q);
+   if (!who) return false;
+  }
   const t0 = Date.now();
   let d = null;
   try {
@@ -5961,7 +6043,7 @@ window.rstDebt = async function(type, id, el, got, by) {
      type: res ? "RESTAURANT" : "DRIVER",
      id: id,
      seen: debt,
-     by: String(by || "").slice(0, 60),
+     by: who.slice(0, 60),
      token: TOK,
      pass: MP
     })
@@ -5987,7 +6069,7 @@ window.rstDebt = async function(type, id, el, got, by) {
   }
   const rem = Number(d.remaining) || 0;
   toast(debt > 0 ? `خُصم ${rstN(debt)} د.ع من ${esc(nm)} ✅` + (rem > 0 ? ` وبقي ${rstN(rem)} د.ع من طلباتٍ اكتملت بعد القبض` : " ولم يبقَ عليه شيء") : "أُغلق الطلب، ولا دَين عليه");
-  logAudit("resetDebt", `تصفير ${res ? "مطعم" : "كابتن"}: ${nm} — ${debt} د.ع` + (rem > 0 ? ` (بقي ${rem})` : ""));
+  logAudit("resetDebt", `تصفير ${res ? "مطعم" : "كابتن"}: ${nm} — ${debt} د.ع` + (rem > 0 ? ` (بقي ${rem})` : "") + (!who ? "" : who === RST_FREE ? " · " + who : ` · قبضه ${who}`));
   return true;
  } finally {
   delete _rstBusy[key];
