@@ -1922,6 +1922,8 @@ const COOP_CO_N = c => ({
  speed: "سبيد"
 }[c] || "الفريق");
 
+const COOP_NM = (o, c) => o && o.un && o.un.nc ? "الفريق" : COOP_CO_N(c);
+
 function coopHeldId(id) {
  try {
   const c = (rawOrders[id] || {}).coop;
@@ -2158,7 +2160,7 @@ window.closeWelcome = function() {
  document.getElementById("welcomeOverlay").style.display = "none";
 };
 
-const STAFF_PV = 35239;
+const STAFF_PV = 35244;
 
 const STAFF_CF_URL = "https://europe-west1-nahla-delivery-6b06f.cloudfunctions.net/staffCommand";
 
@@ -4374,16 +4376,16 @@ window.openTimeline = async function(oId) {
   assign: e => [ "أُسند يدوياً", "👤 " + (e.staff || "ليدر") + (e.to ? " ← " + dN(e.to) : "") ],
   staff_done: e => [ "أتمّه الليدر", "👤 " + (e.staff || "ليدر") ],
   coop_sent: e => [ "🤝 أُرسل لكباتن " + COOP_CO_N(e.to || _co && _co.to), "لم يكن لنا كابتنٌ حرّ قريبٌ من المطعم" ],
-  union_sent: e => [ "🤝 أُرسل لكباتن " + COOP_CO_N(e.to || _co && _co.to), "مطعم الاتحاد — الدور لهم" ],
+  union_sent: e => [ "🤝 أُرسل لكباتن " + COOP_NM(o, e.to || _co && _co.to), o.un && o.un.nc ? "طلبات هذا المطعم يحملها الفريق" : "مطعم الاتحاد — الدور لهم" ],
   coop_in: e => [ e.un || o.un && o.un.h ? "🤝 مطعم اتحاد — يحمله كباتننا" : "🤝 وصلنا من " + COOP_CO_N(e.from) + " — يحمله كباتننا", "" ],
-  coop_accepted: e => [ "🤝 قبله كابتنٌ من " + COOP_CO_N(e.by), _coCap() ],
+  coop_accepted: e => [ "🤝 قبله كابتنٌ من " + COOP_NM(o, e.by), _coCap() ],
   coop_heading: e => [ "🤝 كابتن الفريق متوجّه للمطعم", _coCap() ],
   coop_arrived_at_: e => [ "🤝 وصل كابتن الفريق المطعم", _coCap() ],
   coop_picked_up: e => [ "🤝 استلم — في الطريق للزبون", _coCap() ],
   coop_completed: e => [ "🤝 سُلّم ✅ — أُغلق وحده", _coCap() ],
-  coop_pending_dri: e => [ "🤝 عند كباتن " + COOP_CO_N(e.by) + " — يُعرض عليهم", "" ],
-  coop_returned: e => [ "↩ عاد لنا — لم يقبله أحدٌ عند " + COOP_CO_N(e.by), "" ],
-  coop_deleted: e => [ "↩ عاد لنا من " + COOP_CO_N(e.by), "" ],
+  coop_pending_dri: e => [ "🤝 عند كباتن " + COOP_NM(o, e.by) + " — يُعرض عليهم", "" ],
+  coop_returned: e => [ (o.un && o.un.nc ? "↩ لم يقبله أحدٌ بعد — يُعرض على غيرهم من " : "↩ عاد لنا — لم يقبله أحدٌ عند ") + COOP_NM(o, e.by), "" ],
+  coop_deleted: e => [ (o.un && o.un.nc ? "↩ يُعرض على غيرهم من " : "↩ عاد لنا من ") + COOP_NM(o, e.by), "" ],
   cancel: e => [ "أُلغي الطلب", (e.by === "restaurant" ? "ألغاه المطعم" : e.by === "system_dup" ? "ألغاه النظام (مكرّر)" : e.by ? "ألغاه: " + e.by : "") + (e.why ? " · " + e.why : "") ]
  };
  let evHtml = "";
@@ -4409,9 +4411,9 @@ window.openTimeline = async function(oId) {
   heading: "متوجّه للمطعم",
   arrived_at_res: "في المطعم",
   picked_up: "في الطريق للزبون"
- }[_coH.st] || "عند كباتن " + COOP_CO_N(_coH.to)) : statusLabel(o.status))}</div><div class="tl-meta-l">الحالة الآن</div></div>\n    <div class="tl-meta-c"><div class="tl-meta-v" style="font-size:.95rem;color:#048a48">${price}</div><div class="tl-meta-l">${/طلب سريع/.test(String(o.details || "")) ? "أجرة التوصيل (د.ع)" : "مبلغ الطلب (د.ع)"}</div></div>\n  </div>`;
+ }[_coH.st] || "عند كباتن " + COOP_NM(o, _coH.to)) : statusLabel(o.status))}</div><div class="tl-meta-l">الحالة الآن</div></div>\n    <div class="tl-meta-c"><div class="tl-meta-v" style="font-size:.95rem;color:#048a48">${price}</div><div class="tl-meta-l">${/طلب سريع/.test(String(o.details || "")) ? "أجرة التوصيل (د.ع)" : "مبلغ الطلب (د.ع)"}</div></div>\n  </div>`;
  const chatBtn = o.driverPhone && ![ "pending_driver", "system_routing", "manual_pending" ].includes(o.driverPhone) ? `<button class="tl-chat" onclick="clSheet('tlModal');if(window.openCaptainChat)openCaptainChat('${ej(nP(o.driverPhone))}')">💬 محادثة الكابتن</button>` : "";
- const coopBan = _coH ? `<div class="tl-flags"><div class="tl-flag">🤝 يحمله كابتنٌ من ${esc(COOP_CO_N(_coH.to))}${_coH.cap ? ": <b>" + esc(_coH.cap.n || "كابتن") + '</b> · <a href="tel:' + esc(_coH.cap.ph || "") + '" dir="ltr">' + esc(_coH.cap.ph || "") + "</a>" : " — يُعرض على كباتنهم الآن"} · يُغلق وحده عند التسليم</div></div>` : "";
+ const coopBan = _coH ? `<div class="tl-flags"><div class="tl-flag">🤝 يحمله كابتنٌ من ${esc(COOP_NM(o, _coH.to))}${_coH.cap ? ": <b>" + esc(_coH.cap.n || "كابتن") + '</b> · <a href="tel:' + esc(_coH.cap.ph || "") + '" dir="ltr">' + esc(_coH.cap.ph || "") + "</a>" : " — يُعرض على كباتنهم الآن"} · يُغلق وحده عند التسليم</div></div>` : "";
  document.getElementById("tlBody").innerHTML = coopBan + stagesHtml + meta + offersHtml + `<div class="tl-list">${evHtml}</div>` + chatBtn;
  opSheet("tlModal");
 };
@@ -4918,7 +4920,7 @@ function renderRadar() {
     return null;
    }
   })();
-  const coopCo = COOP_CO_N(coopO && coopO.to);
+  const coopCo = COOP_NM(rawOrders[oId], coopO && coopO.to);
   const coopStg = coopO ? {
    accepted: "متوجّه للمطعم",
    heading: "متوجّه للمطعم",
@@ -5440,7 +5442,7 @@ function paintEve() {
 
 let _pzT = null;
 
-const LP_VER = 35239;
+const LP_VER = 35244;
 
 let _lpT = null, _lpKey = 0, _lpSeen = 0;
 
