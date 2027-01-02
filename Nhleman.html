@@ -4831,8 +4831,10 @@ let _unMap = null, _unAt = 0, _unBusy = false, _unHtml = "";
 
 const unOf = n => {
  const r = _unMap && _unMap[n];
- return r && !r.off ? r : null;
+ return r && !r.off && !r.nc ? r : null;
 };
+
+const unCo = (un, uh) => un && un.nc ? "الفريق" : unName(uh.to);
 
 function unName(co) {
  const m = _unMap || {};
@@ -10260,7 +10262,7 @@ function a3Ord(o, now, dbl, emg) {
   itt: o[O.ITT],
   sov: !!o[O.SOV],
   late: stg === "nodrv" && mins > 3 && !uh || rfLate(o, "lr", now) || rfLate(o, "ld", now),
-  dn: hD ? dN(dp) : uc ? String(uc.n || "كابتن") + " · " + unName(uh.to) : uh ? "كباتن " + unName(uh.to) : "",
+  dn: hD ? dN(dp) : uc ? String(uc.n || "كابتن") + " · " + unCo(un, uh) : uh ? "كباتن " + unCo(un, uh) : "",
   area: o[O.AREA] && o[O.AREA] !== "غير محدد" ? String(o[O.AREA]) : "",
   dblN: hD ? (dbl.get(nP(dp)) || []).length : 0,
   ev: hD && !emg ? admDoneEv(id, o) : null,
